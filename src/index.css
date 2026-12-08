@@ -1,17 +1,47 @@
 @import "tailwindcss";
 
+@theme {
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+}
+
 @layer base {
   html,
   body,
   #root {
     height: 100%;
-    background-color: #09090b;
-    color: #f4f4f5;
+    background-color: #151414;
+    color: #fafafa;
+    font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
   }
 }
 
-/* Subtle custom scrollbars for Mac desktop */
+.font-editorial {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.bento-violet {
+  background: linear-gradient(155deg, #8b5cf6 0%, #c4b5fd 55%, #f3e8ff 100%);
+}
+
+.bento-sky {
+  background: linear-gradient(155deg, #1d4ed8 0%, #3b82f6 58%, #93c5fd 100%);
+}
+
+.bento-rose {
+  background: linear-gradient(155deg, #db2777 0%, #f472b6 58%, #fbcfe8 100%);
+}
+
+.bento-amber {
+  background: linear-gradient(155deg, #ea580c 0%, #fb923c 58%, #fed7aa 100%);
+}
+
+.bento-emerald {
+  background: linear-gradient(155deg, #059669 0%, #34d399 58%, #a7f3d0 100%);
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -22,10 +52,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(113, 113, 122, 0.35);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(161, 161, 170, 0.55);
+  background: rgba(255, 255, 255, 0.28);
 }

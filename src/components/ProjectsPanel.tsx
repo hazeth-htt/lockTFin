@@ -2,11 +2,11 @@ import { useState } from 'react';
 import {
   AlertTriangle,
   CalendarPlus,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   Circle,
-  FolderKanban,
   Layers,
   Pencil,
   Plus,
@@ -21,7 +21,7 @@ import {
   getPhaseWorkloadDensity,
   shiftDay,
 } from '../lib/dates';
-import { GOAL_COLOR_CLASSES } from '../hooks/usePlannerStore';
+import { BlobMascot, CANDY_PALETTE, MiniBentoBars } from './CandyVisuals';
 import type { GoalColor, Phase, Project, ProjectStatus, ProjectTask } from '../types/planner';
 
 interface ProjectsPanelProps {
@@ -35,7 +35,12 @@ interface ProjectsPanelProps {
     patch: Partial<Pick<Project, 'title' | 'description' | 'color' | 'status'>>
   ) => void;
   onDeleteProject: (projectId: string) => void;
-  onAddPhase: (projectId: string, title: string, startDate: string, endDate: string) => Promise<Phase | null>;
+  onAddPhase: (
+    projectId: string,
+    title: string,
+    startDate: string,
+    endDate: string
+  ) => Promise<Phase | null>;
   onUpdatePhaseTitle: (phaseId: string, title: string) => void;
   onUpdatePhaseDates: (phaseId: string, startDate: string, endDate: string) => void;
   onDeletePhase: (phaseId: string) => void;
@@ -52,7 +57,7 @@ interface ProjectsPanelProps {
   onOpenRebalance: (projectId: string, phaseId: string) => void;
 }
 
-const COLORS: GoalColor[] = ['amber', 'emerald', 'sky', 'rose', 'violet'];
+const COLORS: GoalColor[] = ['violet', 'sky', 'rose', 'amber', 'emerald'];
 
 export function ProjectsPanel({
   todayKey,
@@ -76,7 +81,7 @@ export function ProjectsPanel({
   const [statusFilter, setStatusFilter] = useState<ProjectStatus>('active');
   const [newProjTitle, setNewProjTitle] = useState('');
   const [newProjDesc, setNewProjDesc] = useState('');
-  const [newProjColor, setNewProjColor] = useState<GoalColor>('amber');
+  const [newProjColor, setNewProjColor] = useState<GoalColor>('violet');
 
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const [editingProjectTitle, setEditingProjectTitle] = useState('');
@@ -87,13 +92,12 @@ export function ProjectsPanel({
     projects[0]?.id ?? null
   );
 
-  // Per-project phase creation form state
   const [phaseTitle, setPhaseTitle] = useState('');
   const [phaseStart, setPhaseStart] = useState(todayKey);
   const [phaseEnd, setPhaseEnd] = useState(() => shiftDay(todayKey, 7));
-
-  // Per-phase task creation form state keyed by phaseId
-  const [taskInputs, setTaskInputs] = useState<Record<string, { title: string; date: string; isMit: boolean }>>({});
+  const [taskInputs, setTaskInputs] = useState<
+    Record<string, { title: string; date: string; isMit: boolean }>
+  >({});
 
   const handleCreateProject = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -169,28 +173,25 @@ export function ProjectsPanel({
   const completedCount = projects.filter((p) => p.status === 'completed').length;
 
   return (
-    <section className="flex h-full min-h-0 flex-col rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <FolderKanban className="h-4 w-4 text-amber-400" />
-          <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-              Tiến độ các Dự án
-            </h2>
-            <p className="text-[11px] text-zinc-500">
-              Dự án xuyên tháng → Giai đoạn có hạn → Task ngày
-            </p>
-          </div>
+    <section className="flex h-full min-h-0 flex-col gap-3">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-1">
+        <div>
+          <h2 className="font-editorial text-2xl leading-none text-zinc-100">Tiến độ Dự án</h2>
+          <p className="mt-1 text-[11px] text-zinc-500">
+            Dự án xuyên tháng → Giai đoạn → Task ngày
+          </p>
         </div>
+
         <div className="flex items-center gap-1.5">
-          <div className="flex rounded-lg border border-zinc-800 bg-zinc-950 p-0.5 text-[11px]">
+          <div className="flex rounded-full border border-white/10 bg-white/5 p-0.5 text-[11px]">
             <button
               type="button"
               onClick={() => setStatusFilter('active')}
-              className={`rounded-md px-2 py-1 font-medium transition ${
+              className={`rounded-full px-2.5 py-1 font-medium transition ${
                 statusFilter === 'active'
-                  ? 'bg-zinc-800 text-zinc-100'
-                  : 'text-zinc-500 hover:text-zinc-300'
+                  ? 'bg-white text-zinc-950 font-semibold'
+                  : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
               Đang chạy
@@ -198,10 +199,10 @@ export function ProjectsPanel({
             <button
               type="button"
               onClick={() => setStatusFilter('completed')}
-              className={`rounded-md px-2 py-1 font-medium transition ${
+              className={`rounded-full px-2.5 py-1 font-medium transition ${
                 statusFilter === 'completed'
-                  ? 'bg-zinc-800 text-emerald-300'
-                  : 'text-zinc-500 hover:text-zinc-300'
+                  ? 'bg-emerald-400 text-zinc-950 font-semibold'
+                  : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
               Đã xong{completedCount > 0 ? ` (${completedCount})` : ''}
@@ -211,45 +212,47 @@ export function ProjectsPanel({
           <button
             type="button"
             onClick={() => setCreatingProject((v) => !v)}
-            className="flex items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-amber-400"
+            className="flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-zinc-950 transition hover:bg-zinc-200"
           >
             <Plus className="h-3.5 w-3.5" />
-            Dự án mới
+            Dự án
           </button>
         </div>
       </div>
 
+      {/* Create Project Form */}
       {creatingProject && (
         <form
           onSubmit={handleCreateProject}
-          className="mb-4 space-y-2.5 rounded-xl border border-amber-500/30 bg-zinc-950/90 p-3"
+          className="space-y-2.5 rounded-[24px] bg-white p-4 text-zinc-900 shadow-xl"
         >
           <input
             type="text"
             value={newProjTitle}
             onChange={(e) => setNewProjTitle(e.target.value)}
-            placeholder="Tên dự án (không giới hạn tháng)..."
-            className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-amber-500/60 focus:outline-none"
+            placeholder="Tên dự án (xuyên nhiều tháng)..."
+            className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm font-semibold text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none"
           />
           <input
             type="text"
             value={newProjDesc}
             onChange={(e) => setNewProjDesc(e.target.value)}
             placeholder="Mô tả ngắn (tùy chọn)..."
-            className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-200 placeholder:text-zinc-600 focus:outline-none"
+            className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs text-zinc-700 placeholder:text-zinc-400 focus:outline-none"
           />
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between pt-1">
             <div className="flex items-center gap-2">
-              <span className="text-[11px] text-zinc-500">Màu:</span>
+              <span className="text-[11px] font-medium text-zinc-500">Màu Bento:</span>
               {COLORS.map((c) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => setNewProjColor(c)}
-                  className={`h-4 w-4 rounded-full ${GOAL_COLOR_CLASSES[c].dot} ${
+                  style={{ backgroundColor: CANDY_PALETTE[c].hex }}
+                  className={`h-5 w-5 rounded-full transition ${
                     newProjColor === c
-                      ? 'ring-2 ring-zinc-100 ring-offset-2 ring-offset-zinc-950'
-                      : 'opacity-50 hover:opacity-90'
+                      ? 'ring-2 ring-zinc-900 ring-offset-2 ring-offset-white'
+                      : 'opacity-55 hover:opacity-90'
                   }`}
                 />
               ))}
@@ -258,13 +261,13 @@ export function ProjectsPanel({
               <button
                 type="button"
                 onClick={() => setCreatingProject(false)}
-                className="rounded-lg px-2.5 py-1 text-xs text-zinc-400 hover:text-zinc-200"
+                className="rounded-full px-3 py-1 text-xs font-medium text-zinc-500 hover:text-zinc-900"
               >
                 Hủy
               </button>
               <button
                 type="submit"
-                className="rounded-lg bg-amber-500 px-3 py-1 text-xs font-semibold text-zinc-950 hover:bg-amber-400"
+                className="rounded-full bg-zinc-950 px-4 py-1.5 text-xs font-bold text-white hover:bg-zinc-800"
               >
                 Tạo dự án
               </button>
@@ -273,16 +276,17 @@ export function ProjectsPanel({
         </form>
       )}
 
-      <div className="flex-1 space-y-3 overflow-y-auto pr-1">
+      {/* Candy Bento Project Cards */}
+      <div className="flex-1 space-y-3 overflow-y-auto pr-1 pb-2">
         {filteredProjects.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-zinc-800 p-6 text-center text-xs text-zinc-500">
+          <div className="rounded-[24px] border border-dashed border-white/15 bg-white/[0.03] p-6 text-center text-xs text-zinc-400">
             {statusFilter === 'completed'
               ? 'Chưa có dự án nào được đánh dấu hoàn thành.'
-              : 'Chưa có dự án nào đang chạy. Bấm + Dự án mới để bắt đầu.'}
+              : 'Chưa có dự án nào. Bấm + Dự án để khởi tạo các giai đoạn.'}
           </div>
         ) : (
-          filteredProjects.map((project) => {
-            const palette = GOAL_COLOR_CLASSES[project.color] ?? GOAL_COLOR_CLASSES.amber;
+          filteredProjects.map((project, idx) => {
+            const candy = CANDY_PALETTE[project.color] ?? CANDY_PALETTE.violet;
             const projPhases = phases
               .filter((ph) => ph.projectId === project.id)
               .sort((a, b) => a.sortOrder - b.sortOrder || a.startDate.localeCompare(b.startDate));
@@ -298,126 +302,130 @@ export function ProjectsPanel({
               overduePhase ??
               projPhases[0];
 
+            // Build mini bar chart ratios across phases (or fallback task density)
+            const barRatios =
+              projPhases.length > 0
+                ? projPhases.slice(0, 6).map((ph) => {
+                    const phTasks = projTasks.filter((t) => t.phaseId === ph.id);
+                    if (phTasks.length === 0) return 0.2;
+                    return calculateProgress(phTasks).percent / 100 || 0.25;
+                  })
+                : [0.25, 0.4, 0.3];
+
             return (
               <div
                 key={project.id}
-                className={`rounded-2xl border transition ${
-                  isExpanded
-                    ? `${palette.border} bg-zinc-950/90`
-                    : 'border-zinc-800/80 bg-zinc-950/60 hover:border-zinc-700'
-                }`}
+                className={`overflow-hidden rounded-[26px] ${candy.bentoClass} p-1.5 shadow-lg transition`}
               >
-                {/* Project Summary Header */}
+                {/* Candy Gradient Bento Header */}
                 <div
                   onClick={() => handleOpenProject(project.id)}
-                  className="cursor-pointer p-3.5"
+                  className="relative cursor-pointer overflow-hidden rounded-[22px] p-4 text-white"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex min-w-0 items-start gap-2.5">
-                      <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${palette.dot}`} />
-                      <div className="min-w-0">
-                        {editingProjectId === project.id ? (
-                          <input
-                            type="text"
-                            autoFocus
-                            value={editingProjectTitle}
-                            onClick={(e) => e.stopPropagation()}
-                            onChange={(e) => setEditingProjectTitle(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') {
-                                onUpdateProject(project.id, { title: editingProjectTitle });
-                                setEditingProjectId(null);
-                              } else if (e.key === 'Escape') {
-                                setEditingProjectId(null);
-                              }
-                            }}
-                            onBlur={() => {
+                  {/* Mascot illustration peeking at bottom-right */}
+                  <BlobMascot
+                    variant={idx % 2 === 0 ? 'cloud' : 'heart'}
+                    className="absolute -bottom-3 -right-2 h-24 w-28 opacity-85"
+                  />
+
+                  <div className="relative z-10 flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      {editingProjectId === project.id ? (
+                        <input
+                          type="text"
+                          autoFocus
+                          value={editingProjectTitle}
+                          onClick={(e) => e.stopPropagation()}
+                          onChange={(e) => setEditingProjectTitle(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
                               onUpdateProject(project.id, { title: editingProjectTitle });
                               setEditingProjectId(null);
-                            }}
-                            className="w-full rounded border border-amber-500/50 bg-zinc-900 px-2 py-0.5 text-sm font-bold text-zinc-100 focus:outline-none"
-                          />
-                        ) : (
-                          <h3 className="text-sm font-bold text-zinc-100">{project.title}</h3>
-                        )}
-                        {project.description && (
-                          <p className="mt-0.5 truncate text-[11px] text-zinc-500">
-                            {project.description}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      <span className="text-xs font-bold tabular-nums text-zinc-200">
-                        {projProgress.percent}%
-                      </span>
-                      {isExpanded ? (
-                        <ChevronDown className="h-4 w-4 text-zinc-400" />
+                            } else if (e.key === 'Escape') {
+                              setEditingProjectId(null);
+                            }
+                          }}
+                          onBlur={() => {
+                            onUpdateProject(project.id, { title: editingProjectTitle });
+                            setEditingProjectId(null);
+                          }}
+                          className="w-full rounded-lg bg-white/95 px-2.5 py-1 text-sm font-bold text-zinc-950 focus:outline-none"
+                        />
                       ) : (
-                        <ChevronRight className="h-4 w-4 text-zinc-400" />
+                        <h3 className="text-base font-bold leading-tight text-white drop-shadow-xs">
+                          {project.title}
+                        </h3>
+                      )}
+
+                      {activePhase ? (
+                        <p className="mt-1 text-xs font-medium text-white/85">
+                          <Layers className="mr-1 inline h-3 w-3" />
+                          {activePhase.title} · {formatShortDate(activePhase.startDate)}–
+                          {formatShortDate(activePhase.endDate)}
+                        </p>
+                      ) : (
+                        <p className="mt-1 text-xs text-white/80">Chưa thiết lập giai đoạn</p>
                       )}
                     </div>
-                  </div>
 
-                  {/* Overall Progress Bar */}
-                  <div className="mt-2.5 flex items-center gap-2">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-800">
-                      <div
-                        className={`h-full rounded-full transition-all ${palette.bar}`}
-                        style={{ width: `${projProgress.percent}%` }}
-                      />
-                    </div>
-                    <span className="text-[11px] tabular-nums text-zinc-500">
-                      {projProgress.completed}/{projProgress.total} task
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/25 backdrop-blur-sm">
+                      {isExpanded ? (
+                        <ChevronDown className="h-4 w-4 text-white" />
+                      ) : (
+                        <ChevronRight className="h-4 w-4 text-white" />
+                      )}
                     </span>
                   </div>
 
-                  {/* Current / Overdue Phase badge */}
-                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                    {activePhase ? (
-                      <span className="text-zinc-400">
-                        <Layers className="mr-1 inline h-3 w-3 text-zinc-500" />
-                        {activePhase.title} ({formatShortDate(activePhase.startDate)} –{' '}
-                        {formatShortDate(activePhase.endDate)})
-                      </span>
-                    ) : (
-                      <span className="text-zinc-500">Chưa có giai đoạn nào</span>
-                    )}
+                  {/* Bottom Hero Metric + Mini Bento Bar Chart */}
+                  <div className="relative z-10 mt-4 flex items-end justify-between gap-4">
+                    <div>
+                      <div className="font-editorial text-[36px] leading-none text-white">
+                        {projProgress.percent}%
+                      </div>
+                      <p className="mt-1 text-[11px] font-semibold text-white/85">
+                        {projProgress.completed}/{projProgress.total} task hoàn thành
+                      </p>
+                    </div>
 
-                    {overduePhase && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onOpenRebalance(project.id, overduePhase.id);
-                        }}
-                        className="flex items-center gap-1 rounded-md border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 text-[10px] font-semibold text-rose-200 hover:bg-rose-500/25"
-                      >
-                        <AlertTriangle className="h-3 w-3" />
-                        GĐ hết hạn · Cân chỉnh
-                      </button>
-                    )}
+                    <div className="mr-20 hidden sm:block">
+                      <MiniBentoBars ratios={barRatios} />
+                    </div>
                   </div>
+
+                  {overduePhase && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpenRebalance(project.id, overduePhase.id);
+                      }}
+                      className="relative z-10 mt-3 inline-flex items-center gap-1 rounded-full bg-zinc-950/85 px-3 py-1 text-[11px] font-semibold text-white shadow-sm hover:bg-zinc-950"
+                    >
+                      <AlertTriangle className="h-3 w-3 text-amber-300" />
+                      GĐ hết hạn · Cân chỉnh ngay
+                    </button>
+                  )}
                 </div>
 
-                {/* Expanded Phases & Tasks Manager */}
+                {/* Expanded Tactile White Drawer for Phases & Tasks */}
                 {isExpanded && (
-                  <div className="border-t border-zinc-800/80 p-3.5 space-y-3">
-                    {/* Project toolbar + Add Phase Form */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <div className="mt-1 space-y-3 rounded-[20px] bg-white p-3.5 text-zinc-900">
+                    {/* Project Toolbar */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-2 text-[11px]">
                       <button
                         type="button"
                         onClick={() => {
                           setEditingProjectId(project.id);
                           setEditingProjectTitle(project.title);
                         }}
-                        className="flex items-center gap-1 rounded-md px-2 py-1 text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"
+                        className="flex items-center gap-1 rounded-full px-2.5 py-1 font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950"
                       >
                         <Pencil className="h-3 w-3" />
                         Đổi tên
                       </button>
-                      <div className="flex items-center gap-1.5">
+
+                      <div className="flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() =>
@@ -425,36 +433,37 @@ export function ProjectsPanel({
                               status: project.status === 'completed' ? 'active' : 'completed',
                             })
                           }
-                          className="flex items-center gap-1 rounded-md px-2 py-1 text-emerald-300 hover:bg-emerald-500/10"
+                          className="flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700 hover:bg-emerald-100"
                         >
                           {project.status === 'completed' ? (
                             <>
                               <RotateCcw className="h-3 w-3" />
-                              Mở lại dự án
+                              Mở lại
                             </>
                           ) : (
                             <>
                               <CheckCircle2 className="h-3 w-3" />
-                              Hoàn thành dự án
+                              Hoàn thành
                             </>
                           )}
                         </button>
                         <button
                           type="button"
                           onClick={() => onDeleteProject(project.id)}
-                          className="flex items-center gap-1 rounded-md px-2 py-1 text-zinc-500 hover:bg-rose-500/10 hover:text-rose-400"
+                          className="rounded-full p-1.5 text-zinc-400 hover:bg-rose-50 hover:text-rose-600"
+                          aria-label="Xóa dự án"
                         >
-                          <Trash2 className="h-3 w-3" />
-                          Xóa
+                          <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </div>
 
+                    {/* Add Phase Form */}
                     <form
                       onSubmit={(e) => handleCreatePhase(e, project.id)}
-                      className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-2.5 space-y-2"
+                      className="space-y-2 rounded-2xl border border-zinc-200 bg-zinc-50 p-2.5"
                     >
-                      <span className="block text-[11px] font-semibold text-zinc-300">
+                      <span className="block text-[11px] font-bold text-zinc-700">
                         + Thêm Giai đoạn mới
                       </span>
                       <input
@@ -462,10 +471,10 @@ export function ProjectsPanel({
                         value={phaseTitle}
                         onChange={(e) => setPhaseTitle(e.target.value)}
                         placeholder="Tên giai đoạn (VD: Giai đoạn 1 - Thiết kế)..."
-                        className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-amber-500/50 focus:outline-none"
+                        className="w-full rounded-xl border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none"
                       />
                       <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                        <label className="flex items-center gap-1 text-zinc-400">
+                        <label className="flex items-center gap-1 text-zinc-600">
                           Từ
                           <input
                             type="date"
@@ -475,22 +484,22 @@ export function ProjectsPanel({
                               setPhaseStart(next);
                               if (phaseEnd < next) setPhaseEnd(next);
                             }}
-                            className="rounded border border-zinc-800 bg-zinc-950 px-2 py-1 text-xs text-zinc-200"
+                            className="rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs text-zinc-900"
                           />
                         </label>
-                        <label className="flex items-center gap-1 text-zinc-400">
+                        <label className="flex items-center gap-1 text-zinc-600">
                           Đến
                           <input
                             type="date"
                             min={phaseStart}
                             value={phaseEnd}
                             onChange={(e) => setPhaseEnd(e.target.value)}
-                            className="rounded border border-zinc-800 bg-zinc-950 px-2 py-1 text-xs text-zinc-200"
+                            className="rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs text-zinc-900"
                           />
                         </label>
                         <button
                           type="submit"
-                          className="ml-auto flex items-center gap-1 rounded-lg bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-950 hover:bg-white"
+                          className="ml-auto flex items-center gap-1 rounded-full bg-zinc-950 px-3 py-1 text-xs font-bold text-white hover:bg-zinc-800"
                         >
                           <CalendarPlus className="h-3.5 w-3.5" />
                           Thêm GĐ
@@ -510,10 +519,10 @@ export function ProjectsPanel({
                       return (
                         <div
                           key={phase.id}
-                          className={`rounded-xl border p-3 ${
+                          className={`rounded-2xl border p-3 ${
                             density.isOverdue
-                              ? 'border-rose-500/40 bg-rose-500/5'
-                              : 'border-zinc-800 bg-zinc-900/40'
+                              ? 'border-rose-300 bg-rose-50/70'
+                              : 'border-zinc-200 bg-zinc-50/80'
                           }`}
                         >
                           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -537,7 +546,7 @@ export function ProjectsPanel({
                                       onUpdatePhaseTitle(phase.id, editingPhaseTitle);
                                       setEditingPhaseId(null);
                                     }}
-                                    className="rounded border border-amber-500/50 bg-zinc-950 px-1.5 py-0.5 text-xs font-bold text-zinc-100 focus:outline-none"
+                                    className="rounded-lg border border-zinc-300 bg-white px-2 py-0.5 text-xs font-bold text-zinc-900 focus:outline-none"
                                   />
                                 ) : (
                                   <h4
@@ -546,17 +555,17 @@ export function ProjectsPanel({
                                       setEditingPhaseTitle(phase.title);
                                     }}
                                     title="Nhấp đúp để đổi tên giai đoạn"
-                                    className="cursor-text text-xs font-bold text-zinc-100"
+                                    className="cursor-text text-xs font-bold text-zinc-900"
                                   >
                                     {phase.title}
                                   </h4>
                                 )}
-                                <span className="text-[10px] font-semibold tabular-nums text-zinc-400">
-                                  {phaseProgress.completed}/{phaseProgress.total} ({phaseProgress.percent}%)
+                                <span className="rounded-full bg-zinc-200/80 px-2 py-0.5 text-[10px] font-bold tabular-nums text-zinc-700">
+                                  {phaseProgress.completed}/{phaseProgress.total}
                                 </span>
                                 {phase.slipCount > 0 && (
-                                  <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] text-zinc-400">
-                                    Dời {phase.slipCount} lần
+                                  <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-semibold text-amber-800">
+                                    Dời {phase.slipCount}×
                                   </span>
                                 )}
                               </div>
@@ -569,9 +578,9 @@ export function ProjectsPanel({
                                   onChange={(e) =>
                                     onUpdatePhaseDates(phase.id, e.target.value, phase.endDate)
                                   }
-                                  className="rounded border border-zinc-800 bg-zinc-950 px-1.5 py-0.5 text-[11px] text-zinc-300"
+                                  className="rounded-lg border border-zinc-200 bg-white px-1.5 py-0.5 text-[11px] text-zinc-700"
                                 />
-                                <span className="text-zinc-600">→</span>
+                                <span className="text-zinc-400">→</span>
                                 <input
                                   type="date"
                                   value={phase.endDate}
@@ -579,21 +588,21 @@ export function ProjectsPanel({
                                   onChange={(e) =>
                                     onUpdatePhaseDates(phase.id, phase.startDate, e.target.value)
                                   }
-                                  className="rounded border border-zinc-800 bg-zinc-950 px-1.5 py-0.5 text-[11px] text-zinc-300"
+                                  className="rounded-lg border border-zinc-200 bg-white px-1.5 py-0.5 text-[11px] text-zinc-700"
                                 />
                                 {density.remainingTasks > 0 && (
                                   <span
-                                    className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                                       density.isOverdue
-                                        ? 'bg-rose-500/20 text-rose-300'
+                                        ? 'bg-rose-100 text-rose-700'
                                         : density.isCompressed
-                                          ? 'bg-amber-500/20 text-amber-300'
-                                          : 'bg-zinc-800 text-zinc-400'
+                                          ? 'bg-orange-100 text-orange-700'
+                                          : 'bg-zinc-200/70 text-zinc-600'
                                     }`}
                                   >
                                     {density.isOverdue
-                                      ? `Quá hạn (${density.remainingTasks} task)`
-                                      : `${density.tasksPerDay} task/ngày`}
+                                      ? `Quá hạn (${density.remainingTasks})`
+                                      : `${density.tasksPerDay}/ngày`}
                                   </span>
                                 )}
                               </div>
@@ -604,7 +613,7 @@ export function ProjectsPanel({
                                 type="button"
                                 onClick={() => onOpenRebalance(project.id, phase.id)}
                                 title="Cân chỉnh thời gian giai đoạn"
-                                className="rounded-md p-1.5 text-zinc-400 transition hover:bg-zinc-800 hover:text-amber-300"
+                                className="rounded-full p-1.5 text-zinc-500 transition hover:bg-zinc-200 hover:text-zinc-900"
                                 aria-label="Cân chỉnh thời gian giai đoạn"
                               >
                                 <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -613,7 +622,7 @@ export function ProjectsPanel({
                                 type="button"
                                 onClick={() => onDeletePhase(phase.id)}
                                 title="Xóa giai đoạn"
-                                className="rounded-md p-1.5 text-zinc-600 transition hover:bg-zinc-800 hover:text-rose-400"
+                                className="rounded-full p-1.5 text-zinc-400 transition hover:bg-rose-100 hover:text-rose-600"
                                 aria-label="Xóa giai đoạn"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -621,7 +630,7 @@ export function ProjectsPanel({
                             </div>
                           </div>
 
-                          {/* Add Task inside Phase (Date locked inside [startDate, endDate]) */}
+                          {/* Add Task inside Phase */}
                           <form
                             onSubmit={(e) => handleCreateTask(e, project.id, phase)}
                             className="mt-2.5 flex flex-wrap gap-1.5"
@@ -630,8 +639,8 @@ export function ProjectsPanel({
                               type="text"
                               value={draft.title}
                               onChange={(e) => updateTaskDraft(phase, { title: e.target.value })}
-                              placeholder="Thêm task nhỏ cho giai đoạn..."
-                              className="min-w-[140px] flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-amber-500/50 focus:outline-none"
+                              placeholder="Thêm task nhỏ..."
+                              className="min-w-[130px] flex-1 rounded-xl border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none"
                             />
                             <input
                               type="date"
@@ -639,18 +648,17 @@ export function ProjectsPanel({
                               max={phase.endDate}
                               value={draft.date}
                               onChange={(e) => updateTaskDraft(phase, { date: e.target.value })}
-                              title="Chọn ngày thực hiện trong mốc của giai đoạn"
-                              className="rounded-lg border border-zinc-800 bg-zinc-950 px-2 py-1 text-[11px] text-zinc-200"
+                              className="rounded-xl border border-zinc-200 bg-white px-2 py-1 text-[11px] text-zinc-800"
                             />
                             <button
                               type="submit"
-                              className="rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-semibold text-zinc-950 hover:bg-amber-400"
+                              className="rounded-full bg-zinc-950 px-3 py-1 text-xs font-bold text-white hover:bg-zinc-800"
                             >
                               + Task
                             </button>
                           </form>
 
-                          {/* Tasks inside Phase */}
+                          {/* Phase Tasks */}
                           {phaseTasks.length > 0 && (
                             <div className="mt-2.5 space-y-1">
                               {phaseTasks.map((task) => {
@@ -658,22 +666,24 @@ export function ProjectsPanel({
                                 return (
                                   <div
                                     key={task.id}
-                                    className="group flex items-center gap-2 rounded-lg bg-zinc-950/70 px-2.5 py-1.5 text-xs"
+                                    className="group flex items-center gap-2 rounded-xl bg-white px-2.5 py-1.5 text-xs shadow-2xs"
                                   >
                                     <button
                                       type="button"
                                       onClick={() => onToggleProjectTask(task.id)}
-                                      className="shrink-0 text-zinc-400 hover:text-amber-400"
+                                      className="shrink-0 text-zinc-400 hover:text-zinc-900"
                                     >
                                       {isDone ? (
-                                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                                        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-white">
+                                          <Check className="h-2.5 w-2.5 stroke-[3]" />
+                                        </span>
                                       ) : (
-                                        <Circle className="h-3.5 w-3.5" />
+                                        <Circle className="h-4 w-4" />
                                       )}
                                     </button>
                                     <span
-                                      className={`flex-1 truncate ${
-                                        isDone ? 'text-zinc-500 line-through' : 'text-zinc-200'
+                                      className={`flex-1 truncate font-medium ${
+                                        isDone ? 'text-zinc-400 line-through' : 'text-zinc-800'
                                       }`}
                                     >
                                       {task.title}
@@ -681,10 +691,10 @@ export function ProjectsPanel({
                                     <button
                                       type="button"
                                       onClick={() => onSelectDateOnCalendar(task.scheduledDate)}
-                                      className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] tabular-nums transition hover:bg-zinc-800 ${
+                                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums transition hover:bg-zinc-200 ${
                                         !isDone && task.scheduledDate < todayKey
-                                          ? 'bg-rose-500/20 text-rose-300'
-                                          : 'text-zinc-400'
+                                          ? 'bg-rose-100 text-rose-700'
+                                          : 'bg-zinc-100 text-zinc-600'
                                       }`}
                                       title="Nhảy tới ngày này trên Lịch"
                                     >
@@ -693,7 +703,7 @@ export function ProjectsPanel({
                                     <button
                                       type="button"
                                       onClick={() => onDeleteProjectTask(task.id)}
-                                      className="text-zinc-600 opacity-0 transition group-hover:opacity-100 hover:text-rose-400"
+                                      className="text-zinc-300 opacity-0 transition group-hover:opacity-100 hover:text-rose-600"
                                     >
                                       <Trash2 className="h-3 w-3" />
                                     </button>

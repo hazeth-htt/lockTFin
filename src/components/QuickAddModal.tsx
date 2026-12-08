@@ -86,18 +86,18 @@ export function QuickAddModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-950 p-4 shadow-2xl"
+        className="w-full max-w-md rounded-[26px] bg-white p-5 text-zinc-900 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-center justify-between">
-          <div className="flex items-center gap-1.5 rounded-xl bg-zinc-900 p-1 text-xs">
+          <div className="flex items-center gap-1 rounded-full bg-zinc-100 p-1 text-xs">
             <button
               type="button"
               onClick={() => setKind('daily')}
-              className={`flex items-center gap-1 rounded-lg px-2.5 py-1 font-medium transition ${
+              className={`flex items-center gap-1 rounded-full px-3 py-1 font-semibold transition ${
                 kind === 'daily'
-                  ? 'bg-zinc-800 text-sky-300'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  ? 'bg-zinc-950 text-white'
+                  : 'text-zinc-500 hover:text-zinc-900'
               }`}
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -107,10 +107,10 @@ export function QuickAddModal({
               type="button"
               disabled={activeProjects.length === 0}
               onClick={() => setKind('project')}
-              className={`flex items-center gap-1 rounded-lg px-2.5 py-1 font-medium transition disabled:opacity-40 ${
+              className={`flex items-center gap-1 rounded-full px-3 py-1 font-semibold transition disabled:opacity-40 ${
                 kind === 'project'
-                  ? 'bg-zinc-800 text-amber-300'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  ? 'bg-zinc-950 text-white'
+                  : 'text-zinc-500 hover:text-zinc-900'
               }`}
             >
               <FolderKanban className="h-3.5 w-3.5" />
@@ -120,7 +120,7 @@ export function QuickAddModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-zinc-500 hover:bg-zinc-900 hover:text-zinc-200"
+            className="rounded-full p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900"
           >
             <X className="h-4 w-4" />
           </button>
@@ -137,7 +137,7 @@ export function QuickAddModal({
                 ? `Việc riêng chỉ cho ngày ${formatShortDate(defaultDateKey)}...`
                 : 'Tên task nhỏ thuộc giai đoạn...'
             }
-            className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-amber-500/60 focus:outline-none"
+            className="w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm font-medium text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none"
           />
 
           {kind === 'project' && (
@@ -148,7 +148,7 @@ export function QuickAddModal({
                   setProjectId(e.target.value);
                   setPhaseId('');
                 }}
-                className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-zinc-200 focus:outline-none"
+                className="rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-zinc-900 focus:outline-none"
               >
                 {activeProjects.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -160,7 +160,7 @@ export function QuickAddModal({
               <select
                 value={selectedPhase?.id ?? ''}
                 onChange={(e) => setPhaseId(e.target.value)}
-                className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-zinc-200 focus:outline-none"
+                className="rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-zinc-900 focus:outline-none"
               >
                 {projectPhases.length === 0 ? (
                   <option value="">Dự án chưa có giai đoạn</option>
@@ -183,7 +183,7 @@ export function QuickAddModal({
                 max={selectedPhase.endDate}
                 value={clampedDate}
                 onChange={(e) => setScheduledDate(e.target.value)}
-                className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-zinc-200"
+                className="rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-zinc-900"
               />
             )}
 
@@ -191,17 +191,17 @@ export function QuickAddModal({
               type="time"
               value={scheduledTime}
               onChange={(e) => setScheduledTime(e.target.value)}
-              className="rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-zinc-200"
+              className="rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-zinc-900"
             />
 
             {kind === 'project' && (
               <button
                 type="button"
                 onClick={() => setIsMit((v) => !v)}
-                className={`flex items-center gap-1 rounded-lg border px-2.5 py-1.5 font-medium transition ${
+                className={`flex items-center gap-1 rounded-full border px-2.5 py-1.5 font-semibold transition ${
                   isMit
-                    ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-                    : 'border-zinc-800 bg-zinc-900 text-zinc-400'
+                    ? 'border-amber-400 bg-amber-100 text-amber-800'
+                    : 'border-zinc-200 bg-zinc-50 text-zinc-500'
                 }`}
               >
                 <Star className="h-3.5 w-3.5" />
@@ -212,7 +212,7 @@ export function QuickAddModal({
             <button
               type="submit"
               disabled={!title.trim() || (kind === 'project' && !selectedPhase)}
-              className="ml-auto rounded-lg bg-amber-500 px-4 py-1.5 font-semibold text-zinc-950 hover:bg-amber-400 disabled:opacity-40"
+              className="ml-auto rounded-full bg-zinc-950 px-4 py-1.5 font-bold text-white hover:bg-zinc-800 disabled:opacity-40"
             >
               Thêm (Enter)
             </button>

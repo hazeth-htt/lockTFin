@@ -147,7 +147,7 @@ export function App() {
 
   if (!store.authReady) {
     return (
-      <div className="flex h-dvh items-center justify-center bg-zinc-950 text-xs text-zinc-400">
+      <div className="flex h-dvh items-center justify-center bg-[#151414] text-xs text-zinc-400">
         Đang kết nối LOCK TF IN...
       </div>
     );
@@ -158,7 +158,7 @@ export function App() {
   }
 
   return (
-    <div className="flex h-dvh flex-col bg-zinc-950 text-zinc-100">
+    <div className="flex h-dvh flex-col bg-[#151414] text-zinc-100">
       <HeaderBar
         syncing={store.loading}
         userEmail={store.user.email}
@@ -167,7 +167,7 @@ export function App() {
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
-      <main className="mx-auto grid min-h-0 w-full max-w-[1440px] flex-1 grid-cols-1 gap-4 p-4 md:grid-cols-12">
+      <main className="mx-auto grid min-h-0 w-full max-w-[1440px] flex-1 grid-cols-1 gap-5 p-4 md:grid-cols-12">
         <div className="flex min-h-0 flex-col md:col-span-7">
           <CalendarTodoPanel
             monthKey={monthKey}
@@ -228,7 +228,7 @@ export function App() {
       </main>
 
       {toast && (
-        <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-zinc-700 bg-zinc-900/95 px-4 py-2 text-xs font-medium text-zinc-100 shadow-lg">
+        <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-white px-4 py-2 text-xs font-bold text-zinc-950 shadow-2xl">
           {toast}
         </div>
       )}

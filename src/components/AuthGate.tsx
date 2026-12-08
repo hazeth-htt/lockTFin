@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { CalendarDays, Lock, Mail } from 'lucide-react';
+import { Lock, Mail } from 'lucide-react';
 import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabase';
 import { isTauriRuntime } from '../lib/runtime';
+import { BlobMascot } from './CandyVisuals';
 
 export function AuthGate() {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
@@ -44,113 +45,123 @@ export function AuthGate() {
   return (
     <div
       data-tauri-drag-region={isTauri ? true : undefined}
-      className="flex min-h-dvh items-center justify-center bg-zinc-950 p-4 text-zinc-100"
+      className="flex min-h-dvh items-center justify-center bg-[#151414] p-4 text-zinc-100"
     >
-      <div className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 shadow-2xl">
-        <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
-            <CalendarDays className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="text-base font-bold tracking-wider text-zinc-100">LOCK TF IN</h1>
-            <p className="text-xs text-zinc-400">Đăng nhập để đồng bộ dữ liệu Online</p>
-          </div>
+      <div className="w-full max-w-sm overflow-hidden rounded-[28px] bg-[#1F1E1E] p-1.5 shadow-2xl ring-1 ring-white/10">
+        {/* Candy Bento Welcome Banner */}
+        <div className="relative overflow-hidden rounded-[24px] bento-violet p-5 text-white">
+          <BlobMascot
+            variant="heart"
+            className="absolute -bottom-3 -right-2 h-24 w-28 opacity-85"
+          />
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-white/85">
+            LOCK TF IN
+          </p>
+          <h1 className="font-editorial mt-1 text-3xl leading-tight text-white">
+            Sẵn sàng vào guồng?
+          </h1>
+          <p className="relative z-10 mt-1 text-xs text-white/85">
+            Đồng bộ 100% Online với Supabase Cloud
+          </p>
         </div>
 
-        {!isSupabaseConfigured ? (
-          <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3.5 text-xs leading-relaxed text-rose-200">
-            Bản build này thiếu cấu hình kết nối máy chủ (`VITE_SUPABASE_URL` /
-            `VITE_SUPABASE_PUBLISHABLE_KEY`). Hãy kiểm tra Environment Variables và Redeploy lại.
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-3 text-xs">
-            <div className="flex rounded-xl bg-zinc-950 p-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('signin');
-                  setMessage(null);
-                }}
-                className={`flex-1 rounded-lg py-1.5 font-semibold transition ${
-                  mode === 'signin'
-                    ? 'bg-zinc-800 text-zinc-100'
-                    : 'text-zinc-500 hover:text-zinc-300'
-                }`}
-              >
-                Đăng nhập
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('signup');
-                  setMessage(null);
-                }}
-                className={`flex-1 rounded-lg py-1.5 font-semibold transition ${
-                  mode === 'signup'
-                    ? 'bg-zinc-800 text-zinc-100'
-                    : 'text-zinc-500 hover:text-zinc-300'
-                }`}
-              >
-                Đăng ký
-              </button>
+        {/* Tactile White Auth Card */}
+        <div className="mt-1.5 rounded-[22px] bg-white p-5 text-zinc-900">
+          {!isSupabaseConfigured ? (
+            <div className="rounded-xl bg-rose-50 p-3.5 text-xs leading-relaxed text-rose-700">
+              Bản build này thiếu cấu hình kết nối máy chủ (`VITE_SUPABASE_URL` /
+              `VITE_SUPABASE_PUBLISHABLE_KEY`).
             </div>
-
-            <label className="block">
-              <span className="mb-1 block text-[11px] text-zinc-400">Email</span>
-              <div className="flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 focus-within:border-amber-500/60">
-                <Mail className="h-3.5 w-3.5 text-zinc-500" />
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="w-full bg-transparent text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none"
-                />
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-3 text-xs">
+              <div className="flex rounded-full bg-zinc-100 p-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('signin');
+                    setMessage(null);
+                  }}
+                  className={`flex-1 rounded-full py-1.5 font-bold transition ${
+                    mode === 'signin'
+                      ? 'bg-zinc-950 text-white shadow-xs'
+                      : 'text-zinc-500 hover:text-zinc-900'
+                  }`}
+                >
+                  Đăng nhập
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('signup');
+                    setMessage(null);
+                  }}
+                  className={`flex-1 rounded-full py-1.5 font-bold transition ${
+                    mode === 'signup'
+                      ? 'bg-zinc-950 text-white shadow-xs'
+                      : 'text-zinc-500 hover:text-zinc-900'
+                  }`}
+                >
+                  Đăng ký
+                </button>
               </div>
-            </label>
 
-            <label className="block">
-              <span className="mb-1 block text-[11px] text-zinc-400">Mật khẩu</span>
-              <div className="flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 focus-within:border-amber-500/60">
-                <Lock className="h-3.5 w-3.5 text-zinc-500" />
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Tối thiểu 6 ký tự"
-                  className="w-full bg-transparent text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none"
-                />
-              </div>
-            </label>
+              <label className="block">
+                <span className="mb-1 block text-[11px] font-semibold text-zinc-500">Email</span>
+                <div className="flex items-center gap-2 rounded-2xl border border-zinc-200 bg-zinc-50 px-3 py-2 focus-within:border-zinc-400">
+                  <Mail className="h-3.5 w-3.5 text-zinc-400" />
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full bg-transparent text-sm font-medium text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
+                  />
+                </div>
+              </label>
 
-            {message && (
-              <p
-                className={`rounded-lg border px-3 py-2 text-[11px] ${
-                  message.type === 'error'
-                    ? 'border-rose-500/40 bg-rose-500/10 text-rose-200'
-                    : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
-                }`}
+              <label className="block">
+                <span className="mb-1 block text-[11px] font-semibold text-zinc-500">Mật khẩu</span>
+                <div className="flex items-center gap-2 rounded-2xl border border-zinc-200 bg-zinc-50 px-3 py-2 focus-within:border-zinc-400">
+                  <Lock className="h-3.5 w-3.5 text-zinc-400" />
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Tối thiểu 6 ký tự"
+                    className="w-full bg-transparent text-sm font-medium text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
+                  />
+                </div>
+              </label>
+
+              {message && (
+                <p
+                  className={`rounded-xl px-3 py-2 text-[11px] font-medium ${
+                    message.type === 'error'
+                      ? 'bg-rose-50 text-rose-700'
+                      : 'bg-emerald-50 text-emerald-700'
+                  }`}
+                >
+                  {message.text}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={busy}
+                className="w-full rounded-full bg-zinc-950 py-2.5 text-xs font-bold text-white transition hover:bg-zinc-800 disabled:opacity-50"
               >
-                {message.text}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={busy}
-              className="w-full rounded-xl bg-amber-500 py-2.5 text-xs font-bold text-zinc-950 transition hover:bg-amber-400 disabled:opacity-50"
-            >
-              {busy
-                ? 'Đang xử lý...'
-                : mode === 'signin'
-                  ? 'Đăng nhập'
-                  : 'Tạo tài khoản'}
-            </button>
-          </form>
-        )}
+                {busy
+                  ? 'Đang xử lý...'
+                  : mode === 'signin'
+                    ? 'Đăng nhập'
+                    : 'Tạo tài khoản'}
+              </button>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );

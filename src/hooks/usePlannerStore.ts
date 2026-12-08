@@ -12,42 +12,6 @@ import type {
   RebalanceMode,
 } from '../types/planner';
 
-export const GOAL_COLOR_CLASSES: Record<
-  GoalColor,
-  { dot: string; badge: string; bar: string; border: string }
-> = {
-  amber: {
-    dot: 'bg-amber-400',
-    badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-    bar: 'bg-amber-400',
-    border: 'border-amber-500/40',
-  },
-  emerald: {
-    dot: 'bg-emerald-400',
-    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-    bar: 'bg-emerald-400',
-    border: 'border-emerald-500/40',
-  },
-  sky: {
-    dot: 'bg-sky-400',
-    badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-    bar: 'bg-sky-400',
-    border: 'border-sky-500/40',
-  },
-  rose: {
-    dot: 'bg-rose-400',
-    badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-    bar: 'bg-rose-400',
-    border: 'border-rose-500/40',
-  },
-  violet: {
-    dot: 'bg-violet-400',
-    badge: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
-    bar: 'bg-violet-400',
-    border: 'border-violet-500/40',
-  },
-};
-
 export function usePlannerStore() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured);

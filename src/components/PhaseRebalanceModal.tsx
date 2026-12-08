@@ -50,16 +50,24 @@ export function PhaseRebalanceModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-xl rounded-2xl border border-zinc-800 bg-zinc-950 p-5 shadow-2xl">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-xl rounded-[28px] bg-white p-5 text-zinc-900 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <SlidersHorizontal className="h-4 w-4 text-amber-400" />
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-100 text-orange-600">
+              <SlidersHorizontal className="h-4 w-4" />
+            </span>
             <div>
-              <h2 className="text-sm font-bold text-zinc-100">
-                Cân chỉnh thời gian Giai đoạn
+              <h2 className="font-editorial text-2xl leading-none text-zinc-950">
+                Cân chỉnh Giai đoạn
               </h2>
-              <p className="text-[11px] text-zinc-500">
+              <p className="mt-0.5 text-[11px] font-medium text-zinc-500">
                 {project.title} · {targetPhase.title}
               </p>
             </div>
@@ -67,16 +75,15 @@ export function PhaseRebalanceModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100"
+            className="rounded-full p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="space-y-4 text-xs">
-          {/* Extend duration */}
           <div>
-            <label className="mb-1.5 block font-semibold text-zinc-300">
+            <label className="mb-1.5 block font-bold text-zinc-700">
               Nới thêm thời gian cho "{targetPhase.title}":
             </label>
             <div className="flex flex-wrap items-center gap-2">
@@ -85,16 +92,16 @@ export function PhaseRebalanceModal({
                   key={d}
                   type="button"
                   onClick={() => setExtendDays(d)}
-                  className={`rounded-lg border px-3 py-1.5 font-semibold transition ${
+                  className={`rounded-full px-3.5 py-1.5 font-bold transition ${
                     extendDays === d
-                      ? 'border-amber-500 bg-amber-500/20 text-amber-300'
-                      : 'border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700'
+                      ? 'bg-zinc-950 text-white'
+                      : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
                   }`}
                 >
                   +{d} ngày
                 </button>
               ))}
-              <label className="ml-auto flex items-center gap-1.5 text-zinc-400">
+              <label className="ml-auto flex items-center gap-1.5 text-zinc-500">
                 Tùy chỉnh:
                 <input
                   type="number"
@@ -102,57 +109,55 @@ export function PhaseRebalanceModal({
                   max={60}
                   value={extendDays}
                   onChange={(e) => setExtendDays(Math.max(1, Number(e.target.value) || 1))}
-                  className="w-16 rounded-lg border border-zinc-800 bg-zinc-900 px-2 py-1 text-center text-zinc-100"
+                  className="w-16 rounded-xl border border-zinc-200 bg-zinc-50 px-2 py-1 text-center font-semibold text-zinc-900"
                 />
                 ngày
               </label>
             </div>
           </div>
 
-          {/* Rebalance Rule selection */}
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <button
               type="button"
               onClick={() => setMode('ripple')}
-              className={`rounded-xl border p-3 text-left transition ${
+              className={`rounded-2xl border p-3.5 text-left transition ${
                 mode === 'ripple'
-                  ? 'border-amber-500/60 bg-amber-500/10'
-                  : 'border-zinc-800 bg-zinc-900/50 hover:border-zinc-700'
+                  ? 'border-zinc-950 bg-orange-50'
+                  : 'border-zinc-200 bg-zinc-50 hover:border-zinc-300'
               }`}
             >
-              <p className="font-bold text-zinc-100">Kiểu 1 · Tịnh tiến dây chuyền</p>
-              <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
-                Tự động đẩy các giai đoạn phía sau (và task chưa xong) lùi tương ứng để giữ nguyên độ dài từng giai đoạn.
+              <p className="font-bold text-zinc-950">Kiểu 1 · Tịnh tiến dây chuyền</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-zinc-600">
+                Đẩy các giai đoạn phía sau (và task chưa xong) lùi tương ứng để giữ nguyên độ dài từng giai đoạn.
               </p>
             </button>
 
             <button
               type="button"
               onClick={() => setMode('absorb')}
-              className={`rounded-xl border p-3 text-left transition ${
+              className={`rounded-2xl border p-3.5 text-left transition ${
                 mode === 'absorb'
-                  ? 'border-sky-500/60 bg-sky-500/10'
-                  : 'border-zinc-800 bg-zinc-900/50 hover:border-zinc-700'
+                  ? 'border-zinc-950 bg-sky-50'
+                  : 'border-zinc-200 bg-zinc-50 hover:border-zinc-300'
               }`}
             >
-              <p className="font-bold text-zinc-100">Kiểu 2 · Hấp thụ vào GĐ kế</p>
-              <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
-                Giữ nguyên ngày kết thúc của giai đoạn sau, chỉ thu hẹp phần đầu lại (nếu vẫn còn đủ ngày).
+              <p className="font-bold text-zinc-950">Kiểu 2 · Hấp thụ vào GĐ kế</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-zinc-600">
+                Giữ nguyên ngày kết thúc của giai đoạn sau, chỉ thu hẹp phần đầu lại (nếu đủ ngày).
               </p>
             </button>
           </div>
 
           {!preview.ok && preview.error && (
-            <div className="flex items-start gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-rose-200">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
-              <p>{preview.error}</p>
+            <div className="flex items-start gap-2 rounded-2xl bg-rose-50 p-3 text-rose-700">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
+              <p className="font-medium">{preview.error}</p>
             </div>
           )}
 
-          {/* Live Preview */}
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-3">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-              Xem trước lịch các giai đoạn sau khi cân chỉnh
+          <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-3">
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+              Xem trước lịch các giai đoạn
             </p>
             <div className="space-y-2">
               {previewProjectPhases.map((nextPh) => {
@@ -164,34 +169,32 @@ export function PhaseRebalanceModal({
                 return (
                   <div
                     key={nextPh.id}
-                    className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2.5 py-2 ${
-                      changed
-                        ? 'border-amber-500/35 bg-amber-500/5'
-                        : 'border-zinc-800/80 bg-zinc-950/60'
+                    className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 ${
+                      changed ? 'border-orange-300 bg-orange-50' : 'border-zinc-200 bg-white'
                     }`}
                   >
                     <div>
-                      <p className="font-semibold text-zinc-200">{nextPh.title}</p>
-                      <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-zinc-400">
+                      <p className="font-bold text-zinc-900">{nextPh.title}</p>
+                      <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-zinc-500">
                         {changed && oldPh && (
                           <>
                             <span className="line-through opacity-60">
                               {formatShortDate(oldPh.startDate)}–{formatShortDate(oldPh.endDate)}
                             </span>
-                            <ArrowRight className="h-3 w-3 text-amber-400" />
+                            <ArrowRight className="h-3 w-3 text-orange-600" />
                           </>
                         )}
-                        <span className={changed ? 'font-semibold text-amber-300' : ''}>
+                        <span className={changed ? 'font-bold text-orange-700' : ''}>
                           {formatShortDate(nextPh.startDate)} – {formatShortDate(nextPh.endDate)}
                         </span>
                       </div>
                     </div>
 
                     <span
-                      className={`rounded px-2 py-0.5 text-[10px] font-medium ${
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
                         density.isCompressed
-                          ? 'bg-amber-500/20 text-amber-300'
-                          : 'bg-zinc-800 text-zinc-400'
+                          ? 'bg-orange-100 text-orange-700'
+                          : 'bg-zinc-100 text-zinc-600'
                       }`}
                     >
                       {density.remainingTasks} task · {density.tasksPerDay}/ngày
@@ -206,7 +209,7 @@ export function PhaseRebalanceModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-zinc-800 px-3 py-1.5 font-medium text-zinc-300 hover:bg-zinc-900"
+              className="rounded-full px-4 py-1.5 font-semibold text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
             >
               Hủy
             </button>
@@ -214,7 +217,7 @@ export function PhaseRebalanceModal({
               type="button"
               disabled={!preview.ok || busy}
               onClick={handleApply}
-              className="rounded-lg bg-amber-500 px-4 py-1.5 font-semibold text-zinc-950 hover:bg-amber-400 disabled:opacity-40"
+              className="rounded-full bg-zinc-950 px-5 py-1.5 font-bold text-white hover:bg-zinc-800 disabled:opacity-40"
             >
               Áp dụng cân chỉnh
             </button>
