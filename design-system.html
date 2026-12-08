@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOCK TF IN — Soft Minimal Design System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="light"] {
+      --bg-canvas: #F2F2F2;
+      --bg-surface: #FFFFFF;
+      --bg-secondary: #F7F7F7;
+      --bg-hover: #EBEBEB;
+      --text-primary: #191919;
+      --text-secondary: #666666;
+      --text-muted: #6B6B6B;
+      --border: #E5E5E5;
+      --border-subtle: #EFEFEF;
+      --accent: #5874DF;
+      --accent-strong: #4A65D3;
+      --accent-hover: #3B54B8;
+      --accent-soft: #EDF0FF;
+      --accent-text: #3B54B8;
+      --success: #238654;
+      --success-soft: #ECF8F1;
+      --warning: #B96A12;
+      --warning-soft: #FFF6E8;
+      --danger: #C93A3A;
+      --danger-soft: #FDECEC;
+      --shadow-surface: 0 1px 2px rgba(25,25,25,0.03);
+      --shadow-popover: 0 8px 24px rgba(25,25,25,0.08);
+    }
+    [data-theme="dark"] {
+      --bg-canvas: #111214;
+      --bg-surface: #181A1D;
+      --bg-secondary: #202226;
+      --bg-hover: #282B31;
+      --text-primary: #F2F3F5;
+      --text-secondary: #A8ADB8;
+      --text-muted: #8E94A2;
+      --border: #2A2D33;
+      --border-subtle: #22252A;
+      --accent: #6E88EB;
+      --accent-strong: #5874DF;
+      --accent-hover: #4B67D6;
+      --accent-soft: rgba(110,136,235,0.16);
+      --accent-text: #A7B9F8;
+      --success: #49B67E;
+      --success-soft: rgba(73,182,126,0.16);
+      --warning: #E09A43;
+      --warning-soft: rgba(224,154,67,0.16);
+      --danger: #E86B6B;
+      --danger-soft: rgba(232,107,107,0.16);
+      --shadow-surface: 0 1px 2px rgba(0,0,0,0.2);
+      --shadow-popover: 0 8px 24px rgba(0,0,0,0.36);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 20px 64px; display: flex; flex-direction: column; gap: 20px; }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-surface);
+    }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .title { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; margin: 8px 0 4px; }
+    .h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+    .sub { font-size: 13px; color: var(--text-secondary); margin: 4px 0 0; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      border-radius: 9999px; padding: 4px 10px; font-size: 12px; font-weight: 500;
+      background: var(--bg-secondary); color: var(--text-secondary);
+    }
+    .pill-accent { background: var(--accent-soft); color: var(--accent-text); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 36px; padding: 0 14px; border-radius: 12px; font-size: 13px; font-weight: 500;
+      border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-primary);
+      cursor: pointer; font-family: inherit;
+    }
+    .btn:hover { background: var(--bg-secondary); }
+    .btn-primary { background: var(--accent-strong); color: #fff; border-color: transparent; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-soft { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+    .segmented {
+      display: inline-flex; gap: 4px; padding: 4px; border-radius: 9999px;
+      background: var(--bg-secondary); border: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--text-secondary);
+      border-radius: 9999px; padding: 6px 14px; font-size: 13px; font-weight: 500;
+      cursor: pointer; font-family: inherit;
+    }
+    .seg-btn.active { background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-surface); }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; margin-top: 16px; }
+    .swatch { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--bg-surface); }
+    .swatch-box { height: 52px; border-bottom: 1px solid var(--border-subtle); }
+    .swatch-meta { padding: 10px 12px; font-size: 12px; }
+    .mono { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 11px; color: var(--text-muted); }
+    .type-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--border-subtle); }
+    .type-row:last-child { border-bottom: none; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .icon-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 14px; }
+    .search {
+      height: 38px; border-radius: 9999px; border: 1px solid var(--border);
+      background: var(--bg-secondary); color: var(--text-primary); padding: 0 14px;
+      font-size: 13px; width: 260px; max-width: 100%; font-family: inherit;
+    }
+    .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 16px; }
+    .icon-cell {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 8px; border-radius: 12px; border: 1px solid var(--border-subtle);
+      background: var(--bg-secondary); color: var(--text-primary); cursor: pointer; font-family: inherit;
+    }
+    .icon-cell:hover { border-color: var(--accent); background: var(--bg-surface); }
+    .icon-cell.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+    .icon-cell span { font-size: 11px; color: var(--text-secondary); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .inspector {
+      margin-top: 16px; padding: 16px; border-radius: 16px; border: 1px solid var(--border);
+      background: var(--bg-secondary); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .progress-track { height: 6px; border-radius: 9999px; background: var(--bg-secondary); overflow: hidden; flex: 1; }
+    .progress-fill { height: 100%; border-radius: 9999px; background: var(--accent); width: 70%; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="row">
+        <div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="pill pill-accent">Soft Minimal Design System</span>
+            <span class="pill">WCAG 2.2 AA</span>
+            <span class="pill">38 Figma Lets Icons</span>
+          </div>
+          <h1 class="title">LOCK TF IN — UI Reference</h1>
+          <p class="sub">Tài liệu tham chiếu độc lập (không đóng gói vào app macOS). Bấm nút bên phải để kiểm thử Light / Dark theme.</p>
+        </div>
+        <button id="themeBtn" class="btn" type="button" onclick="toggleTheme()">Chuyển Dark mode</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="h2">Semantic Color Tokens</h2>
+      <p class="sub">Ưu tiên tương phản bề mặt trung tính (#F2F2F2 / #FFFFFF / #F7F7F7) kết hợp Cobalt Accent duy nhất.</p>
+      <div class="swatches" id="swatches"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 class="h2">Typography Scale (Inter)</h2>
+        <div style="margin-top:12px;">
+          <div class="type-row"><span style="font-size:36px;font-weight:600;letter-spacing:-0.025em">Tập trung</span><span class="mono">Display · 36px / 600</span></div>
+          <div class="type-row"><span style="font-size:28px;font-weight:600;letter-spacing:-0.02em">Tiêu đề trang</span><span class="mono">Page Title · 28px / 600</span></div>
+          <div class="type-row"><span style="font-size:22px;font-weight:600;letter-spacing:-0.015em">Tiêu đề vùng</span><span class="mono">Section · 22px / 600</span></div>
+          <div class="type-row"><span style="font-size:18px;font-weight:600">Tiêu đề thẻ</span><span class="mono">Card · 18px / 600</span></div>
+          <div class="type-row"><span style="font-size:15px;font-weight:400">Nội dung chính tiếng Việt đầy đủ dấu</span><span class="mono">Body · 15px / 400</span></div>
+          <div class="type-row"><span style="font-size:14px;color:var(--text-secondary)">Mô tả phụ và điều khiển</span><span class="mono">Secondary · 14px / 400</span></div>
+          <div class="type-row"><span style="font-size:12px;font-weight:500;color:var(--text-muted)">Nhãn nhỏ, giờ nhắc, mốc ngày</span><span class="mono">Caption · 12px / 500</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="h2">Core Components & Visual Hierarchy</h2>
+        <p class="sub">Action hierarchy, badges, và progress pattern sau tinh gọn văn bản.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;">
+          <button class="btn btn-primary" type="button">Primary CTA</button>
+          <button class="btn" type="button">Secondary</button>
+          <button class="btn btn-soft" type="button">Soft Action</button>
+          <button class="btn btn-danger" type="button">Danger</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;">
+          <span class="pill pill-accent">Cobalt Accent</span>
+          <span class="pill" style="background:var(--success-soft);color:var(--success)">Hoàn thành</span>
+          <span class="pill" style="background:var(--warning-soft);color:var(--warning)">Trễ hạn</span>
+          <span class="pill" style="background:var(--danger-soft);color:var(--danger)">Quá hạn</span>
+        </div>
+        <div style="margin-top:18px;padding:14px;border-radius:16px;border:1px solid var(--border);background:var(--bg-secondary);">
+          <div class="row">
+            <strong style="font-size:15px;">LOCK TF IN — macOS v2</strong>
+            <span style="font-size:15px;font-weight:600;">70%</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:10px;">
+            <div class="progress-track"><div class="progress-fill"></div></div>
+            <span class="mono">7/10</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <h2 class="h2">Official Icon Library (Lets Icons v1.0)</h2>
+          <p class="sub">Figma File <code>OVRH5xtd1ojJF3YQ2CJCbS</code> · Node <code>2165:6462</code> · 38 SVG đã chuẩn hóa <code>currentColor</code></p>
+        </div>
+        <span class="pill" id="iconCount">38 icons</span>
+      </div>
+
+      <div class="icon-toolbar">
+        <input id="iconSearch" class="search" type="search" placeholder="Tìm icon (calendar, star, trash...)" oninput="renderIcons()" />
+        <div class="segmented" id="catTabs"></div>
+        <select id="iconSize" class="btn" onchange="renderIcons()">
+          <option value="16">sm (16px)</option>
+          <option value="20" selected>md (20px)</option>
+          <option value="24">lg (24px)</option>
+          <option value="32">xl (32px)</option>
+        </select>
+      </div>
+
+      <div class="icon-grid" id="iconGrid"></div>
+      <div class="inspector" id="iconInspector"></div>
+    </div>
+  </div>
+
+  <script>
+    const ICONS = [{"name": "home", "label": "Home", "category": "Navigation", "figmaNodeId": "2165:7427", "figmaSymbolName": "Home", "keywords": ["home", "planner", "main", "overview"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M8.09525 7.34693L7.09525 8.20407C6.06437 9.08769 5.54892 9.52949 5.27446 10.1262C5 10.723 5 11.4019 5 12.7596V17C5 18.8856 5 19.8284 5.58579 20.4142C6.17157 21 7.11438 21 9 21H15C16.8856 21 17.8284 21 18.4142 20.4142C19 19.8284 19 18.8856 19 17V12.7596C19 11.4019 19 10.723 18.7255 10.1262C18.4511 9.52949 17.9356 9.08769 16.9047 8.20407L15.9047 7.34693C14.0414 5.7498 13.1098 4.95123 12 4.95123C10.8902 4.95123 9.95857 5.7498 8.09525 7.34693Z\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <path d=\"M14.5 21V16C14.5 15.4477 14.0523 15 13.5 15H10.5C9.94772 15 9.5 15.4477 9.5 16V21\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\" />\n</svg>"}, {"name": "arrow-right", "label": "Arrow Right", "category": "Navigation", "figmaNodeId": "2165:4814", "figmaSymbolName": "Arrow_right", "keywords": ["arrow", "forward", "next", "navigate"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M20 12L20.7071 11.2929L21.4142 12L20.7071 12.7071L20 12ZM5 13C4.44771 13 4 12.5523 4 12C4 11.4477 4.44771 11 5 11V12V13ZM14 6L14.7071 5.29289L20.7071 11.2929L20 12L19.2929 12.7071L13.2929 6.70711L14 6ZM20 12L20.7071 12.7071L14.7071 18.7071L14 18L13.2929 17.2929L19.2929 11.2929L20 12ZM20 12V13H5V12V11H20V12Z\" fill=\"currentColor\" />\n</svg>"}, {"name": "chevron-left", "label": "Chevron Left", "category": "Navigation", "figmaNodeId": "2165:4844", "figmaSymbolName": "Expand_left", "keywords": ["back", "previous", "month", "left"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M15 6L9 12L15 18\" stroke-width=\"2\" stroke=\"currentColor\" />\n</svg>"}, {"name": "chevron-right", "label": "Chevron Right", "category": "Navigation", "figmaNodeId": "2165:4846", "figmaSymbolName": "Expand_right", "keywords": ["next", "forward", "month", "right"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M9 6L15 12L9 18\" stroke-width=\"2\" stroke=\"currentColor\" />\n</svg>"}, {"name": "chevron-down", "label": "Chevron Down", "category": "Navigation", "figmaNodeId": "2165:4850", "figmaSymbolName": "Expand_down", "keywords": ["expand", "dropdown", "collapse", "down"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M18 9L12 15L6 9\" stroke-width=\"2\" stroke=\"currentColor\" />\n</svg>"}, {"name": "chevron-up", "label": "Chevron Up", "category": "Navigation", "figmaNodeId": "2165:4848", "figmaSymbolName": "Expand_up", "keywords": ["collapse", "up", "accordion"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M18 15L12 9L6 15\" stroke-width=\"2\" stroke=\"currentColor\" />\n</svg>"}, {"name": "sign-out", "label": "Sign Out", "category": "Navigation", "figmaNodeId": "2165:1582", "figmaSymbolName": "Sign_out_circle", "keywords": ["logout", "sign out", "exit", "account"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M21.9506 11H12.4141L15.707 7.70703L14.293 6.29297L8.58594 12L14.293 17.707L15.707 16.293L12.4141 13H21.9506C21.4489 18.0533 17.1853 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.1853 2 21.4489 5.94668 21.9506 11Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"currentColor\" />\n</svg>"}, {"name": "add", "label": "Add", "category": "Task Management", "figmaNodeId": "2165:14", "figmaSymbolName": "Add_round_fill", "keywords": ["add", "new", "create", "quick add", "plus"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12ZM11 11V6H13V11H18V13H13V18H11V13H6V11H11Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"currentColor\" />\n</svg>"}, {"name": "check", "label": "Check", "category": "Task Management", "figmaNodeId": "2165:3302", "figmaSymbolName": "Done_round", "keywords": ["done", "complete", "tick", "check"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M5 14L8.23309 16.4248C8.66178 16.7463 9.26772 16.6728 9.60705 16.2581L18 6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n</svg>"}, {"name": "check-fill", "label": "Check Fill", "category": "Task Management", "figmaNodeId": "2165:3304", "figmaSymbolName": "Done_round_fill", "keywords": ["done", "completed", "active check"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <mask id=\"mask-check-fill-0\" maskUnits=\"userSpaceOnUse\" x=\"1.00003\" y=\"3\" width=\"20\" height=\"17\" fill=\"black\">\n    <rect fill=\"white\" x=\"1.00003\" y=\"3\" width=\"20\" height=\"17\" />\n    <path d=\"M18.6332 5.22607C19.0607 5.5758 19.1237 6.20582 18.774 6.63327L10.381 16.8913C9.70234 17.7208 8.49047 17.8679 7.63309 17.2248L4.4 14.8C3.95817 14.4687 3.86863 13.8419 4.2 13.4C4.53137 12.9582 5.15817 12.8687 5.6 13.2L8.83309 15.6248L17.226 5.36679C17.5758 4.93935 18.2058 4.87635 18.6332 5.22607Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" />\n  </mask>\n  <path d=\"M18.774 6.63327C19.1237 6.20582 19.0607 5.5758 18.6332 5.22607C18.2058 4.87635 17.5758 4.93935 17.226 5.36679L8.83309 15.6248L5.6 13.2C5.15817 12.8687 4.53137 12.9582 4.2 13.4C3.86863 13.8419 3.95817 14.4687 4.4 14.8L7.63309 17.2248C8.49047 17.8679 9.70234 17.7208 10.381 16.8913L18.774 6.63327Z\" stroke-width=\"4\" stroke-linecap=\"round\" stroke=\"currentColor\" mask=\"url(#mask-check-fill-0)\" />\n</svg>"}, {"name": "check-ring", "label": "Check Ring", "category": "Task Management", "figmaNodeId": "2165:3276", "figmaSymbolName": "Check_ring_round", "keywords": ["completed", "success", "verified", "task done"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M9 10L12.2581 12.4436C12.6766 12.7574 13.2662 12.6957 13.6107 12.3021L20 5\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n  <path d=\"M21 12C21 13.8805 20.411 15.7137 19.3156 17.2423C18.2203 18.7709 16.6736 19.9179 14.893 20.5224C13.1123 21.1268 11.187 21.1583 9.38744 20.6125C7.58792 20.0666 6.00459 18.9707 4.85982 17.4789C3.71505 15.987 3.06635 14.174 3.00482 12.2945C2.94329 10.415 3.47203 8.56344 4.51677 6.99987C5.56152 5.4363 7.06979 4.23925 8.82975 3.57685C10.5897 2.91444 12.513 2.81996 14.3294 3.30667\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n</svg>"}, {"name": "edit", "label": "Edit", "category": "Task Management", "figmaNodeId": "2165:508", "figmaSymbolName": "Edit", "keywords": ["edit", "rename", "modify", "pencil"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <mask id=\"mask-edit-0\" maskUnits=\"userSpaceOnUse\" x=\"3\" y=\"4\" width=\"17\" height=\"17\" fill=\"black\">\n    <rect fill=\"white\" x=\"3\" y=\"4\" width=\"17\" height=\"17\" />\n    <path d=\"M13.5858 7.41421L6.39171 14.6083C6.19706 14.8029 6.09974 14.9003 6.03276 15.0186C5.96579 15.1368 5.93241 15.2704 5.86564 15.5374L5.20211 18.1915C5.11186 18.5526 5.06673 18.7331 5.16682 18.8332C5.2669 18.9333 5.44742 18.8881 5.80844 18.7979L5.80845 18.7979L8.46257 18.1344C8.72963 18.0676 8.86316 18.0342 8.98145 17.9672C9.09974 17.9003 9.19706 17.8029 9.39171 17.6083L16.5858 10.4142L16.5858 10.4142C17.2525 9.74755 17.5858 9.41421 17.5858 9C17.5858 8.58579 17.2525 8.25245 16.5858 7.58579L16.4142 7.41421C15.7475 6.74755 15.4142 6.41421 15 6.41421C14.5858 6.41421 14.2525 6.74755 13.5858 7.41421Z\" />\n  </mask>\n  <path d=\"M6.39171 14.6083L13.5858 7.41421C14.2525 6.74755 14.5858 6.41421 15 6.41421C15.4142 6.41421 15.7475 6.74755 16.4142 7.41421L16.5858 7.58579C17.2525 8.25245 17.5858 8.58579 17.5858 9C17.5858 9.41421 17.2525 9.74755 16.5858 10.4142L16.5858 10.4142L9.39171 17.6083C9.19706 17.8029 9.09974 17.9003 8.98145 17.9672C8.86316 18.0342 8.72963 18.0676 8.46257 18.1344L5.80845 18.7979L5.80844 18.7979C5.44742 18.8881 5.2669 18.9333 5.16682 18.8332C5.06673 18.7331 5.11186 18.5526 5.20211 18.1915L5.86564 15.5374C5.93241 15.2704 5.96579 15.1368 6.03276 15.0186C6.09974 14.9003 6.19706 14.8029 6.39171 14.6083Z\" stroke-width=\"4\" stroke=\"currentColor\" mask=\"url(#mask-edit-0)\" />\n  <path d=\"M12.5 7.5L15.5 5.5L18.5 8.5L16.5 11.5L12.5 7.5Z\" fill=\"currentColor\" />\n</svg>"}, {"name": "trash", "label": "Delete", "category": "Task Management", "figmaNodeId": "2165:7563", "figmaSymbolName": "Trash", "keywords": ["delete", "remove", "trash"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M10 15L10 12\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n  <path d=\"M14 15L14 12\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n  <path d=\"M3 7H21C20.0681 7 19.6022 7 19.2346 7.15224C18.7446 7.35523 18.3552 7.74458 18.1522 8.23463C18 8.60218 18 9.06812 18 10V16C18 17.8856 18 18.8284 17.4142 19.4142C16.8284 20 15.8856 20 14 20H10C8.11438 20 7.17157 20 6.58579 19.4142C6 18.8284 6 17.8856 6 16V10C6 9.06812 6 8.60218 5.84776 8.23463C5.64477 7.74458 5.25542 7.35523 4.76537 7.15224C4.39782 7 3.93188 7 3 7Z\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n  <path d=\"M10.0681 3.37059C10.1821 3.26427 10.4332 3.17033 10.7825 3.10332C11.1318 3.03632 11.5597 3 12 3C12.4403 3 12.8682 3.03632 13.2175 3.10332C13.5668 3.17033 13.8179 3.26427 13.9319 3.37059\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n</svg>"}, {"name": "folder", "label": "Project Folder", "category": "Task Management", "figmaNodeId": "2165:2957", "figmaSymbolName": "Folder", "keywords": ["project", "folder", "group", "goal"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M8.34315 5H8C6.11438 5 5.17157 5 4.58579 5.58579C4 6.17157 4 7.11438 4 9V15C4 16.8856 4 17.8284 4.58579 18.4142C5.17157 19 6.11438 19 8 19H16C17.8856 19 18.8284 19 19.4142 18.4142C20 17.8284 20 16.8856 20 15V12C20 10.1144 20 9.17157 19.4142 8.58579C18.8284 8 17.8856 8 16 8H14.6569C13.8394 8 13.4306 8 13.0631 7.84776C12.6955 7.69552 12.4065 7.40649 11.8284 6.82843L11.1716 6.17157C10.5935 5.59351 10.3045 5.30448 9.93694 5.15224C9.5694 5 9.16065 5 8.34315 5Z\" stroke-width=\"2\" stroke=\"currentColor\" />\n</svg>"}, {"name": "layers", "label": "Phases / Layers", "category": "Task Management", "figmaNodeId": "2165:6743", "figmaSymbolName": "Layers", "keywords": ["phase", "layers", "design system", "tokens"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M12 10L5 7L12 4L19 7L12 10Z\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke=\"currentColor\" />\n  <path d=\"M7.0262 10.044L4.60645 11.081C4.23876 11.2386 4 11.6 4 12C4 12.4 4.23876 12.7614 4.60645 12.9189L11.6064 15.9189C11.8579 16.0266 12.1421 16.0266 12.3936 15.9189L19.3936 12.9189C19.7612 12.7614 20 12.4 20 12C20 11.6 19.7612 11.2386 19.3936 11.081L16.9738 10.044L14.4363 11.1315L16.4619 12L12 13.9121L7.53711 12L9.56342 11.1314L7.0262 10.044Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"currentColor\" />\n  <path d=\"M7.0262 15.044L4.60645 16.081C4.23876 16.2386 4 16.6 4 17C4 17.4 4.23876 17.7614 4.60645 17.9189L11.6064 20.9189C11.8579 21.0266 12.1421 21.0266 12.3936 20.9189L19.3936 17.9189C19.7612 17.7614 20 17.4 20 17C20 16.6 19.7612 16.2386 19.3936 16.081L16.9738 15.044L14.4363 16.1315L16.4619 17L12 18.9121L7.53711 17L9.56342 16.1314L7.0262 15.044Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"currentColor\" />\n</svg>"}, {"name": "star", "label": "Priority Star", "category": "Task Management", "figmaNodeId": "2165:6354", "figmaSymbolName": "Star", "keywords": ["mit", "priority", "star", "important"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M6.75145 9.21379L6.53651 9.23304C4.5907 9.4073 3.61779 9.49443 3.40961 10.1134C3.20143 10.7324 3.92395 11.3897 5.369 12.7044L5.85128 13.1432C6.58279 13.8087 6.94854 14.1415 7.11901 14.5776C7.15081 14.659 7.17725 14.7423 7.19815 14.8271C7.31021 15.2818 7.2031 15.7645 6.98889 16.73L6.92222 17.0305C6.52854 18.8048 6.33171 19.692 6.67538 20.0747C6.80381 20.2177 6.97072 20.3206 7.15614 20.3712C7.65234 20.5066 8.35681 19.9326 9.76577 18.7845C10.6909 18.0306 11.1535 17.6537 11.6846 17.5689C11.8935 17.5355 12.1064 17.5355 12.3153 17.5689C12.8464 17.6537 13.309 18.0306 14.2342 18.7845C15.6431 19.9326 16.3476 20.5066 16.8438 20.3712C17.0292 20.3206 17.1961 20.2177 17.3246 20.0747C17.6682 19.692 17.4714 18.8048 17.0777 17.0305L17.0111 16.73C16.7968 15.7645 16.6897 15.2818 16.8018 14.8271C16.8227 14.7423 16.8491 14.659 16.8809 14.5776C17.0514 14.1415 17.4172 13.8087 18.1487 13.1432L18.6309 12.7044C20.076 11.3897 20.7985 10.7324 20.5903 10.1134C20.3822 9.49443 19.4092 9.4073 17.4634 9.23304L17.2485 9.21379C16.0596 9.10731 15.4651 9.05407 15.0123 8.71739C14.5594 8.3807 14.3372 7.82676 13.8928 6.7189L13.8562 6.62758C13.0696 4.66658 12.6763 3.68608 12 3.68608C11.3236 3.68608 10.9303 4.66658 10.1437 6.62758L10.1071 6.71889C9.66272 7.82676 9.44052 8.3807 8.98767 8.71739C8.53482 9.05407 7.94036 9.10731 6.75145 9.21379Z\" stroke-width=\"2\" stroke=\"currentColor\" />\n</svg>"}, {"name": "star-fill", "label": "Priority Star Filled", "category": "Task Management", "figmaNodeId": "2165:6454", "figmaSymbolName": "Star_fill", "keywords": ["mit", "priority active", "starred"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M10.3072 7.21991C10.9493 5.61922 11.2704 4.81888 11.7919 4.70796C11.9291 4.67879 12.0708 4.67879 12.208 4.70796C12.7295 4.81888 13.0506 5.61922 13.6927 7.21991C14.0578 8.13019 14.2404 8.58533 14.582 8.8949C14.6778 8.98173 14.7818 9.05906 14.8926 9.12581C15.2874 9.36378 15.7803 9.40793 16.7661 9.49621C18.4348 9.64566 19.2692 9.72039 19.524 10.1961C19.5768 10.2947 19.6127 10.4013 19.6302 10.5117C19.7146 11.0448 19.1012 11.6028 17.8744 12.7189L17.5338 13.0289C16.9602 13.5507 16.6735 13.8116 16.5076 14.1372C16.4081 14.3325 16.3414 14.5429 16.3101 14.7598C16.258 15.1215 16.342 15.5 16.5099 16.257L16.5699 16.5275C16.8711 17.885 17.0217 18.5637 16.8337 18.8974C16.6649 19.1971 16.3538 19.3889 16.0102 19.4053C15.6277 19.4236 15.0887 18.9844 14.0107 18.106C13.3005 17.5273 12.9454 17.2379 12.5512 17.1249C12.191 17.0216 11.8089 17.0216 11.4487 17.1249C11.0545 17.2379 10.6994 17.5273 9.98917 18.106C8.91119 18.9844 8.37221 19.4236 7.98968 19.4053C7.64609 19.3889 7.33504 19.1971 7.16617 18.8974C6.97818 18.5637 7.12878 17.885 7.42997 16.5275L7.48998 16.257C7.65794 15.5 7.74191 15.1215 7.6898 14.7598C7.65854 14.5429 7.59182 14.3325 7.49232 14.1372C7.32645 13.8116 7.03968 13.5507 6.46613 13.0289L6.12546 12.7189C4.89867 11.6028 4.28527 11.0448 4.36975 10.5117C4.38724 10.4013 4.42312 10.2947 4.47589 10.1961C4.73069 9.72039 5.56507 9.64566 7.23384 9.49621C8.21962 9.40793 8.71251 9.36378 9.10735 9.12581C9.2181 9.05906 9.32211 8.98173 9.41793 8.8949C9.75954 8.58533 9.94211 8.13019 10.3072 7.21991Z\" fill=\"currentColor\" stroke-width=\"2\" stroke=\"currentColor\" />\n</svg>"}, {"name": "calendar", "label": "Calendar", "category": "Productivity", "figmaNodeId": "2165:139", "figmaSymbolName": "Calendar", "keywords": ["date", "calendar", "today", "schedule"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M7 21H17C18.8856 21 19.8284 21 20.4142 20.4142C21 19.8284 21 18.8856 21 17V10C21 8.11438 21 7.17157 20.4142 6.58579C19.8284 6 18.8856 6 17 6H7C5.11438 6 4.17157 6 3.58579 6.58579C3 7.17157 3 8.11438 3 10V17C3 18.8856 3 19.8284 3.58579 20.4142C4.17157 21 5.11438 21 7 21Z\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <path d=\"M4 11H20\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n  <path d=\"M9 16H15\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n  <path d=\"M8 3L8 7\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n  <path d=\"M16 3L16 7\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n</svg>"}, {"name": "calendar-add", "label": "Schedule Date", "category": "Productivity", "figmaNodeId": "2165:222", "figmaSymbolName": "Calendar_add", "keywords": ["reschedule", "add date", "schedule"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M7 21H17C18.8856 21 19.8284 21 20.4142 20.4142C21 19.8284 21 18.8856 21 17V10C21 8.11438 21 7.17157 20.4142 6.58579C19.8284 6 18.8856 6 17 6H7C5.11438 6 4.17157 6 3.58579 6.58579C3 7.17157 3 8.11438 3 10V17C3 18.8856 3 19.8284 3.58579 20.4142C4.17157 21 5.11438 21 7 21Z\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <path d=\"M4 11H20\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n  <path d=\"M10 16H14\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n  <path d=\"M12 14L12 18\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n  <path d=\"M8 3L8 7\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n  <path d=\"M16 3L16 7\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n</svg>"}, {"name": "calendar-range", "label": "Date Range", "category": "Productivity", "figmaNodeId": "2165:125", "figmaSymbolName": "Date_range", "keywords": ["phase dates", "range", "timeline", "month"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M7 21H17C18.8856 21 19.8284 21 20.4142 20.4142C21 19.8284 21 18.8856 21 17V10C21 8.11438 21 7.17157 20.4142 6.58579C19.8284 6 18.8856 6 17 6H7C5.11438 6 4.17157 6 3.58579 6.58579C3 7.17157 3 8.11438 3 10V17C3 18.8856 3 19.8284 3.58579 20.4142C4.17157 21 5.11438 21 7 21Z\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <path d=\"M3 10C3 8.11438 3 7.17157 3.58579 6.58579C4.17157 6 5.11438 6 7 6H17C18.8856 6 19.8284 6 20.4142 6.58579C21 7.17157 21 8.11438 21 10V10H3V10Z\" fill=\"currentColor\" />\n  <path d=\"M7 3L7 6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n  <path d=\"M17 3L17 6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n  <path d=\"M7 13C7 12.5286 7 12.2929 7.14645 12.1464C7.29289 12 7.5286 12 8 12H10C10.4714 12 10.7071 12 10.8536 12.1464C11 12.2929 11 12.5286 11 13V13C11 13.4714 11 13.7071 10.8536 13.8536C10.7071 14 10.4714 14 10 14H8C7.5286 14 7.29289 14 7.14645 13.8536C7 13.7071 7 13.4714 7 13V13Z\" fill=\"currentColor\" />\n  <path d=\"M7 17C7 16.5286 7 16.2929 7.14645 16.1464C7.29289 16 7.5286 16 8 16H10C10.4714 16 10.7071 16 10.8536 16.1464C11 16.2929 11 16.5286 11 17V17C11 17.4714 11 17.7071 10.8536 17.8536C10.7071 18 10.4714 18 10 18H8C7.5286 18 7.29289 18 7.14645 17.8536C7 17.7071 7 17.4714 7 17V17Z\" fill=\"currentColor\" />\n  <path d=\"M13 13C13 12.5286 13 12.2929 13.1464 12.1464C13.2929 12 13.5286 12 14 12H16C16.4714 12 16.7071 12 16.8536 12.1464C17 12.2929 17 12.5286 17 13V13C17 13.4714 17 13.7071 16.8536 13.8536C16.7071 14 16.4714 14 16 14H14C13.5286 14 13.2929 14 13.1464 13.8536C13 13.7071 13 13.4714 13 13V13Z\" fill=\"currentColor\" />\n  <path d=\"M13 17C13 16.5286 13 16.2929 13.1464 16.1464C13.2929 16 13.5286 16 14 16H16C16.4714 16 16.7071 16 16.8536 16.1464C17 16.2929 17 16.5286 17 17V17C17 17.4714 17 17.7071 16.8536 17.8536C16.7071 18 16.4714 18 16 18H14C13.5286 18 13.2929 18 13.1464 17.8536C13 17.7071 13 17.4714 13 17V17Z\" fill=\"currentColor\" />\n</svg>"}, {"name": "clock", "label": "Time", "category": "Productivity", "figmaNodeId": "2165:5400", "figmaSymbolName": "Time", "keywords": ["time", "hour", "reminder", "schedule"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <circle cx=\"12\" cy=\"12\" r=\"9\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <path d=\"M16.5 12H12.25C12.1119 12 12 11.8881 12 11.75V8.5\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n</svg>"}, {"name": "alarm", "label": "Alarm / Deadline", "category": "Productivity", "figmaNodeId": "2165:6925", "figmaSymbolName": "Alarm", "keywords": ["deadline", "alarm", "overdue", "timer"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M12 14C11.7557 14 11.6336 14 11.5257 13.9759C11.2487 13.9139 11.011 13.7371 10.872 13.4895C10.818 13.3932 10.7829 13.2762 10.7127 13.0422L9.14939 7.8313C8.57654 5.92179 10.0064 4 12 4C13.9936 4 15.4235 5.92179 14.8506 7.8313L13.2873 13.0422C13.2171 13.2762 13.182 13.3932 13.128 13.4895C12.989 13.7371 12.7513 13.9139 12.4743 13.9759C12.3664 14 12.2443 14 12 14Z\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <circle cx=\"12\" cy=\"19\" r=\"2\" stroke-width=\"2\" stroke=\"currentColor\" />\n</svg>"}, {"name": "bell", "label": "Notifications", "category": "Productivity", "figmaNodeId": "2165:1642", "figmaSymbolName": "Bell", "keywords": ["notification", "reminder", "alert"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M6.19604 10.2356L6.44784 7.96942C6.76219 5.14032 9.15349 3 12 3C14.8465 3 17.2378 5.14032 17.5522 7.96942L17.804 10.2356C17.8072 10.2645 17.8088 10.279 17.8104 10.2933C17.9394 11.4169 18.3051 12.5005 18.8836 13.4725C18.8909 13.4849 18.8984 13.4973 18.9133 13.5222L19.4914 14.4856C20.0159 15.3599 20.2782 15.797 20.2216 16.1559C20.1839 16.3946 20.061 16.6117 19.8757 16.7668C19.5971 17 19.0873 17 18.0678 17H5.93223C4.91268 17 4.40291 17 4.12434 16.7668C3.93897 16.6117 3.81609 16.3946 3.77841 16.1559C3.72179 15.797 3.98407 15.3599 4.50862 14.4856L5.08665 13.5222C5.10161 13.4973 5.10909 13.4849 5.11644 13.4725C5.69488 12.5005 6.06064 11.4169 6.18959 10.2933C6.19123 10.279 6.19283 10.2645 6.19604 10.2356Z\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <path d=\"M8 17C8 17.5253 8.10346 18.0454 8.30448 18.5307C8.5055 19.016 8.80014 19.457 9.17157 19.8284C9.54301 20.1999 9.98396 20.4945 10.4693 20.6955C10.9546 20.8965 11.4747 21 12 21C12.5253 21 13.0454 20.8965 13.5307 20.6955C14.016 20.4945 14.457 20.1999 14.8284 19.8284C15.1999 19.457 15.4945 19.016 15.6955 18.5307C15.8965 18.0454 16 17.5253 16 17\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n</svg>"}, {"name": "lightning", "label": "Focus / Streak", "category": "Productivity", "figmaNodeId": "2165:2555", "figmaSymbolName": "Lightning_fill", "keywords": ["focus", "lock in", "streak", "quick"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <mask id=\"mask-lightning-0\" maskUnits=\"userSpaceOnUse\" x=\"5\" y=\"1\" width=\"14\" height=\"22\" fill=\"black\">\n    <rect fill=\"white\" x=\"5\" y=\"1\" width=\"14\" height=\"22\" />\n    <path d=\"M11.5 13.8H10.1299C8.72143 13.8 8.01721 13.8 7.72228 13.3385C7.42735 12.8769 7.72321 12.2379 8.31493 10.9597L11.0463 5.06006C11.4205 4.25182 11.6075 3.8477 11.8038 3.89091C12 3.93413 12 4.37946 12 5.27013V9.7C12 9.9357 12 10.0536 12.0732 10.1268C12.1464 10.2 12.2643 10.2 12.5 10.2H13.8701C15.2786 10.2 15.9828 10.2 16.2777 10.6615C16.5726 11.1231 16.2768 11.7621 15.6851 13.0402L12.9537 18.9399C12.5795 19.7482 12.3925 20.1523 12.1962 20.1091C12 20.0659 12 19.6205 12 18.7299V14.3C12 14.0643 12 13.9464 11.9268 13.8732C11.8536 13.8 11.7357 13.8 11.5 13.8Z\" />\n  </mask>\n  <path d=\"M10.1299 13.8H11.5C11.7357 13.8 11.8536 13.8 11.9268 13.8732C12 13.9464 12 14.0643 12 14.3V18.7299C12 19.6205 12 20.0659 12.1962 20.1091C12.3925 20.1523 12.5795 19.7482 12.9537 18.9399L15.6851 13.0402C16.2768 11.7621 16.5726 11.1231 16.2777 10.6615C15.9828 10.2 15.2786 10.2 13.8701 10.2H12.5C12.2643 10.2 12.1464 10.2 12.0732 10.1268C12 10.0536 12 9.9357 12 9.7V5.27013C12 4.37946 12 3.93413 11.8038 3.89091C11.6075 3.8477 11.4205 4.25182 11.0463 5.06006L8.31493 10.9597C7.72321 12.2379 7.42735 12.8769 7.72228 13.3385C8.01721 13.8 8.72143 13.8 10.1299 13.8Z\" stroke-width=\"4\" stroke=\"currentColor\" mask=\"url(#mask-lightning-0)\" />\n</svg>"}, {"name": "cloud", "label": "Cloud Sync", "category": "Productivity", "figmaNodeId": "2165:6127", "figmaSymbolName": "Cloud", "keywords": ["supabase", "online", "sync", "cloud"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M8.5 20C8.6649 20 8.82838 19.9939 8.9902 19.9818C8.99549 19.9814 9 19.9856 9 19.9909C9 19.9959 9.00408 20 9.00911 20H16C18.2091 20 20 18.2091 20 16C20 13.7909 18.2091 12 16 12C15.312 12 14.7306 11.518 14.4539 10.8881C13.4482 8.59879 11.1608 7 8.5 7C4.91015 7 2 9.91015 2 13.5C2 17.0899 4.91015 20 8.5 20Z\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <path d=\"M17.8785 12.9023C18.6142 12.7367 19.2881 12.3665 19.8224 11.8344C20.3568 11.3023 20.7299 10.6299 20.8986 9.89495C21.0673 9.15996 21.0248 8.39223 20.776 7.68034C20.5273 6.96845 20.0823 6.34139 19.4925 5.87149C18.9027 5.40159 18.192 5.10799 17.4425 5.02456C16.6931 4.94112 15.9352 5.07126 15.2565 5.39995C14.5778 5.72865 14.0059 6.2425 13.6066 6.88226C13.2073 7.52201 12.9971 8.26159 13 9.0157\" stroke-width=\"2\" stroke=\"currentColor\" />\n</svg>"}, {"name": "refresh", "label": "Rebalance / Sync", "category": "Productivity", "figmaNodeId": "2165:4732", "figmaSymbolName": "Refresh", "keywords": ["rebalance", "sync", "shift", "reset"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M14 15L10 19L14 23\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <path d=\"M5.93782 15.5C5.16735 14.1655 4.85875 12.6141 5.05989 11.0863C5.26102 9.55856 5.96064 8.13986 7.05025 7.05025C8.13986 5.96064 9.55856 5.26102 11.0863 5.05989C12.6141 4.85875 14.1655 5.16735 15.5 5.93782C16.8345 6.70829 17.8775 7.89757 18.4672 9.32122C19.0568 10.7449 19.1603 12.3233 18.7615 13.8117C18.3627 15.3002 17.4838 16.6154 16.2613 17.5535C15.0388 18.4915 13.5409 19 12 19\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n</svg>"}, {"name": "search", "label": "Search", "category": "Interface Controls", "figmaNodeId": "2165:528", "figmaSymbolName": "Search", "keywords": ["search", "find", "filter"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <circle cx=\"11\" cy=\"11\" r=\"7\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <path d=\"M20 20L17 17\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n</svg>"}, {"name": "settings", "label": "Settings", "category": "Interface Controls", "figmaNodeId": "2165:500", "figmaSymbolName": "Setting_line", "keywords": ["settings", "preferences", "config"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M14.1361 3.36144C14.0928 2.92777 14.0711 2.71093 13.9838 2.54161C13.8728 2.32656 13.6877 2.15902 13.4627 2.07005C13.2855 2 13.0676 2 12.6318 2H11.3681C10.9324 2 10.7145 2 10.5374 2.07001C10.3123 2.15898 10.1271 2.32658 10.0162 2.5417C9.9289 2.71098 9.90722 2.92776 9.86387 3.36131C9.78181 4.18195 9.74077 4.59227 9.56907 4.81742C9.35113 5.10319 8.99661 5.25003 8.64044 5.20207C8.35982 5.16427 8.04061 4.9031 7.4022 4.38076C7.06481 4.10472 6.89612 3.9667 6.71463 3.90872C6.48414 3.8351 6.23478 3.84753 6.01277 3.94373C5.83795 4.01947 5.68385 4.17357 5.37566 4.48177L5.37565 4.48177L4.48233 5.37509C4.17403 5.68339 4.01988 5.83754 3.94413 6.01243C3.848 6.23438 3.83557 6.48364 3.90914 6.71405C3.96711 6.89561 4.10516 7.06435 4.38128 7.40182C4.90385 8.04052 5.16514 8.35987 5.20287 8.64066C5.2507 8.99664 5.10395 9.35092 4.81842 9.56881C4.59319 9.74068 4.18264 9.78173 3.36156 9.86384H3.36155H3.36155C2.92777 9.90722 2.71088 9.92891 2.54152 10.0163C2.32654 10.1272 2.15905 10.3123 2.07008 10.5372C2 10.7144 2 10.9324 2 11.3683V12.6318C2 13.0676 2 13.2855 2.07005 13.4627C2.15902 13.6877 2.32656 13.8728 2.54161 13.9838C2.71093 14.0711 2.92776 14.0928 3.36143 14.1361C4.1823 14.2182 4.59273 14.2593 4.81792 14.4311C5.10357 14.649 5.25037 15.0034 5.20247 15.3594C5.16471 15.6402 4.90351 15.9594 4.3811 16.5979C4.10511 16.9352 3.96711 17.1039 3.90913 17.2854C3.8355 17.5159 3.84794 17.7652 3.94414 17.9873C4.01988 18.1621 4.17398 18.3162 4.48217 18.6243L5.37561 19.5178C5.6838 19.826 5.8379 19.9801 6.01272 20.0558C6.23474 20.152 6.4841 20.1645 6.71458 20.0908C6.89607 20.0329 7.06473 19.8949 7.40206 19.6189L7.40208 19.6189C8.04059 19.0964 8.35985 18.8352 8.64057 18.7975C8.99663 18.7496 9.35101 18.8964 9.56892 19.182C9.74072 19.4072 9.78176 19.8176 9.86385 20.6385C9.90722 21.0722 9.92891 21.2891 10.0162 21.4584C10.1272 21.6734 10.3123 21.841 10.5373 21.9299C10.7145 22 10.9324 22 11.3682 22H12.6316C13.0676 22 13.2856 22 13.4628 21.9299C13.6877 21.8409 13.8728 21.6735 13.9837 21.4585C14.0711 21.2891 14.0928 21.0722 14.1362 20.6383C14.2183 19.8173 14.2593 19.4068 14.4311 19.1816C14.649 18.896 15.0034 18.7492 15.3595 18.7971C15.6402 18.8348 15.9594 19.096 16.5979 19.6184L16.5979 19.6184C16.9352 19.8944 17.1039 20.0324 17.2854 20.0904C17.5159 20.164 17.7652 20.1516 17.9873 20.0554C18.1621 19.9796 18.3162 19.8255 18.6243 19.5174L19.5179 18.6238C19.826 18.3157 19.98 18.1617 20.0558 17.9869C20.152 17.7648 20.1645 17.5154 20.0908 17.2848C20.0328 17.1034 19.8949 16.9348 19.619 16.5976C19.0968 15.9593 18.8357 15.6402 18.7979 15.3596C18.7499 15.0034 18.8967 14.6489 19.1825 14.4309C19.4077 14.2592 19.818 14.2182 20.6386 14.1361L20.6386 14.1361C21.0722 14.0928 21.289 14.0711 21.4583 13.9838C21.6734 13.8729 21.841 13.6877 21.93 13.4626C22 13.2855 22 13.0676 22 12.6319V11.3682C22 10.9324 22 10.7145 21.9299 10.5373C21.841 10.3123 21.6734 10.1272 21.4584 10.0162C21.2891 9.92891 21.0722 9.90722 20.6385 9.86385C19.8176 9.78176 19.4072 9.74072 19.182 9.56893C18.8964 9.35102 18.7496 8.99662 18.7975 8.64056C18.8352 8.35984 19.0964 8.0406 19.6188 7.4021C19.8948 7.06478 20.0328 6.89612 20.0908 6.71464C20.1644 6.48415 20.152 6.23478 20.0558 6.01275C19.98 5.83794 19.8259 5.68385 19.5178 5.37567L18.6243 4.4822C18.3161 4.17402 18.162 4.01994 17.9872 3.94419C17.7652 3.84798 17.5158 3.83555 17.2853 3.90918C17.1038 3.96716 16.9352 4.10515 16.5979 4.38113C15.9594 4.90352 15.6402 5.16472 15.3595 5.20248C15.0034 5.25038 14.649 5.10358 14.4311 4.81793C14.2593 4.59274 14.2182 4.1823 14.1361 3.36144ZM16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12Z\" stroke-width=\"2\" stroke=\"currentColor\" />\n</svg>"}, {"name": "sliders", "label": "Adjust / Filter", "category": "Interface Controls", "figmaNodeId": "2165:497", "figmaSymbolName": "Filter_alt", "keywords": ["filter", "adjust", "rebalance", "controls"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M4.43094 7.63L3.08169 10.0555C2.55298 11.0059 2.28862 11.4812 2.28862 12C2.28862 12.5188 2.55298 12.9941 3.08168 13.9445L4.43094 16.37L5.85685 18.7512C6.4156 19.6843 6.69498 20.1509 7.14431 20.4103C7.59364 20.6697 8.13737 20.6784 9.22483 20.6957L12 20.74L14.7752 20.6957C15.8626 20.6784 16.4064 20.6697 16.8557 20.4103C17.305 20.1509 17.5844 19.6843 18.1431 18.7512L19.5691 16.37L20.9183 13.9445C21.447 12.9941 21.7114 12.5188 21.7114 12C21.7114 11.4812 21.447 11.0059 20.9183 10.0555L19.5691 7.63L18.1431 5.24876C17.5844 4.31567 17.305 3.84912 16.8557 3.5897C16.4064 3.33028 15.8626 3.3216 14.7752 3.30426L12 3.26L9.22483 3.30426C8.13737 3.3216 7.59364 3.33028 7.14431 3.5897C6.69498 3.84912 6.4156 4.31567 5.85685 5.24876L4.43094 7.63Z\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <circle cx=\"12\" cy=\"12\" r=\"3\" stroke-width=\"2\" stroke=\"currentColor\" />\n</svg>"}, {"name": "close", "label": "Close", "category": "Interface Controls", "figmaNodeId": "2165:259", "figmaSymbolName": "Close_round", "keywords": ["close", "cancel", "dismiss", "x"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M18 6L6 18\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\" />\n  <path d=\"M6 6L18 18\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"currentColor\" />\n</svg>"}, {"name": "more", "label": "More Options", "category": "Interface Controls", "figmaNodeId": "2165:4144", "figmaSymbolName": "Meatballs_menu", "keywords": ["more", "menu", "actions", "options"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <circle cx=\"12\" cy=\"12\" r=\"1\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n  <circle cx=\"6\" cy=\"12\" r=\"1\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n  <circle cx=\"18\" cy=\"12\" r=\"1\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n</svg>"}, {"name": "info", "label": "Info / Notice", "category": "Interface Controls", "figmaNodeId": "2165:535", "figmaSymbolName": "Info", "keywords": ["info", "warning", "help", "notice"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <circle cx=\"12\" cy=\"12\" r=\"9\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <path d=\"M12.5 7.5C12.5 7.77614 12.2761 8 12 8C11.7239 8 11.5 7.77614 11.5 7.5C11.5 7.22386 11.7239 7 12 7C12.2761 7 12.5 7.22386 12.5 7.5Z\" fill=\"currentColor\" stroke=\"currentColor\" />\n  <path d=\"M12 17V10\" stroke-width=\"2\" stroke=\"currentColor\" />\n</svg>"}, {"name": "lock", "label": "Security / Lock", "category": "Interface Controls", "figmaNodeId": "2165:3591", "figmaSymbolName": "Lock", "keywords": ["lock", "auth", "password", "security"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <g>\n    <path d=\"M10 21H14C16.8284 21 18.2426 21 19.1213 20.1213C20 19.2426 20 17.8284 20 15V13C20 11.1144 20 10.1716 19.4142 9.58579C18.8284 9 17.8856 9 16 9H8C6.11438 9 5.17157 9 4.58579 9.58579C4 10.1716 4 11.1144 4 13V15C4 17.8284 4 19.2426 4.87868 20.1213C5.75736 21 7.17157 21 10 21Z\" stroke-width=\"2\" stroke=\"currentColor\" />\n    <path d=\"M16 8V7C16 4.79086 14.2091 3 12 3C9.79086 3 8 4.79086 8 7V8\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n    <circle cx=\"12\" cy=\"15\" r=\"2\" fill=\"currentColor\" />\n  </g>\n</svg>"}, {"name": "mail", "label": "Email", "category": "Interface Controls", "figmaNodeId": "2165:6624", "figmaSymbolName": "Message", "keywords": ["email", "mail", "account", "login"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M21 12C21 10.1195 20.411 8.28625 19.3156 6.7577C18.2203 5.22915 16.6736 4.08209 14.893 3.47763C13.1123 2.87316 11.187 2.84166 9.38744 3.38754C7.58792 3.93341 6.00459 5.02925 4.85982 6.52115C3.71505 8.01304 3.06635 9.82604 3.00482 11.7055C2.94329 13.585 3.47203 15.4366 4.51677 17.0001C5.56152 18.5637 7.06979 19.7608 8.82975 20.4232C10.5897 21.0856 12.513 21.18 14.3294 20.6933\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n  <circle cx=\"12\" cy=\"12\" r=\"4\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <path d=\"M16 9V13.5C16 14.8807 17.1193 16 18.5 16C19.8807 16 21 14.8807 21 13.5V12\" stroke-width=\"2\" stroke-linecap=\"round\" stroke=\"currentColor\" />\n</svg>"}, {"name": "download", "label": "Export / Download", "category": "Interface Controls", "figmaNodeId": "2165:3412", "figmaSymbolName": "Import", "keywords": ["download", "export", "backup", "json"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M14.5 11.8776C14.9923 12.2723 15.3895 12.7811 15.6514 13.3646L15.6557 13.3743C15.7334 13.5474 15.7986 13.6927 15.8516 13.804C15.8977 13.901 15.9659 14.042 16.0527 14.1634C16.1788 14.3398 16.3446 14.5345 16.5859 14.6908C16.8274 14.8471 17.0736 14.9185 17.2861 14.9613C17.4864 15.0015 17.7272 15.0009 17.9342 15.0004C17.9566 15.0004 17.9785 15.0003 18 15.0003C19.1046 15.0003 20 15.8958 20 17.0003C20 18.1049 19.1046 19.0003 18 19.0003H6C4.89543 19.0003 4 18.1049 4 17.0003C4 15.8958 4.89543 15.0003 6 15.0003C6.02146 15.0003 6.04341 15.0004 6.06575 15.0004C6.27282 15.0009 6.51358 15.0015 6.71387 14.9613C6.92639 14.9185 7.1726 14.8471 7.41406 14.6908C7.65545 14.5345 7.82125 14.3398 7.94727 14.1634C8.03406 14.042 8.10234 13.901 8.14844 13.804C8.20136 13.6927 8.26656 13.5475 8.34424 13.3744L8.34863 13.3646C8.61051 12.7811 9.0077 12.2723 9.5 11.8776V9.54432C8.17984 10.1502 7.11792 11.2208 6.52344 12.5453C6.43988 12.7314 6.38397 12.856 6.3418 12.9447C6.33461 12.9598 6.32803 12.9727 6.32243 12.9836C6.31988 12.9886 6.31754 12.9932 6.31543 12.9974C6.31319 12.9975 6.31082 12.9976 6.30831 12.9978C6.30477 12.998 6.30097 12.9983 6.29688 12.9984C6.23328 13.0003 6.14598 13.0003 6 13.0003C3.79086 13.0003 2 14.7912 2 17.0003C2 19.2095 3.79086 21.0003 6 21.0003H18C20.2091 21.0003 22 19.2095 22 17.0003C22 14.7912 20.2091 13.0003 18 13.0003C17.854 13.0003 17.7667 13.0003 17.7031 12.9984C17.6987 12.9982 17.6945 12.998 17.6907 12.9978C17.6882 12.9976 17.6858 12.9975 17.6836 12.9974C17.6769 12.9839 17.6686 12.9665 17.6582 12.9447C17.616 12.856 17.5601 12.7314 17.4766 12.5453C16.8821 11.2208 15.8202 10.1502 14.5 9.54432V11.8776Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"currentColor\" />\n  <path d=\"M12 3L11.2929 2.29289L12 1.58579L12.7071 2.29289L12 3ZM13 13C13 13.5523 12.5523 14 12 14C11.4477 14 11 13.5523 11 13L12 13L13 13ZM8 7L7.29289 6.29289L11.2929 2.29289L12 3L12.7071 3.70711L8.70711 7.70711L8 7ZM12 3L12.7071 2.29289L16.7071 6.29289L16 7L15.2929 7.70711L11.2929 3.70711L12 3ZM12 3L13 3L13 13L12 13L11 13L11 3L12 3Z\" fill=\"currentColor\" />\n</svg>"}, {"name": "desktop", "label": "Desktop App", "category": "Interface Controls", "figmaNodeId": "2165:4370", "figmaSymbolName": "Desktop", "keywords": ["mac", "desktop", "responsive", "preview"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <mask id=\"mask-desktop-0\" fill=\"white\">\n    <path d=\"M3 8C3 6.11438 3 5.17157 3.58579 4.58579C4.17157 4 5.11438 4 7 4H17C18.8856 4 19.8284 4 20.4142 4.58579C21 5.17157 21 6.11438 21 8V17H3V8Z\" />\n  </mask>\n  <path d=\"M21 17V8C21 6.11438 21 5.17157 20.4142 4.58579C19.8284 4 18.8856 4 17 4H7C5.11438 4 4.17157 4 3.58579 4.58579C3 5.17157 3 6.11438 3 8V17H21Z\" stroke-width=\"4\" stroke=\"currentColor\" mask=\"url(#mask-desktop-0)\" />\n  <mask id=\"mask-desktop-1\" maskUnits=\"userSpaceOnUse\" x=\"1\" y=\"15\" width=\"22\" height=\"6\" fill=\"black\">\n    <rect fill=\"white\" x=\"1\" y=\"15\" width=\"22\" height=\"6\" />\n    <path d=\"M3 17.6667C3 17.2985 3.29848 17 3.66667 17H20.3333C20.7015 17 21 17.2985 21 17.6667C21 18.403 20.403 19 19.6667 19H4.33333C3.59695 19 3 18.403 3 17.6667Z\" />\n  </mask>\n  <path d=\"M4.33333 19H19.6667C20.403 19 21 18.403 21 17.6667C21 17.2985 20.7015 17 20.3333 17H3.66667C3.29848 17 3 17.2985 3 17.6667C3 18.403 3.59695 19 4.33333 19Z\" stroke-width=\"4\" stroke=\"currentColor\" mask=\"url(#mask-desktop-1)\" />\n</svg>"}, {"name": "sun", "label": "Light Theme", "category": "Interface Controls", "figmaNodeId": "2165:6070", "figmaSymbolName": "Sunlight", "keywords": ["sun", "light mode", "day", "theme"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <circle cx=\"12\" cy=\"12\" r=\"4\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <path d=\"M12 8V4\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <path d=\"M12 20V16\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <path d=\"M9.17157 9.17157L6.34314 6.34315\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <path d=\"M17.6568 17.6569L14.8284 14.8284\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <path d=\"M16 12L20 12\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <path d=\"M4 12L8 12\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <path d=\"M14.8284 9.17157L17.6569 6.34315\" stroke-width=\"2\" stroke=\"currentColor\" />\n  <path d=\"M6.3432 17.6569L9.17163 14.8284\" stroke-width=\"2\" stroke=\"currentColor\" />\n</svg>"}, {"name": "moon", "label": "Dark Theme", "category": "Interface Controls", "figmaNodeId": "2165:6011", "figmaSymbolName": "Moon", "keywords": ["moon", "dark mode", "night", "theme"], "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\">\n  <path d=\"M13 12C13 9.74257 13.935 7.70352 15.4389 6.249C15.8744 5.82779 16.0921 5.61719 16.1637 5.48976C16.4775 4.93111 16.192 4.22522 15.5781 4.04183C15.438 4 15.292 4 15 4C10.5817 4 7 7.58172 7 12C7 16.4183 10.5817 20 15 20C15.292 20 15.438 20 15.5781 19.9582C16.192 19.7748 16.4775 19.0689 16.1637 18.5102C16.0921 18.3828 15.8744 18.1722 15.4389 17.751C13.935 16.2965 13 14.2574 13 12Z\" stroke-width=\"2\" stroke=\"currentColor\" />\n</svg>"}];
+    const LIGHT_SWATCHES = [
+      ["Canvas", "--bg-canvas", "#F2F2F2"],
+      ["Surface", "--bg-surface", "#FFFFFF"],
+      ["Secondary", "--bg-secondary", "#F7F7F7"],
+      ["Primary Text", "--text-primary", "#191919"],
+      ["Secondary Text", "--text-secondary", "#666666"],
+      ["Border", "--border", "#E5E5E5"],
+      ["Accent Brand", "--accent", "#5874DF"],
+      ["Accent AA Fill", "--accent-strong", "#4A65D3"],
+      ["Accent Soft", "--accent-soft", "#EDF0FF"],
+    ];
+    const DARK_SWATCHES = [
+      ["Canvas", "--bg-canvas", "#111214"],
+      ["Surface", "--bg-surface", "#181A1D"],
+      ["Secondary", "--bg-secondary", "#202226"],
+      ["Primary Text", "--text-primary", "#F2F3F5"],
+      ["Secondary Text", "--text-secondary", "#A8ADB8"],
+      ["Border", "--border", "#2A2D33"],
+      ["Accent Brand", "--accent", "#6E88EB"],
+      ["Accent AA Fill", "--accent-strong", "#5874DF"],
+      ["Accent Soft", "--accent-soft", "rgba(110,136,235,0.16)"],
+    ];
+    const CATEGORIES = ["All", "Navigation", "Task Management", "Productivity", "Interface Controls"];
+    let activeCat = "All";
+    let selectedName = "calendar";
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      document.getElementById("themeBtn").textContent = next === "dark" ? "Chuyển Light mode" : "Chuyển Dark mode";
+      renderSwatches();
+    }
+
+    function renderSwatches() {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const list = isDark ? DARK_SWATCHES : LIGHT_SWATCHES;
+      document.getElementById("swatches").innerHTML = list.map(([name, cssVar, hex]) => `
+        <div class="swatch">
+          <div class="swatch-box" style="background:var(${cssVar})"></div>
+          <div class="swatch-meta">
+            <div style="font-weight:600">${name}</div>
+            <div class="mono">${hex}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderCategories() {
+      document.getElementById("catTabs").innerHTML = CATEGORIES.map(cat => `
+        <button type="button" class="seg-btn ${cat === activeCat ? "active" : ""}" onclick="setCat('${cat}')">${cat}</button>
+      `).join("");
+    }
+
+    function setCat(cat) {
+      activeCat = cat;
+      renderCategories();
+      renderIcons();
+    }
+
+    function selectIcon(name) {
+      selectedName = name;
+      renderIcons();
+    }
+
+    function copySnippet(text) {
+      navigator.clipboard?.writeText(text);
+    }
+
+    function renderIcons() {
+      const q = document.getElementById("iconSearch").value.trim().toLowerCase();
+      const px = document.getElementById("iconSize").value;
+      const filtered = ICONS.filter(i =>
+        (activeCat === "All" || i.category === activeCat) &&
+        (!q || i.name.includes(q) || i.label.toLowerCase().includes(q) || i.keywords.some(k => k.includes(q)))
+      );
+      document.getElementById("iconCount").textContent = filtered.length + " icons";
+      document.getElementById("iconGrid").innerHTML = filtered.map(i => {
+        const svg = i.svg.replace("<svg ", `<svg width="${px}" height="${px}" `);
+        return `
+          <button type="button" class="icon-cell ${i.name === selectedName ? "selected" : ""}" onclick="selectIcon('${i.name}')">
+            ${svg}
+            <span>${i.name}</span>
+          </button>
+        `;
+      }).join("");
+
+      const active = ICONS.find(i => i.name === selectedName) || ICONS[0];
+      const previewSvg = active.svg.replace("<svg ", `<svg width="28" height="28" `);
+      const snippet = `<Icon name="${active.name}" size="md" />`;
+      document.getElementById("iconInspector").innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:48px;height:48px;border-radius:12px;border:1px solid var(--border);background:var(--bg-surface);display:flex;align-items:center;justify-content:center;">
+            ${previewSvg}
+          </div>
+          <div>
+            <div style="font-weight:600;font-size:14px;">${active.label} <span class="pill" style="margin-left:6px;">${active.category}</span></div>
+            <div class="mono">Figma: ${active.figmaSymbolName} (${active.figmaNodeId})</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <code class="mono" style="background:var(--bg-surface);padding:6px 10px;border-radius:8px;border:1px solid var(--border);color:var(--text-primary);">${snippet.replace(/</g,"&lt;")}</code>
+          <button class="btn" type="button" onclick='copySnippet(${JSON.stringify(snippet)})'>Chép JSX</button>
+        </div>
+      `;
+    }
+
+    renderSwatches();
+    renderCategories();
+    renderIcons();
+  </script>
+</body>
+</html>

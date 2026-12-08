@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, ArrowRight, SlidersHorizontal, X } from 'lucide-react';
+import { Badge, Button, Dialog, Icon, Stack } from '../design-system';
 import { formatShortDate, getPhaseWorkloadDensity, rebalancePhases } from '../lib/dates';
 import type { Phase, Project, ProjectTask, RebalanceMode } from '../types/planner';
 
@@ -50,180 +50,176 @@ export function PhaseRebalanceModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-      onClick={onClose}
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title="Cân chỉnh Giai đoạn"
+      titleBadge={<Badge tone="neutral">{project.title}</Badge>}
+      maxWidth="lg"
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            Hủy
+          </Button>
+          <Button
+            variant="primary"
+            disabled={!preview.ok}
+            loading={busy}
+            onClick={handleApply}
+          >
+            Áp dụng cân chỉnh
+          </Button>
+        </>
+      }
     >
-      <div
-        className="w-full max-w-xl rounded-[28px] bg-white p-5 text-zinc-900 shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-100 text-orange-600">
-              <SlidersHorizontal className="h-4 w-4" />
-            </span>
-            <div>
-              <h2 className="font-editorial text-2xl leading-none text-zinc-950">
-                Cân chỉnh Giai đoạn
-              </h2>
-              <p className="mt-0.5 text-[11px] font-medium text-zinc-500">
-                {project.title} · {targetPhase.title}
-              </p>
-            </div>
+      <Stack gap={4}>
+        <div>
+          <label className="mb-2 block text-[13px] font-medium text-[var(--ds-text-primary)]">
+            Nới thêm thời gian cho "{targetPhase.title}"
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            {PRESET_DAYS.map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setExtendDays(d)}
+                className={`ds-transition-fast rounded-full px-3.5 py-1.5 text-[13px] font-medium cursor-pointer ${
+                  extendDays === d
+                    ? 'bg-[var(--ds-accent-strong)] text-[var(--ds-accent-foreground)]'
+                    : 'bg-[var(--ds-bg-surface-secondary)] text-[var(--ds-text-secondary)] hover:text-[var(--ds-text-primary)]'
+                }`}
+              >
+                +{d} ngày
+              </button>
+            ))}
+            <label className="ml-auto flex items-center gap-2 text-[13px] text-[var(--ds-text-secondary)]">
+              <span>Tùy chỉnh</span>
+              <input
+                type="number"
+                min={1}
+                max={60}
+                value={extendDays}
+                onChange={(e) => setExtendDays(Math.max(1, Number(e.target.value) || 1))}
+                className="h-9 w-16 rounded-[12px] border border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-secondary)] px-2 text-center text-[13px] font-medium text-[var(--ds-text-primary)]"
+              />
+              <span>ngày</span>
+            </label>
           </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <button
             type="button"
-            onClick={onClose}
-            className="rounded-full p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900"
+            onClick={() => setMode('ripple')}
+            className={`ds-transition-fast flex flex-col gap-2.5 rounded-[16px] border p-4 text-left cursor-pointer ${
+              mode === 'ripple'
+                ? 'border-[var(--ds-accent-primary)] bg-[var(--ds-accent-soft)]'
+                : 'border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-secondary)] hover:border-[var(--ds-border-strong)]'
+            }`}
           >
-            <X className="h-4 w-4" />
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[14px] font-semibold text-[var(--ds-text-primary)]">
+                Tịnh tiến dây chuyền
+              </p>
+              <Badge tone={mode === 'ripple' ? 'accent' : 'neutral'}>Giữ độ dài</Badge>
+            </div>
+            {/* Mini Timeline Visual: Ripple shifts GĐ1 and GĐ2 right */}
+            <div className="flex items-center gap-1.5 py-1" aria-hidden="true">
+              <span className="h-2.5 w-16 rounded-full bg-[var(--ds-accent-primary)]" />
+              <Icon name="arrow-right" size="xs" tone="accent" />
+              <span className="h-2.5 w-14 rounded-full bg-[var(--ds-text-muted)]/45" />
+              <Icon name="arrow-right" size="xs" tone="muted" />
+            </div>
+            <p className="text-[12px] text-[var(--ds-text-secondary)]">
+              Đẩy toàn bộ giai đoạn sau lùi tương ứng
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMode('absorb')}
+            className={`ds-transition-fast flex flex-col gap-2.5 rounded-[16px] border p-4 text-left cursor-pointer ${
+              mode === 'absorb'
+                ? 'border-[var(--ds-accent-primary)] bg-[var(--ds-accent-soft)]'
+                : 'border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-secondary)] hover:border-[var(--ds-border-strong)]'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[14px] font-semibold text-[var(--ds-text-primary)]">
+                Hấp thụ vào GĐ kế
+              </p>
+              <Badge tone={mode === 'absorb' ? 'accent' : 'neutral'}>Giữ hạn cuối</Badge>
+            </div>
+            {/* Mini Timeline Visual: Absorb extends GĐ1 and trims start of GĐ2 up to fixed deadline */}
+            <div className="flex items-center gap-1.5 py-1" aria-hidden="true">
+              <span className="h-2.5 w-20 rounded-full bg-[var(--ds-accent-primary)]" />
+              <span className="h-2.5 w-10 rounded-full bg-[var(--ds-text-muted)]/45" />
+              <span className="h-4 w-0.5 rounded-full bg-[var(--ds-text-primary)]/50" />
+            </div>
+            <p className="text-[12px] text-[var(--ds-text-secondary)]">
+              Thu hẹp phần đầu GĐ sau, giữ nguyên ngày kết thúc
+            </p>
           </button>
         </div>
 
-        <div className="space-y-4 text-xs">
-          <div>
-            <label className="mb-1.5 block font-bold text-zinc-700">
-              Nới thêm thời gian cho "{targetPhase.title}":
-            </label>
-            <div className="flex flex-wrap items-center gap-2">
-              {PRESET_DAYS.map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => setExtendDays(d)}
-                  className={`rounded-full px-3.5 py-1.5 font-bold transition ${
-                    extendDays === d
-                      ? 'bg-zinc-950 text-white'
-                      : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+        {!preview.ok && preview.error && (
+          <div className="flex items-start gap-2.5 rounded-[12px] bg-[var(--ds-status-danger-soft)] p-3.5 text-[13px] text-[var(--ds-status-danger)]">
+            <Icon name="info" size="sm" className="mt-0.5 shrink-0" />
+            <p className="font-medium">{preview.error}</p>
+          </div>
+        )}
+
+        <div className="rounded-[16px] border border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-secondary)] p-4">
+          <p className="mb-3 text-[12px] font-medium text-[var(--ds-text-muted)]">
+            Xem trước lịch các giai đoạn
+          </p>
+          <div className="flex flex-col gap-2">
+            {previewProjectPhases.map((nextPh) => {
+              const oldPh = oldPhaseMap.get(nextPh.id);
+              const changed =
+                oldPh && (oldPh.startDate !== nextPh.startDate || oldPh.endDate !== nextPh.endDate);
+              const density = getPhaseWorkloadDensity(nextPh, preview.tasks, todayKey);
+
+              return (
+                <div
+                  key={nextPh.id}
+                  className={`flex flex-wrap items-center justify-between gap-2 rounded-[12px] border px-3.5 py-2.5 ${
+                    changed
+                      ? 'border-[var(--ds-accent-primary)]/40 bg-[var(--ds-accent-soft)]'
+                      : 'border-[var(--ds-border-subtle)] bg-[var(--ds-bg-surface)]'
                   }`}
                 >
-                  +{d} ngày
-                </button>
-              ))}
-              <label className="ml-auto flex items-center gap-1.5 text-zinc-500">
-                Tùy chỉnh:
-                <input
-                  type="number"
-                  min={1}
-                  max={60}
-                  value={extendDays}
-                  onChange={(e) => setExtendDays(Math.max(1, Number(e.target.value) || 1))}
-                  className="w-16 rounded-xl border border-zinc-200 bg-zinc-50 px-2 py-1 text-center font-semibold text-zinc-900"
-                />
-                ngày
-              </label>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => setMode('ripple')}
-              className={`rounded-2xl border p-3.5 text-left transition ${
-                mode === 'ripple'
-                  ? 'border-zinc-950 bg-orange-50'
-                  : 'border-zinc-200 bg-zinc-50 hover:border-zinc-300'
-              }`}
-            >
-              <p className="font-bold text-zinc-950">Kiểu 1 · Tịnh tiến dây chuyền</p>
-              <p className="mt-1 text-[11px] leading-relaxed text-zinc-600">
-                Đẩy các giai đoạn phía sau (và task chưa xong) lùi tương ứng để giữ nguyên độ dài từng giai đoạn.
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMode('absorb')}
-              className={`rounded-2xl border p-3.5 text-left transition ${
-                mode === 'absorb'
-                  ? 'border-zinc-950 bg-sky-50'
-                  : 'border-zinc-200 bg-zinc-50 hover:border-zinc-300'
-              }`}
-            >
-              <p className="font-bold text-zinc-950">Kiểu 2 · Hấp thụ vào GĐ kế</p>
-              <p className="mt-1 text-[11px] leading-relaxed text-zinc-600">
-                Giữ nguyên ngày kết thúc của giai đoạn sau, chỉ thu hẹp phần đầu lại (nếu đủ ngày).
-              </p>
-            </button>
-          </div>
-
-          {!preview.ok && preview.error && (
-            <div className="flex items-start gap-2 rounded-2xl bg-rose-50 p-3 text-rose-700">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
-              <p className="font-medium">{preview.error}</p>
-            </div>
-          )}
-
-          <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-3">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
-              Xem trước lịch các giai đoạn
-            </p>
-            <div className="space-y-2">
-              {previewProjectPhases.map((nextPh) => {
-                const oldPh = oldPhaseMap.get(nextPh.id);
-                const changed =
-                  oldPh && (oldPh.startDate !== nextPh.startDate || oldPh.endDate !== nextPh.endDate);
-                const density = getPhaseWorkloadDensity(nextPh, preview.tasks, todayKey);
-
-                return (
-                  <div
-                    key={nextPh.id}
-                    className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 ${
-                      changed ? 'border-orange-300 bg-orange-50' : 'border-zinc-200 bg-white'
-                    }`}
-                  >
-                    <div>
-                      <p className="font-bold text-zinc-900">{nextPh.title}</p>
-                      <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-zinc-500">
-                        {changed && oldPh && (
-                          <>
-                            <span className="line-through opacity-60">
-                              {formatShortDate(oldPh.startDate)}–{formatShortDate(oldPh.endDate)}
-                            </span>
-                            <ArrowRight className="h-3 w-3 text-orange-600" />
-                          </>
-                        )}
-                        <span className={changed ? 'font-bold text-orange-700' : ''}>
-                          {formatShortDate(nextPh.startDate)} – {formatShortDate(nextPh.endDate)}
-                        </span>
-                      </div>
+                  <div>
+                    <p className="text-[13px] font-semibold text-[var(--ds-text-primary)]">
+                      {nextPh.title}
+                    </p>
+                    <div className="mt-0.5 flex items-center gap-1.5 text-[12px] text-[var(--ds-text-secondary)]">
+                      {changed && oldPh && (
+                        <>
+                          <span className="line-through opacity-65">
+                            {formatShortDate(oldPh.startDate)}–{formatShortDate(oldPh.endDate)}
+                          </span>
+                          <Icon name="arrow-right" size="xs" tone="accent" />
+                        </>
+                      )}
+                      <span className={changed ? 'font-medium text-[var(--ds-accent-text)]' : ''}>
+                        {formatShortDate(nextPh.startDate)} – {formatShortDate(nextPh.endDate)}
+                      </span>
                     </div>
-
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
-                        density.isCompressed
-                          ? 'bg-orange-100 text-orange-700'
-                          : 'bg-zinc-100 text-zinc-600'
-                      }`}
-                    >
-                      {density.remainingTasks} task · {density.tasksPerDay}/ngày
-                    </span>
                   </div>
-                );
-              })}
-            </div>
-          </div>
 
-          <div className="flex justify-end gap-2 pt-1">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-full px-4 py-1.5 font-semibold text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
-            >
-              Hủy
-            </button>
-            <button
-              type="button"
-              disabled={!preview.ok || busy}
-              onClick={handleApply}
-              className="rounded-full bg-zinc-950 px-5 py-1.5 font-bold text-white hover:bg-zinc-800 disabled:opacity-40"
-            >
-              Áp dụng cân chỉnh
-            </button>
+                  <div className="flex items-center gap-1.5">
+                    <Badge tone="neutral">{density.remainingTasks} task</Badge>
+                    <Badge tone={density.isCompressed ? 'warning' : 'neutral'}>
+                      {density.tasksPerDay}/ngày
+                    </Badge>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
-      </div>
-    </div>
+      </Stack>
+    </Dialog>
   );
 }

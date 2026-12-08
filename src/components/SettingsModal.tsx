@@ -1,8 +1,17 @@
 import { useState } from 'react';
-import { Bell, Check, Download, Laptop, LogOut, X } from 'lucide-react';
-import { getSupabaseClient } from '../lib/supabase';
-import { isTauriRuntime, sendDesktopNotification } from '../lib/runtime';
 import type { User } from '@supabase/supabase-js';
+import {
+  Badge,
+  Button,
+  Dialog,
+  Divider,
+  Icon,
+  Stack,
+  Toggle,
+  useTheme,
+} from '../design-system';
+import { isTauriRuntime, sendDesktopNotification } from '../lib/runtime';
+import { getSupabaseClient } from '../lib/supabase';
 
 interface SettingsModalProps {
   open: boolean;
@@ -12,10 +21,8 @@ interface SettingsModalProps {
 }
 
 export function SettingsModal({ open, onClose, user, onExportBackup }: SettingsModalProps) {
+  const { theme, toggleTheme } = useTheme();
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
-
-  if (!open) return null;
-
   const isTauri = isTauriRuntime();
 
   const handleSignOut = async () => {
@@ -50,85 +57,67 @@ export function SettingsModal({ open, onClose, user, onExportBackup }: SettingsM
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-      onClick={onClose}
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title="Tài khoản & Cài đặt"
+      maxWidth="sm"
     >
-      <div
-        className="w-full max-w-md rounded-[28px] bg-white p-5 text-zinc-900 shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-editorial text-2xl text-zinc-950">Tài khoản & Cài đặt</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-full p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="space-y-3.5 text-sm">
-          <div className="flex items-center gap-2.5 rounded-2xl bg-zinc-100 p-3 text-xs">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-100 text-violet-700">
-              <Laptop className="h-4 w-4" />
-            </span>
-            <div>
-              <p className="font-bold text-zinc-900">
-                {isTauri ? 'macOS Desktop App (Tauri v2)' : 'Desktop Dev Mode'}
-              </p>
-              <p className="text-zinc-500">Dữ liệu đồng bộ 100% Online với Supabase Cloud</p>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-3.5">
-            <h3 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
-              Tài khoản đang đồng bộ
-            </h3>
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700">
-                <Check className="h-4 w-4 shrink-0" />
-                <span className="truncate">{user.email}</span>
-              </div>
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="flex shrink-0 items-center gap-1 rounded-full bg-zinc-950 px-3 py-1 text-xs font-semibold text-white hover:bg-zinc-800"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                Đăng xuất
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <button
-              type="button"
-              onClick={handleTestNotification}
-              className="flex items-center justify-center gap-1.5 rounded-full bg-orange-100 py-2.5 font-bold text-orange-800 hover:bg-orange-200"
-            >
-              <Bell className="h-3.5 w-3.5" />
-              Test thông báo Mac
-            </button>
-
-            <button
-              type="button"
-              onClick={handleExport}
-              className="flex items-center justify-center gap-1.5 rounded-full bg-zinc-100 py-2.5 font-bold text-zinc-800 hover:bg-zinc-200"
-            >
-              <Download className="h-3.5 w-3.5" />
-              Sao lưu (.json)
-            </button>
-          </div>
-
-          {statusMsg && (
-            <p className="rounded-xl bg-zinc-950 px-3 py-2 text-xs font-medium text-white">
-              {statusMsg}
+      <Stack gap={4}>
+        <div className="flex items-center gap-3 rounded-[16px] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-surface-secondary)] p-3.5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--ds-accent-soft)] text-[var(--ds-accent-primary)]">
+            <Icon name="desktop" size="md" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[14px] font-medium text-[var(--ds-text-primary)]">
+              {isTauri ? 'LOCK TF IN · macOS' : 'LOCK TF IN · Desktop'}
             </p>
-          )}
+          </div>
         </div>
-      </div>
-    </div>
+
+        <div className="rounded-[16px] border border-[var(--ds-border-default)] p-3.5">
+          <p className="text-[12px] font-medium text-[var(--ds-text-muted)]">
+            Tài khoản
+          </p>
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <Badge tone="success" icon="check-ring" className="max-w-[210px] truncate">
+              {user.email}
+            </Badge>
+            <Button variant="secondary" size="sm" leftIcon="sign-out" onClick={handleSignOut}>
+              Đăng xuất
+            </Button>
+          </div>
+        </div>
+
+        <div className="rounded-[16px] border border-[var(--ds-border-default)] p-3.5">
+          <Toggle
+            checked={theme === 'dark'}
+            onChange={toggleTheme}
+            label="Giao diện tối (Dark Mode)"
+            description="Chuyển đổi bảng màu semantic cho môi trường thiếu sáng"
+          />
+        </div>
+
+        <Divider />
+
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <Button variant="secondary" leftIcon="bell" onClick={handleTestNotification}>
+            Test thông báo Mac
+          </Button>
+          <Button variant="secondary" leftIcon="download" onClick={handleExport}>
+            Sao lưu (.json)
+          </Button>
+        </div>
+
+        {statusMsg && (
+          <div
+            role="status"
+            className="rounded-[12px] bg-[var(--ds-accent-soft)] px-3.5 py-2.5 text-[13px] font-medium text-[var(--ds-accent-text)]"
+          >
+            {statusMsg}
+          </div>
+        )}
+      </Stack>
+    </Dialog>
   );
 }

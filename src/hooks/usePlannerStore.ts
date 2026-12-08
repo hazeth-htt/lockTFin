@@ -547,6 +547,29 @@ export function usePlannerStore() {
     await supabase.from('daily_todos').update({ title: trimmed }).eq('id', Number(todoId));
   };
 
+  const rescheduleDailyTodo = async (todoId: string, newDateKey: string) => {
+    const supabase = getSupabaseClient();
+    if (!newDateKey || !supabase || !user) return;
+
+    setDailyTodos((prev) =>
+      prev.map((d) => (d.id === todoId ? { ...d, dateKey: newDateKey } : d))
+    );
+    await supabase.from('daily_todos').update({ date_key: newDateKey }).eq('id', Number(todoId));
+  };
+
+  const updateDailyTodoTime = async (todoId: string, scheduledTime: string | null) => {
+    const supabase = getSupabaseClient();
+    if (!supabase || !user) return;
+
+    setDailyTodos((prev) =>
+      prev.map((d) => (d.id === todoId ? { ...d, scheduledTime } : d))
+    );
+    await supabase
+      .from('daily_todos')
+      .update({ scheduled_time: scheduledTime })
+      .eq('id', Number(todoId));
+  };
+
   const deleteDailyTodo = async (todoId: string) => {
     const supabase = getSupabaseClient();
     if (!supabase || !user) return;
@@ -596,6 +619,8 @@ export function usePlannerStore() {
     addDailyTodo,
     toggleDailyTodo,
     updateDailyTodoTitle,
+    rescheduleDailyTodo,
+    updateDailyTodoTime,
     deleteDailyTodo,
     exportBackupJson,
     refresh: fetchCloudData,

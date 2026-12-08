@@ -1,11 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AppShell, Icon, Toast } from './design-system';
 import { formatDateKey, formatMonthKey, shiftMonth } from './lib/dates';
+import { toDailyTodoItem, toProjectTaskItem, type DailyTaskItem } from './lib/dailyViewModel';
 import { isTauriRuntime, sendDesktopNotification } from './lib/runtime';
 import { usePlannerStore } from './hooks/usePlannerStore';
 import { HeaderBar } from './components/HeaderBar';
 import { AuthGate } from './components/AuthGate';
-import { CalendarTodoPanel } from './components/CalendarTodoPanel';
-import { ProjectsPanel } from './components/ProjectsPanel';
+import { DailyWorkspace } from './components/DailyWorkspace';
+import { ProjectsWorkspace } from './components/ProjectsWorkspace';
+import { TaskDetailPanel } from './components/TaskDetailPanel';
+import { ProjectRoadmapModal } from './components/ProjectRoadmapModal';
 import { PhaseRebalanceModal } from './components/PhaseRebalanceModal';
 import { QuickAddModal } from './components/QuickAddModal';
 import { SettingsModal } from './components/SettingsModal';
@@ -21,8 +25,21 @@ export function App() {
   const todayKey = formatDateKey(new Date());
   const [monthKey, setMonthKey] = useState(() => formatMonthKey(new Date()));
   const [selectedDateKey, setSelectedDateKey] = useState(todayKey);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [mobileTab, setMobileTab] = useState<'today' | 'projects'>('today');
+
+  const [selectedTaskKey, setSelectedTaskKey] = useState<string | null>(null);
+  const [roadmapTarget, setRoadmapTarget] = useState<{
+    projectId: string;
+    phaseId?: string | null;
+  } | null>(null);
+
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [quickAddState, setQuickAddState] = useState<{
+    open: boolean;
+    projectId?: string;
+    phaseId?: string;
+  }>({ open: false });
   const [rebalanceTarget, setRebalanceTarget] = useState<{
     projectId: string;
     phaseId: string;
@@ -37,11 +54,34 @@ export function App() {
     window.setTimeout(() => setToast((curr) => (curr === message ? null : curr)), 3400);
   };
 
+  const selectedTaskItem: DailyTaskItem | null = useMemo(() => {
+    if (!selectedTaskKey) return null;
+    if (selectedTaskKey.startsWith('pt:')) {
+      const id = selectedTaskKey.slice(3);
+      const found = store.projectTasks.find((t) => t.id === id);
+      return found ? toProjectTaskItem(found) : null;
+    }
+    if (selectedTaskKey.startsWith('dt:')) {
+      const id = selectedTaskKey.slice(3);
+      const found = store.dailyTodos.find((d) => d.id === id);
+      return found ? toDailyTodoItem(found) : null;
+    }
+    return null;
+  }, [selectedTaskKey, store.projectTasks, store.dailyTodos]);
+
+  useEffect(() => {
+    if (selectedTaskKey && !selectedTaskItem) {
+      setSelectedTaskKey(null);
+    }
+  }, [selectedTaskKey, selectedTaskItem]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setQuickAddOpen((v) => !v);
+        setQuickAddState((prev) =>
+          prev.open ? { open: false } : { open: true }
+        );
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -51,7 +91,7 @@ export function App() {
       import('@tauri-apps/api/event')
         .then(({ listen }) =>
           listen('open-quick-add', () => {
-            setQuickAddOpen(true);
+            setQuickAddState({ open: true });
           })
         )
         .then((fn) => {
@@ -104,7 +144,7 @@ export function App() {
         firedRemindersRef.current.add(key);
 
         showToast(`Đến giờ: ${todo.title}`);
-        void sendDesktopNotification('LOCK TF IN · Việc ngày', `${nowHHMM} — ${todo.title}`);
+        void sendDesktopNotification('LOCK TF IN', `${nowHHMM} — ${todo.title}`);
       }
     };
 
@@ -113,16 +153,10 @@ export function App() {
     return () => window.clearInterval(timer);
   }, [store.projectTasks, store.dailyTodos]);
 
-  const handleJumpToday = () => {
-    const now = new Date();
-    const nowKey = formatDateKey(now);
-    setMonthKey(formatMonthKey(now));
-    setSelectedDateKey(nowKey);
-  };
-
   const handleSelectDateOnCalendar = (dateKey: string) => {
     setSelectedDateKey(dateKey);
     setMonthKey(dateKey.slice(0, 7));
+    setMobileTab('today');
   };
 
   const handleConfirmRebalance = async (
@@ -138,6 +172,9 @@ export function App() {
     showToast(`Đã cân chỉnh lại thời gian (${res.shiftedCount} giai đoạn cập nhật)`);
   };
 
+  const roadmapProject = roadmapTarget
+    ? store.projects.find((p) => p.id === roadmapTarget.projectId) ?? null
+    : null;
   const rebalanceProject = rebalanceTarget
     ? store.projects.find((p) => p.id === rebalanceTarget.projectId) ?? null
     : null;
@@ -145,9 +182,18 @@ export function App() {
     ? store.phases.find((ph) => ph.id === rebalanceTarget.phaseId) ?? null
     : null;
 
+  const selectedTaskProject =
+    selectedTaskItem?.type === 'project_task'
+      ? store.projects.find((p) => p.id === selectedTaskItem.task.projectId)
+      : undefined;
+  const selectedTaskPhase =
+    selectedTaskItem?.type === 'project_task'
+      ? store.phases.find((ph) => ph.id === selectedTaskItem.task.phaseId)
+      : undefined;
+
   if (!store.authReady) {
     return (
-      <div className="flex h-dvh items-center justify-center bg-[#151414] text-xs text-zinc-400">
+      <div className="flex h-dvh items-center justify-center bg-[var(--ds-bg-canvas)] text-[13px] text-[var(--ds-text-muted)]">
         Đang kết nối LOCK TF IN...
       </div>
     );
@@ -158,25 +204,81 @@ export function App() {
   }
 
   return (
-    <div className="flex h-dvh flex-col bg-[#151414] text-zinc-100">
-      <HeaderBar
-        syncing={store.loading}
-        userEmail={store.user.email}
-        onJumpToday={handleJumpToday}
-        onOpenQuickAdd={() => setQuickAddOpen(true)}
-        onOpenSettings={() => setSettingsOpen(true)}
-      />
+    <AppShell
+      header={
+        <HeaderBar
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          userEmail={store.user.email}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+      }
+      bottomBar={
+        <nav
+          aria-label="Điều hướng di động"
+          className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[var(--ds-border-default)] bg-[var(--ds-bg-surface)]/95 px-2 pt-1.5 pb-[calc(0.45rem+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
+        >
+          <button
+            type="button"
+            onClick={() => setMobileTab('today')}
+            className={`flex flex-1 flex-col items-center gap-0.5 py-1 text-[11px] font-medium cursor-pointer ${
+              mobileTab === 'today'
+                ? 'text-[var(--ds-accent-text)]'
+                : 'text-[var(--ds-text-muted)]'
+            }`}
+          >
+            <Icon name="calendar" size="sm" />
+            <span>Hôm nay</span>
+          </button>
 
-      <main className="mx-auto grid min-h-0 w-full max-w-[1440px] flex-1 grid-cols-1 gap-5 p-4 md:grid-cols-12">
-        <div className="flex min-h-0 flex-col md:col-span-7">
-          <CalendarTodoPanel
+          <button
+            type="button"
+            onClick={() => setQuickAddState({ open: true })}
+            aria-label="Thêm công việc mới"
+            className="flex h-11 w-11 -translate-y-2 items-center justify-center rounded-full bg-[var(--ds-accent-strong)] text-white shadow-[var(--ds-shadow-floating)] cursor-pointer"
+          >
+            <Icon name="add" size="md" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileTab('projects')}
+            className={`flex flex-1 flex-col items-center gap-0.5 py-1 text-[11px] font-medium cursor-pointer ${
+              mobileTab === 'projects'
+                ? 'text-[var(--ds-accent-text)]'
+                : 'text-[var(--ds-text-muted)]'
+            }`}
+          >
+            <Icon name="folder" size="sm" />
+            <span>Dự án</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            className="flex flex-1 flex-col items-center gap-0.5 py-1 text-[11px] font-medium text-[var(--ds-text-muted)] cursor-pointer"
+          >
+            <Icon name="settings" size="sm" />
+            <span>Tài khoản</span>
+          </button>
+        </nav>
+      }
+    >
+      {/* Fixed Top-aligned 2-Column Desktop Workspace (detail & add actions open as Pop-ups) */}
+      <main className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(320px,1fr)]">
+        <div className={mobileTab === 'today' ? 'block min-w-0' : 'hidden min-w-0 lg:block'}>
+          <DailyWorkspace
             monthKey={monthKey}
             selectedDateKey={selectedDateKey}
             todayKey={todayKey}
             projects={store.projects}
-            phases={store.phases}
             projectTasks={store.projectTasks}
             dailyTodos={store.dailyTodos}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            selectedTaskKey={selectedTaskKey}
+            onSelectTask={(item) => setSelectedTaskKey(item.key)}
+            onOpenQuickAdd={() => setQuickAddState({ open: true })}
             onPrevMonth={() => setMonthKey((m) => shiftMonth(m, -1))}
             onNextMonth={() => setMonthKey((m) => shiftMonth(m, 1))}
             onSelectDate={(dateKey) => {
@@ -185,26 +287,14 @@ export function App() {
             }}
             onToggleProjectTask={store.toggleProjectTask}
             onToggleProjectTaskMit={store.toggleProjectTaskMit}
-            onUpdateProjectTaskTime={store.updateProjectTaskTime}
-            onRescheduleTask={async (taskId, newDate) => {
-              const res = await store.rescheduleProjectTask(taskId, newDate);
-              if (res.ok) showToast(`Đã dời task sang ${newDate}`);
-              return res;
-            }}
-            onRenameProjectTask={store.updateProjectTaskTitle}
             onDeleteProjectTask={store.deleteProjectTask}
-            onOpenRebalance={(projectId, phaseId) =>
-              setRebalanceTarget({ projectId, phaseId })
-            }
-            onAddDailyTodo={store.addDailyTodo}
             onToggleDailyTodo={store.toggleDailyTodo}
-            onRenameDailyTodo={store.updateDailyTodoTitle}
             onDeleteDailyTodo={store.deleteDailyTodo}
           />
         </div>
 
-        <div className="flex min-h-0 flex-col md:col-span-5">
-          <ProjectsPanel
+        <div className={mobileTab === 'projects' ? 'block min-w-0' : 'hidden min-w-0 lg:block'}>
+          <ProjectsWorkspace
             todayKey={todayKey}
             projects={store.projects}
             phases={store.phases}
@@ -212,37 +302,90 @@ export function App() {
             onAddProject={store.addProject}
             onUpdateProject={store.updateProject}
             onDeleteProject={store.deleteProject}
-            onAddPhase={store.addPhase}
-            onUpdatePhaseTitle={store.updatePhaseTitle}
-            onUpdatePhaseDates={store.updatePhaseDates}
-            onDeletePhase={store.deletePhase}
-            onAddProjectTask={store.addProjectTask}
-            onToggleProjectTask={store.toggleProjectTask}
-            onDeleteProjectTask={store.deleteProjectTask}
-            onSelectDateOnCalendar={handleSelectDateOnCalendar}
-            onOpenRebalance={(projectId, phaseId) =>
-              setRebalanceTarget({ projectId, phaseId })
+            onOpenProjectRoadmap={(projectId, phaseId) =>
+              setRoadmapTarget({ projectId, phaseId })
             }
           />
         </div>
       </main>
 
-      {toast && (
-        <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-white px-4 py-2 text-xs font-bold text-zinc-950 shadow-2xl">
-          {toast}
-        </div>
-      )}
+      {toast && <Toast message={toast} />}
 
+      {/* Pop-up: Project Roadmap */}
+      <ProjectRoadmapModal
+        open={Boolean(roadmapProject)}
+        project={roadmapProject}
+        initialPhaseId={roadmapTarget?.phaseId}
+        phases={store.phases}
+        projectTasks={store.projectTasks}
+        todayKey={todayKey}
+        onClose={() => setRoadmapTarget(null)}
+        onUpdateProject={store.updateProject}
+        onDeleteProject={store.deleteProject}
+        onAddPhase={store.addPhase}
+        onUpdatePhaseTitle={store.updatePhaseTitle}
+        onUpdatePhaseDates={store.updatePhaseDates}
+        onDeletePhase={store.deletePhase}
+        onOpenAddPhaseTask={(projectId, phaseId) =>
+          setQuickAddState({ open: true, projectId, phaseId })
+        }
+        onToggleProjectTask={store.toggleProjectTask}
+        onDeleteProjectTask={store.deleteProjectTask}
+        onSelectDateOnCalendar={handleSelectDateOnCalendar}
+        onOpenRebalance={(projectId, phaseId) =>
+          setRebalanceTarget({ projectId, phaseId })
+        }
+      />
+
+      {/* Pop-up: Contextual Task Detail */}
+      <TaskDetailPanel
+        open={Boolean(selectedTaskItem)}
+        item={selectedTaskItem}
+        project={selectedTaskProject}
+        phase={selectedTaskPhase}
+        todayKey={todayKey}
+        onClose={() => setSelectedTaskKey(null)}
+        onOpenProjectRoadmap={(projectId, phaseId) => {
+          setSelectedTaskKey(null);
+          setRoadmapTarget({ projectId, phaseId });
+        }}
+        onOpenRebalance={(projectId, phaseId) =>
+          setRebalanceTarget({ projectId, phaseId })
+        }
+        onToggleProjectTask={store.toggleProjectTask}
+        onRenameProjectTask={store.updateProjectTaskTitle}
+        onToggleProjectTaskMit={store.toggleProjectTaskMit}
+        onUpdateProjectTaskTime={store.updateProjectTaskTime}
+        onRescheduleProjectTask={async (taskId, newDate) => {
+          const res = await store.rescheduleProjectTask(taskId, newDate);
+          if (res.ok) showToast(`Đã dời task sang ${newDate}`);
+          return res;
+        }}
+        onDeleteProjectTask={store.deleteProjectTask}
+        onToggleDailyTodo={store.toggleDailyTodo}
+        onRenameDailyTodo={store.updateDailyTodoTitle}
+        onUpdateDailyTodoTime={store.updateDailyTodoTime}
+        onRescheduleDailyTodo={(todoId, newDateKey) => {
+          void store.rescheduleDailyTodo(todoId, newDateKey);
+          showToast(`Đã dời công việc sang ${newDateKey}`);
+        }}
+        onDeleteDailyTodo={store.deleteDailyTodo}
+      />
+
+      {/* Pop-up: Quick Add Task (global ⌘K, Daily list trigger, or Project Roadmap trigger) */}
       <QuickAddModal
-        open={quickAddOpen}
+        open={quickAddState.open}
         defaultDateKey={selectedDateKey}
+        initialProjectId={quickAddState.projectId}
+        initialPhaseId={quickAddState.phaseId}
         projects={store.projects}
         phases={store.phases}
-        onClose={() => setQuickAddOpen(false)}
+        onClose={() => setQuickAddState({ open: false })}
         onAddDailyTodo={store.addDailyTodo}
         onAddProjectTask={store.addProjectTask}
       />
 
+      {/* Pop-up: Phase Rebalance */}
       <PhaseRebalanceModal
         open={Boolean(rebalanceTarget)}
         project={rebalanceProject}
@@ -254,13 +397,14 @@ export function App() {
         onConfirm={handleConfirmRebalance}
       />
 
+      {/* Pop-up: Account & Settings */}
       <SettingsModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         user={store.user}
         onExportBackup={store.exportBackupJson}
       />
-    </div>
+    </AppShell>
   );
 }
 
