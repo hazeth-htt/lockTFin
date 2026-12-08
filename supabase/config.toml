@@ -1,5 +1,0 @@
-[functions.send-push]
-verify_jwt = false
-
-[functions.cron-reminders]
-verify_jwt = false

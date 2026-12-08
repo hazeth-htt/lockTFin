@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CalendarDays, Lock, Mail } from 'lucide-react';
 import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabase';
-import { isTauriRuntime } from '../lib/push';
+import { isTauriRuntime } from '../lib/runtime';
 
 export function AuthGate() {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');

@@ -6,8 +6,6 @@ export type TaskStatus = 'todo' | 'done';
 
 export type RebalanceMode = 'ripple' | 'absorb';
 
-export type MobileTab = 'today' | 'projects';
-
 export interface Project {
   id: string;
   title: string;
@@ -47,12 +45,5 @@ export interface DailyTodo {
   title: string;
   scheduledTime: string | null;
   status: TaskStatus;
-  createdAt: string;
-}
-
-export interface PushSubscriptionRecord {
-  id: string;
-  endpoint: string;
-  deviceLabel: string;
   createdAt: string;
 }

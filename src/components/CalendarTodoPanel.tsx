@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
-  BellRing,
   CalendarClock,
   CheckCircle2,
   ChevronDown,
@@ -49,7 +48,6 @@ interface CalendarTodoPanelProps {
   onRenameProjectTask: (taskId: string, title: string) => void;
   onDeleteProjectTask: (taskId: string) => void;
   onOpenRebalance: (projectId: string, phaseId: string) => void;
-  onSendPush: (task: ProjectTask) => void;
   onAddDailyTodo: (dateKey: string, title: string) => void;
   onToggleDailyTodo: (todoId: string) => void;
   onRenameDailyTodo: (todoId: string, title: string) => void;
@@ -76,7 +74,6 @@ export function CalendarTodoPanel({
   onRenameProjectTask,
   onDeleteProjectTask,
   onOpenRebalance,
-  onSendPush,
   onAddDailyTodo,
   onToggleDailyTodo,
   onRenameDailyTodo,
@@ -573,31 +570,17 @@ export function CalendarTodoPanel({
                               </button>
                             )}
 
-                            <button
-                              type="button"
-                              onClick={() => {
-                                onSendPush(task);
-                                setOpenMenuTaskId(null);
-                              }}
-                              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-zinc-200 hover:bg-zinc-800"
-                            >
-                              <BellRing className="h-3.5 w-3.5 text-amber-300" />
-                              Nhắc iPhone
-                            </button>
-
-                            <div className="my-1 border-t border-zinc-800" />
-
-                            <button
-                              type="button"
-                              onClick={() => {
-                                onDeleteProjectTask(task.id);
-                                setOpenMenuTaskId(null);
-                              }}
-                              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-rose-300 hover:bg-rose-500/10"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                              Xóa task
-                            </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  onDeleteProjectTask(task.id);
+                                  setOpenMenuTaskId(null);
+                                }}
+                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-rose-300 hover:bg-rose-500/10"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                Xóa task
+                              </button>
                           </div>
                         )}
                       </div>

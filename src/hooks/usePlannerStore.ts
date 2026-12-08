@@ -9,7 +9,6 @@ import type {
   Project,
   ProjectStatus,
   ProjectTask,
-  PushSubscriptionRecord,
   RebalanceMode,
 } from '../types/planner';
 
@@ -58,19 +57,17 @@ export function usePlannerStore() {
   const [phases, setPhases] = useState<Phase[]>([]);
   const [projectTasks, setProjectTasks] = useState<ProjectTask[]>([]);
   const [dailyTodos, setDailyTodos] = useState<DailyTodo[]>([]);
-  const [pushDevices, setPushDevices] = useState<PushSubscriptionRecord[]>([]);
 
   const fetchCloudData = useCallback(async () => {
     const supabase = getSupabaseClient();
     if (!supabase || !user) return;
     setLoading(true);
     try {
-      const [projRes, phaseRes, taskRes, todoRes, psRes] = await Promise.all([
+      const [projRes, phaseRes, taskRes, todoRes] = await Promise.all([
         supabase.from('projects').select('*').order('created_at', { ascending: true }),
         supabase.from('phases').select('*').order('sort_order', { ascending: true }),
         supabase.from('project_tasks').select('*').order('scheduled_date', { ascending: true }),
         supabase.from('daily_todos').select('*').order('created_at', { ascending: true }),
-        supabase.from('push_subscriptions').select('id, endpoint, device_label, created_at'),
       ]);
 
       if (projRes.data) {
@@ -127,16 +124,6 @@ export function usePlannerStore() {
           }))
         );
       }
-      if (psRes.data) {
-        setPushDevices(
-          psRes.data.map((r) => ({
-            id: String(r.id),
-            endpoint: r.endpoint,
-            deviceLabel: r.device_label || 'iPhone PWA',
-            createdAt: r.created_at,
-          }))
-        );
-      }
     } finally {
       setLoading(false);
     }
@@ -160,7 +147,6 @@ export function usePlannerStore() {
         setPhases([]);
         setProjectTasks([]);
         setDailyTodos([]);
-        setPushDevices([]);
       }
     });
 
@@ -605,30 +591,6 @@ export function usePlannerStore() {
     await supabase.from('daily_todos').delete().eq('id', Number(todoId));
   };
 
-  const savePushSubscription = async (sub: {
-    endpoint: string;
-    p256dh: string;
-    auth: string;
-    deviceLabel: string;
-  }) => {
-    const supabase = getSupabaseClient();
-    if (!supabase || !user) {
-      throw new Error('Cần đăng nhập để lưu thiết bị nhận thông báo');
-    }
-    const { error } = await supabase.from('push_subscriptions').upsert(
-      {
-        user_id: user.id,
-        endpoint: sub.endpoint,
-        p256dh: sub.p256dh,
-        auth: sub.auth,
-        device_label: sub.deviceLabel,
-      },
-      { onConflict: 'user_id,endpoint' }
-    );
-    if (error) throw new Error(error.message);
-    await fetchCloudData();
-  };
-
   const exportBackupJson = (): string => {
     return JSON.stringify(
       {
@@ -652,7 +614,6 @@ export function usePlannerStore() {
     phases,
     projectTasks,
     dailyTodos,
-    pushDevices,
     addProject,
     updateProject,
     deleteProject,
@@ -673,7 +634,6 @@ export function usePlannerStore() {
     updateDailyTodoTitle,
     deleteDailyTodo,
     exportBackupJson,
-    savePushSubscription,
     refresh: fetchCloudData,
   };
 }

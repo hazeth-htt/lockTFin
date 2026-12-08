@@ -1,10 +1,9 @@
-import { Bell, CalendarDays, Cloud, Plus, Settings2 } from 'lucide-react';
-import { isTauriRuntime } from '../lib/push';
+import { CalendarDays, Cloud, Plus, Settings2 } from 'lucide-react';
+import { isTauriRuntime } from '../lib/runtime';
 
 interface HeaderBarProps {
   syncing: boolean;
   userEmail?: string | null;
-  pushDeviceCount: number;
   onJumpToday: () => void;
   onOpenQuickAdd: () => void;
   onOpenSettings: () => void;
@@ -13,7 +12,6 @@ interface HeaderBarProps {
 export function HeaderBar({
   syncing,
   userEmail,
-  pushDeviceCount,
   onJumpToday,
   onOpenQuickAdd,
   onOpenSettings,
@@ -24,7 +22,7 @@ export function HeaderBar({
     <header
       data-tauri-drag-region={isTauri ? true : undefined}
       className={`sticky top-0 z-30 flex items-center justify-between border-b border-zinc-800/80 bg-zinc-950/90 px-4 py-3 backdrop-blur-md ${
-        isTauri ? 'pl-22 pt-3' : 'pt-[max(0.75rem,env(safe-area-inset-top))]'
+        isTauri ? 'pl-22 pt-3' : ''
       }`}
     >
       <div className="flex items-center gap-3" data-tauri-drag-region={isTauri ? true : undefined}>
@@ -33,7 +31,7 @@ export function HeaderBar({
         </div>
         <div>
           <h1 className="text-sm font-bold tracking-wider text-zinc-100">LOCK TF IN</h1>
-          <p className="hidden text-[11px] text-zinc-500 sm:block">
+          <p className="text-[11px] text-zinc-500">
             Lịch ngày <span className="text-zinc-600">·</span> Dự án{' '}
             <span className="text-zinc-600">→</span> Giai đoạn
           </p>
@@ -48,10 +46,8 @@ export function HeaderBar({
           className="flex items-center gap-1 rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-white"
         >
           <Plus className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Thêm</span>
-          <kbd className="hidden rounded bg-zinc-200 px-1 text-[10px] font-medium text-zinc-700 md:inline">
-            ⌘K
-          </kbd>
+          <span>Thêm</span>
+          <kbd className="rounded bg-zinc-200 px-1 text-[10px] font-medium text-zinc-700">⌘K</kbd>
         </button>
 
         <button
@@ -69,13 +65,7 @@ export function HeaderBar({
           className="flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-medium text-emerald-300 transition hover:bg-emerald-500/20"
         >
           <Cloud className={`h-3.5 w-3.5 ${syncing ? 'animate-pulse' : ''}`} />
-          <span className="hidden sm:inline">{syncing ? 'Syncing' : 'Online'}</span>
-          {pushDeviceCount > 0 && (
-            <span className="ml-0.5 inline-flex items-center gap-0.5 rounded bg-amber-500/20 px-1 py-0.5 text-[10px] text-amber-300">
-              <Bell className="h-2.5 w-2.5" />
-              {pushDeviceCount}
-            </span>
-          )}
+          <span>{syncing ? 'Syncing' : 'Online'}</span>
           <Settings2 className="h-3.5 w-3.5 opacity-70" />
         </button>
       </div>
