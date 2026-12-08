@@ -4,6 +4,7 @@ import { formatDateKey, formatMonthKey, shiftMonth } from './lib/dates';
 import { isTauriRuntime, triggerIphonePush } from './lib/push';
 import { usePlannerStore } from './hooks/usePlannerStore';
 import { HeaderBar } from './components/HeaderBar';
+import { AuthGate } from './components/AuthGate';
 import { CalendarTodoPanel } from './components/CalendarTodoPanel';
 import { ProjectsPanel } from './components/ProjectsPanel';
 import { PhaseRebalanceModal } from './components/PhaseRebalanceModal';
@@ -168,11 +169,23 @@ export function App() {
     ? store.phases.find((ph) => ph.id === rebalanceTarget.phaseId) ?? null
     : null;
 
+  if (!store.authReady) {
+    return (
+      <div className="flex h-dvh items-center justify-center bg-zinc-950 text-xs text-zinc-400">
+        Đang kết nối LOCK TF IN...
+      </div>
+    );
+  }
+
+  if (!store.user) {
+    return <AuthGate />;
+  }
+
   return (
     <div className="flex h-dvh flex-col bg-zinc-950 text-zinc-100">
       <HeaderBar
-        isCloudMode={store.isCloudMode}
-        userEmail={store.user?.email}
+        syncing={store.loading}
+        userEmail={store.user.email}
         pushDeviceCount={store.pushDevices.length}
         onJumpToday={handleJumpToday}
         onOpenQuickAdd={() => setQuickAddOpen(true)}
@@ -305,7 +318,6 @@ export function App() {
         pushDevices={store.pushDevices}
         onSaveSubscription={store.savePushSubscription}
         onExportBackup={store.exportBackupJson}
-        onImportBackup={store.importBackupJson}
       />
     </div>
   );

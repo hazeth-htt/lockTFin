@@ -1,8 +1,8 @@
-import { Bell, CalendarDays, Cloud, HardDrive, Plus, Settings2 } from 'lucide-react';
+import { Bell, CalendarDays, Cloud, Plus, Settings2 } from 'lucide-react';
 import { isTauriRuntime } from '../lib/push';
 
 interface HeaderBarProps {
-  isCloudMode: boolean;
+  syncing: boolean;
   userEmail?: string | null;
   pushDeviceCount: number;
   onJumpToday: () => void;
@@ -11,7 +11,7 @@ interface HeaderBarProps {
 }
 
 export function HeaderBar({
-  isCloudMode,
+  syncing,
   userEmail,
   pushDeviceCount,
   onJumpToday,
@@ -65,19 +65,11 @@ export function HeaderBar({
         <button
           type="button"
           onClick={onOpenSettings}
-          title={
-            isCloudMode
-              ? `Đã đồng bộ (${userEmail})`
-              : 'Chế độ Local — bấm để cấu hình Sync & iPhone Push'
-          }
-          className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
-            isCloudMode
-              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
-              : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
-          }`}
+          title={`Tài khoản: ${userEmail ?? ''}`}
+          className="flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-medium text-emerald-300 transition hover:bg-emerald-500/20"
         >
-          {isCloudMode ? <Cloud className="h-3.5 w-3.5" /> : <HardDrive className="h-3.5 w-3.5" />}
-          <span className="hidden sm:inline">{isCloudMode ? 'Synced' : 'Local'}</span>
+          <Cloud className={`h-3.5 w-3.5 ${syncing ? 'animate-pulse' : ''}`} />
+          <span className="hidden sm:inline">{syncing ? 'Syncing' : 'Online'}</span>
           {pushDeviceCount > 0 && (
             <span className="ml-0.5 inline-flex items-center gap-0.5 rounded bg-amber-500/20 px-1 py-0.5 text-[10px] text-amber-300">
               <Bell className="h-2.5 w-2.5" />
