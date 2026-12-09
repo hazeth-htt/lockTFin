@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  Button,
   CalendarGrid,
   Card,
   CollectionAddButton,
@@ -167,8 +168,8 @@ export function CalendarPlannerView({
                 {/* Mobile compact filter */}
                 <MobileTaskFilterControl value={sourceFilter} onChange={setSourceFilter} />
 
-                {/* Desktop segmented filter */}
-                <div className="hidden lg:block">
+                {/* Desktop segmented filter + Add task button */}
+                <div className="hidden items-center gap-2 lg:flex">
                   <SegmentedControl<TaskSourceFilter>
                     ariaLabel="Lọc nguồn công việc"
                     size="sm"
@@ -177,6 +178,14 @@ export function CalendarPlannerView({
                     onChange={setSourceFilter}
                     options={TASK_FILTER_OPTIONS}
                   />
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    leftIcon="add"
+                    onClick={onOpenQuickAdd}
+                  >
+                    Thêm công việc
+                  </Button>
                 </div>
               </div>
 
@@ -211,11 +220,13 @@ export function CalendarPlannerView({
           </div>
 
           {model.totalDayCount > 0 && (
-            <CollectionAddButton
-              placement="persistent-footer"
-              label="Thêm công việc"
-              onClick={onOpenQuickAdd}
-            />
+            <div className="lg:hidden">
+              <CollectionAddButton
+                placement="persistent-footer"
+                label="Thêm công việc"
+                onClick={onOpenQuickAdd}
+              />
+            </div>
           )}
         </LayeredSurface>
       </section>

@@ -134,11 +134,13 @@ export function DailyTaskList({
         <div className="px-4 py-6 text-center">
           <p className="text-[13px] text-[var(--ds-text-muted)]">{emptyMessage}</p>
           {isGenuinelyEmpty && onAddTask && (
-            <CollectionAddButton
-              placement="empty"
-              label={addLabel}
-              onClick={onAddTask}
-            />
+            <div className="lg:hidden">
+              <CollectionAddButton
+                placement="empty"
+                label={addLabel}
+                onClick={onAddTask}
+              />
+            </div>
           )}
         </div>
       )}

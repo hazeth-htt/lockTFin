@@ -447,6 +447,11 @@ export function ProjectWorkspace({
             <h3 className="font-display text-[17px] font-semibold leading-[1.2] text-[var(--ds-text-primary)]">
               Giai đoạn
             </h3>
+            <div className="hidden lg:block">
+              <Button variant="ghost" size="sm" leftIcon="add" onClick={openAddPhaseDialog}>
+                Thêm
+              </Button>
+            </div>
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto p-2">
@@ -455,11 +460,13 @@ export function ProjectWorkspace({
                 <p className="text-[13px] text-[var(--ds-text-muted)]">
                   Chưa có giai đoạn
                 </p>
-                <CollectionAddButton
-                  placement="empty"
-                  label="Thêm giai đoạn"
-                  onClick={openAddPhaseDialog}
-                />
+                <div className="lg:hidden">
+                  <CollectionAddButton
+                    placement="empty"
+                    label="Thêm giai đoạn"
+                    onClick={openAddPhaseDialog}
+                  />
+                </div>
               </div>
             ) : (
               <div className="flex flex-col gap-1">
@@ -550,11 +557,13 @@ export function ProjectWorkspace({
           </div>
 
           {projPhases.length > 0 && (
-            <CollectionAddButton
-              placement="persistent-footer"
-              label="Thêm giai đoạn"
-              onClick={openAddPhaseDialog}
-            />
+            <div className="lg:hidden">
+              <CollectionAddButton
+                placement="persistent-footer"
+                label="Thêm giai đoạn"
+                onClick={openAddPhaseDialog}
+              />
+            </div>
           )}
         </Card>
 
@@ -599,6 +608,17 @@ export function ProjectWorkspace({
                         {selectedPhaseProgress.percent}%)
                       </span>
                     )}
+
+                    <div className="hidden lg:block">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        leftIcon="add"
+                        onClick={() => onOpenQuickAdd(project.id, selectedPhase.id)}
+                      >
+                        Thêm công việc
+                      </Button>
+                    </div>
 
                     <DropdownMenu
                       triggerLabel={`Tùy chọn giai đoạn ${selectedPhase.title}`}
@@ -758,11 +778,13 @@ export function ProjectWorkspace({
                         : 'Không có công việc'}
                     </p>
                     {doneTasks.length === 0 && (
-                      <CollectionAddButton
-                        placement="empty"
-                        label="Thêm công việc"
-                        onClick={() => onOpenQuickAdd(project.id, selectedPhase.id)}
-                      />
+                      <div className="lg:hidden">
+                        <CollectionAddButton
+                          placement="empty"
+                          label="Thêm công việc"
+                          onClick={() => onOpenQuickAdd(project.id, selectedPhase.id)}
+                        />
+                      </div>
                     )}
                   </div>
                 )}
@@ -791,11 +813,13 @@ export function ProjectWorkspace({
               </div>
 
               {(openTasks.length > 0 || doneTasks.length > 0) && (
-                <CollectionAddButton
-                  placement="persistent-footer"
-                  label="Thêm công việc"
-                  onClick={() => onOpenQuickAdd(project.id, selectedPhase.id)}
-                />
+                <div className="lg:hidden">
+                  <CollectionAddButton
+                    placement="persistent-footer"
+                    label="Thêm công việc"
+                    onClick={() => onOpenQuickAdd(project.id, selectedPhase.id)}
+                  />
+                </div>
               )}
             </>
           )}

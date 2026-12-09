@@ -193,6 +193,16 @@ export function ProjectsWorkspace({
             ]}
           />
         </div>
+        <div className="hidden lg:block">
+          <Button
+            variant="primary"
+            size="sm"
+            leftIcon="add"
+            onClick={() => setCreateOpen(true)}
+          >
+            Dự án
+          </Button>
+        </div>
       </div>
 
       {/* Project Cards List (independently scrollable on desktop) */}
@@ -207,11 +217,13 @@ export function ProjectsWorkspace({
                   : 'Chưa có dự án'}
             </p>
             {statusFilter === 'active' && (
-              <CollectionAddButton
-                placement="empty"
-                label="Tạo dự án"
-                onClick={() => setCreateOpen(true)}
-              />
+              <div className="lg:hidden">
+                <CollectionAddButton
+                  placement="empty"
+                  label="Tạo dự án"
+                  onClick={() => setCreateOpen(true)}
+                />
+              </div>
             )}
           </Card>
         ) : (
@@ -397,14 +409,16 @@ export function ProjectsWorkspace({
         )}
       </div>
 
-      {/* Persistent Add Project button below populated active project list */}
+      {/* Mobile Add Project button below populated active project list */}
       {statusFilter === 'active' && filteredProjects.length > 0 && (
-        <CollectionAddButton
-          placement="footer"
-          label="Tạo dự án"
-          onClick={() => setCreateOpen(true)}
-          className="shrink-0 pt-0.5"
-        />
+        <div className="lg:hidden">
+          <CollectionAddButton
+            placement="footer"
+            label="Tạo dự án"
+            onClick={() => setCreateOpen(true)}
+            className="shrink-0 pt-0.5"
+          />
+        </div>
       )}
 
       {/* Create Project Dialog */}

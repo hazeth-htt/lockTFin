@@ -551,7 +551,7 @@ export function DailyWorkspace({
               )}
             </div>
 
-            {/* Desktop filter row */}
+            {/* Desktop filter + Add task row */}
             <div className="hidden flex-wrap items-center justify-between gap-2 lg:flex">
               <SegmentedControl<TaskSourceFilter>
                 ariaLabel="Lọc nguồn công việc"
@@ -561,6 +561,15 @@ export function DailyWorkspace({
                 onChange={setSourceFilter}
                 options={TASK_FILTER_OPTIONS}
               />
+
+              <Button
+                variant="primary"
+                size="sm"
+                leftIcon="add"
+                onClick={onOpenQuickAdd}
+              >
+                Thêm công việc
+              </Button>
             </div>
           </div>
         }
@@ -585,13 +594,15 @@ export function DailyWorkspace({
           />
         </div>
 
-        {/* Persistent Add Button footer when collection has items */}
+        {/* Mobile persistent Add Button footer when collection has items */}
         {model.totalDayCount > 0 && (
-          <CollectionAddButton
-            placement="persistent-footer"
-            label="Thêm công việc"
-            onClick={onOpenQuickAdd}
-          />
+          <div className="lg:hidden">
+            <CollectionAddButton
+              placement="persistent-footer"
+              label="Thêm công việc"
+              onClick={onOpenQuickAdd}
+            />
+          </div>
         )}
       </LayeredSurface>
     </section>
