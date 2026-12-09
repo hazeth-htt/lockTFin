@@ -33,7 +33,7 @@
     "targets": ["app", "dmg"],
     "iOS": {
       "minimumSystemVersion": "15.0",
-      "developmentTeam": "Z67972Z28Q"
+      "developmentTeam": "RKC73UA43D"
     },
     "icon": [
       "icons/32x32.png",
