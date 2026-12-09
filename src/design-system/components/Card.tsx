@@ -21,9 +21,9 @@ const VARIANT_CLASSES: Record<CardVariant, string> = {
 };
 
 const RADIUS_CLASSES: Record<CardRadius, string> = {
-  md: 'rounded-[12px]',
-  lg: 'rounded-[16px]',
-  xl: 'rounded-[24px]',
+  md: 'rounded-[14px]',
+  lg: 'rounded-[20px]',
+  xl: 'rounded-[25px]',
 };
 
 const PADDING_CLASSES: Record<CardPadding, string> = {

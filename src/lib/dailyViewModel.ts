@@ -78,6 +78,53 @@ export interface BuildDailyWorkspaceInput {
   searchQuery: string;
 }
 
+export function isActiveProjectTask(
+  task: ProjectTask,
+  projectMap: Map<string, Project>
+): boolean {
+  const proj = projectMap.get(task.projectId);
+  if (!proj) return true;
+  return proj.status === 'active';
+}
+
+export function buildDayDotColorsMap(
+  projects: Project[],
+  projectTasks: ProjectTask[],
+  dailyTodos: DailyTodo[],
+  paletteLookup: Record<string, { dot: string }>
+): Map<string, string[]> {
+  const projectMap = new Map(projects.map((p) => [p.id, p]));
+  const dotMap = new Map<string, string[]>();
+
+  for (const task of projectTasks) {
+    if (!isActiveProjectTask(task, projectMap)) continue;
+    const proj = projectMap.get(task.projectId);
+    const dot =
+      (proj && paletteLookup[proj.color]?.dot) || 'var(--ds-accent-primary)';
+    let list = dotMap.get(task.scheduledDate);
+    if (!list) {
+      list = [];
+      dotMap.set(task.scheduledDate, list);
+    }
+    if (list.length < 3 && !list.includes(dot)) {
+      list.push(dot);
+    }
+  }
+
+  for (const todo of dailyTodos) {
+    let list = dotMap.get(todo.dateKey);
+    if (!list) {
+      list = [];
+      dotMap.set(todo.dateKey, list);
+    }
+    if (list.length < 3 && !list.includes('var(--ds-text-muted)')) {
+      list.push('var(--ds-text-muted)');
+    }
+  }
+
+  return dotMap;
+}
+
 export function buildDailyWorkspaceModel({
   projects,
   projectTasks,
@@ -92,7 +139,10 @@ export function buildDailyWorkspaceModel({
 
   // Unfiltered selected-day items drive the daily completion summary consistently
   const allDayProjectItems = projectTasks
-    .filter((t) => t.scheduledDate === selectedDateKey)
+    .filter(
+      (t) =>
+        t.scheduledDate === selectedDateKey && isActiveProjectTask(t, projectMap)
+    )
     .map(toProjectTaskItem);
   const allDayPersonalItems = dailyTodos
     .filter((d) => d.dateKey === selectedDateKey)
@@ -120,9 +170,7 @@ export function buildDailyWorkspaceModel({
           ...projectTasks
             .filter((t) => {
               if (t.status === 'done' || t.scheduledDate >= todayKey) return false;
-              const proj = projectMap.get(t.projectId);
-              if (proj && proj.status === 'archived') return false;
-              return true;
+              return isActiveProjectTask(t, projectMap);
             })
             .map(toProjectTaskItem),
           ...dailyTodos

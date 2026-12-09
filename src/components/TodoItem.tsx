@@ -13,6 +13,8 @@ interface TodoItemProps {
   project?: Project;
   selected?: boolean;
   overdue?: boolean;
+  showDateChip?: boolean;
+  outsidePhasePlan?: boolean;
   onToggleDone: () => void;
   onOpenDetail: () => void;
   onToggleMit?: () => void;
@@ -24,6 +26,8 @@ export function TodoItem({
   project,
   selected = false,
   overdue = false,
+  showDateChip = false,
+  outsidePhasePlan = false,
   onToggleDone,
   onOpenDetail,
   onToggleMit,
@@ -36,28 +40,15 @@ export function TodoItem({
 
   return (
     <div
-      role="button"
-      tabIndex={0}
-      onClick={onOpenDetail}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onOpenDetail();
-        }
-      }}
       aria-current={selected ? 'true' : undefined}
-      className={`ds-transition-fast group flex min-h-[48px] items-center justify-between gap-3 border-b border-[var(--ds-border-subtle)] px-4 py-2.5 text-left cursor-pointer last:border-b-0 ${
+      className={`ds-transition-fast group flex min-h-[42px] items-center justify-between gap-3 border-b border-[var(--ds-border-subtle)] px-3.5 py-2 text-left last:border-b-0 ${
         selected
-          ? 'bg-[var(--ds-accent-soft)]/70'
-          : 'hover:bg-[var(--ds-bg-surface-secondary)]/70'
+          ? 'bg-[var(--ds-bg-selected)]/60'
+          : 'hover:bg-[var(--ds-bg-inset)]/70'
       }`}
     >
       <div className="flex min-w-0 flex-1 items-start gap-3">
-        <div
-          className="pt-0.5"
-          onClick={(e) => e.stopPropagation()}
-          onKeyDown={(e) => e.stopPropagation()}
-        >
+        <div className="pt-0.5">
           <Checkbox
             checked={isDone}
             onChange={onToggleDone}
@@ -65,7 +56,11 @@ export function TodoItem({
           />
         </div>
 
-        <div className="min-w-0 flex-1">
+        <button
+          type="button"
+          onClick={onOpenDetail}
+          className="min-w-0 flex-1 rounded-[6px] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ds-focus-ring)]"
+        >
           <p
             className={`text-[14px] leading-snug break-words ${
               isDone
@@ -76,7 +71,7 @@ export function TodoItem({
             {item.title}
           </p>
 
-          {(project || overdue) && (
+          {(project || overdue || showDateChip || outsidePhasePlan) && (
             <div className="mt-0.5 flex flex-wrap items-center gap-2.5 text-[12px]">
               {project && palette && (
                 <span className="inline-flex items-center gap-1.5 text-[var(--ds-text-secondary)]">
@@ -89,22 +84,29 @@ export function TodoItem({
                 </span>
               )}
 
-              {overdue && !isDone && (
+              {overdue && !isDone ? (
                 <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ds-status-warning)]">
                   <Icon name="alarm" size="xs" />
                   <span className="tabular-nums">{formatShortDate(item.dateKey)}</span>
                 </span>
+              ) : showDateChip ? (
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ds-text-muted)]">
+                  <Icon name="calendar" size="xs" />
+                  <span className="tabular-nums">{formatShortDate(item.dateKey)}</span>
+                </span>
+              ) : null}
+
+              {outsidePhasePlan && !isDone && (
+                <span className="text-[11px] text-[var(--ds-text-muted)]">
+                  Ngoài mốc dự kiến
+                </span>
               )}
             </div>
           )}
-        </div>
+        </button>
       </div>
 
-      <div
-        className="flex shrink-0 items-center gap-2"
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => e.stopPropagation()}
-      >
+      <div className="flex shrink-0 items-center gap-2">
         {item.scheduledTime && (
           <span className="text-[12px] font-medium tabular-nums text-[var(--ds-text-muted)]">
             {item.scheduledTime}

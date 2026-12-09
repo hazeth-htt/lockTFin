@@ -5,3 +5,4 @@ export * from './spacing';
 export * from './radius';
 export * from './elevation';
 export * from './motion';
+export * from './mesh';

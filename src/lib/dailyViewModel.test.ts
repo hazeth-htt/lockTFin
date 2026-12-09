@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { buildDailyWorkspaceModel, pickRelevantPhase } from './dailyViewModel';
+import {
+  buildDailyWorkspaceModel,
+  buildDayDotColorsMap,
+  pickRelevantPhase,
+} from './dailyViewModel';
 import type { DailyTodo, Phase, Project, ProjectTask } from '../types/planner';
 
 const proj: Project = {
@@ -124,6 +128,60 @@ describe('buildDailyWorkspaceModel', () => {
 
     expect(model.overdueItems).toHaveLength(0);
     expect(model.remainingItems.map((i) => i.key)).toEqual(['dt:dt2']);
+  });
+
+  it('excludes tasks from archived and completed projects from daily counts, overdue lists, and calendar dots', () => {
+    const completedProj: Project = { ...proj, id: '2', title: 'Xong rồi', status: 'completed' };
+    const archivedProj: Project = { ...proj, id: '3', title: 'Lưu trữ', status: 'archived' };
+    const extraTasks: ProjectTask[] = [
+      ...projectTasks,
+      {
+        id: 'pt-completed-today',
+        projectId: '2',
+        phaseId: '20',
+        title: 'Task của dự án đã xong',
+        scheduledDate: '2026-12-09',
+        scheduledTime: null,
+        isMit: true,
+        status: 'todo',
+        slipCount: 0,
+        createdAt: '2026-12-01',
+      },
+      {
+        id: 'pt-archived-overdue',
+        projectId: '3',
+        phaseId: '30',
+        title: 'Task quá hạn của dự án lưu trữ',
+        scheduledDate: '2026-12-05',
+        scheduledTime: null,
+        isMit: false,
+        status: 'todo',
+        slipCount: 0,
+        createdAt: '2026-12-01',
+      },
+    ];
+
+    const model = buildDailyWorkspaceModel({
+      projects: [proj, completedProj, archivedProj],
+      projectTasks: extraTasks,
+      dailyTodos,
+      selectedDateKey: '2026-12-09',
+      todayKey: '2026-12-09',
+      sourceFilter: 'all',
+      searchQuery: '',
+    });
+
+    expect(model.totalDayCount).toBe(3);
+    expect(model.overdueItems.map((i) => i.key)).toEqual(['pt:pt1', 'dt:dt2']);
+
+    const dotMap = buildDayDotColorsMap(
+      [proj, completedProj, archivedProj],
+      extraTasks,
+      dailyTodos,
+      { violet: { dot: '#9478be' } }
+    );
+    expect(dotMap.get('2026-12-05')).toBeUndefined();
+    expect(dotMap.get('2026-12-09')).toEqual(['#9478be', 'var(--ds-text-muted)']);
   });
 });
 

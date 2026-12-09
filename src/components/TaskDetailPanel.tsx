@@ -1,16 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import {
   Badge,
   Button,
   Checkbox,
+  DatePicker,
   Dialog,
   Divider,
   Icon,
   Stack,
+  TimePicker,
   Toggle,
   projectAccentPalette,
 } from '../design-system';
-import { clampDateKey, formatShortDate } from '../lib/dates';
+import { formatShortDate } from '../lib/dates';
 import type { DailyTaskItem } from '../lib/dailyViewModel';
 import type { Phase, Project } from '../types/planner';
 
@@ -21,8 +23,7 @@ interface TaskDetailPanelProps {
   phase?: Phase;
   todayKey: string;
   onClose: () => void;
-  onOpenProjectRoadmap?: (projectId: string, phaseId: string) => void;
-  onOpenRebalance?: (projectId: string, phaseId: string) => void;
+  onOpenProject?: (projectId: string, phaseId: string) => void;
   // ProjectTask mutations
   onToggleProjectTask: (taskId: string) => void;
   onRenameProjectTask: (taskId: string, title: string) => void;
@@ -31,13 +32,16 @@ interface TaskDetailPanelProps {
   onRescheduleProjectTask: (
     taskId: string,
     newDate: string
-  ) => Promise<{ ok: boolean; reason?: 'outside_phase' }>;
+  ) => Promise<{ ok: boolean; error?: string }>;
   onDeleteProjectTask: (taskId: string) => void;
   // DailyTodo mutations
   onToggleDailyTodo: (todoId: string) => void;
   onRenameDailyTodo: (todoId: string, title: string) => void;
   onUpdateDailyTodoTime: (todoId: string, scheduledTime: string | null) => void;
-  onRescheduleDailyTodo: (todoId: string, newDateKey: string) => void;
+  onRescheduleDailyTodo: (
+    todoId: string,
+    newDateKey: string
+  ) => Promise<{ ok: boolean; error?: string }>;
   onDeleteDailyTodo: (todoId: string) => void;
 }
 
@@ -48,8 +52,7 @@ export function TaskDetailPanel({
   phase,
   todayKey,
   onClose,
-  onOpenProjectRoadmap,
-  onOpenRebalance,
+  onOpenProject,
   onToggleProjectTask,
   onRenameProjectTask,
   onToggleProjectTaskMit,
@@ -62,6 +65,8 @@ export function TaskDetailPanel({
   onRescheduleDailyTodo,
   onDeleteDailyTodo,
 }: TaskDetailPanelProps) {
+  const dateInputId = useId();
+  const timeInputId = useId();
   const [titleDraft, setTitleDraft] = useState(item?.title ?? '');
   const [dateDraft, setDateDraft] = useState(item?.dateKey ?? todayKey);
   const [rescheduleError, setRescheduleError] = useState<string | null>(null);
@@ -70,10 +75,15 @@ export function TaskDetailPanel({
   useEffect(() => {
     if (!item) return;
     setTitleDraft(item.title);
-    setDateDraft(item.dateKey);
     setRescheduleError(null);
     setConfirmDeleteOpen(false);
-  }, [item?.key, item?.title, item?.dateKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item?.key]);
+
+  useEffect(() => {
+    if (!item) return;
+    setDateDraft(item.dateKey);
+  }, [item?.key, item?.dateKey]);
 
   if (!open || !item) return null;
 
@@ -103,23 +113,23 @@ export function TaskDetailPanel({
     if (item.type === 'project_task') {
       const res = await onRescheduleProjectTask(item.task.id, nextDate);
       if (!res.ok) {
-        setRescheduleError(
-          res.reason === 'outside_phase' && phase
-            ? `Ngày phải nằm trong giai đoạn "${phase.title}" (${formatShortDate(
-                phase.startDate
-              )}–${formatShortDate(phase.endDate)}).`
-            : 'Không thể dời sang ngày này.'
-        );
+        setDateDraft(item.dateKey);
+        setRescheduleError(res.error || 'Không thể dời sang ngày này.');
       }
     } else {
-      onRescheduleDailyTodo(item.task.id, nextDate);
+      const res = await onRescheduleDailyTodo(item.task.id, nextDate);
+      if (!res.ok) {
+        setDateDraft(item.dateKey);
+        setRescheduleError(res.error || 'Không thể dời sang ngày này.');
+      }
     }
   };
 
-  const validClampedDate =
-    item.type === 'project_task' && phase
-      ? clampDateKey(dateDraft, phase.startDate, phase.endDate)
-      : dateDraft;
+  const isDateOutsidePhase = Boolean(
+    item.type === 'project_task' &&
+      phase &&
+      (dateDraft < phase.startDate || dateDraft > phase.endDate)
+  );
 
   return (
     <>
@@ -140,6 +150,7 @@ export function TaskDetailPanel({
           </div>
         }
         maxWidth="sm"
+        mobileSheet
         footer={
           <div className="flex w-full items-center justify-between">
             <Button
@@ -211,14 +222,14 @@ export function TaskDetailPanel({
                   </span>
                 </div>
 
-                {onOpenProjectRoadmap && (
+                {onOpenProject && (
                   <Button
                     variant="ghost"
                     size="sm"
                     rightIcon="arrow-right"
-                    onClick={() => onOpenProjectRoadmap(project.id, item.task.phaseId)}
+                    onClick={() => onOpenProject(project.id, item.task.phaseId)}
                   >
-                    Lộ trình
+                    Mở dự án
                   </Button>
                 )}
               </div>
@@ -240,77 +251,73 @@ export function TaskDetailPanel({
           {/* Scheduled Date */}
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-[12px] font-medium text-[var(--ds-text-secondary)]">
+              <label
+                htmlFor={dateInputId}
+                className="text-[12px] font-medium text-[var(--ds-text-secondary)]"
+              >
                 Ngày thực hiện
               </label>
               {item.type === 'project_task' && phase && (
                 <span className="text-[11px] tabular-nums text-[var(--ds-text-muted)]">
-                  Phạm vi GĐ: {formatShortDate(phase.startDate)} – {formatShortDate(phase.endDate)}
+                  Dự kiến: {formatShortDate(phase.startDate)} – {formatShortDate(phase.endDate)}
                 </span>
               )}
             </div>
-            <input
-              type="date"
+            <DatePicker
+              id={dateInputId}
+              aria-label="Ngày thực hiện"
+              disabled={isDone}
               value={dateDraft}
-              onChange={(e) => void handleDateChange(e.target.value)}
-              className="h-10 w-full rounded-[12px] border border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-secondary)] px-3 text-[14px] text-[var(--ds-text-primary)] focus:border-[var(--ds-accent-primary)] focus:outline-none"
+              onChange={(nextDate) => void handleDateChange(nextDate)}
+              className="w-full"
             />
+            {isDone && (
+              <p className="text-[11px] text-[var(--ds-text-muted)]">
+                Mở lại công việc nếu bạn muốn thay đổi ngày thực hiện.
+              </p>
+            )}
+
+            {isDateOutsidePhase && phase && !rescheduleError && (
+              <p className="rounded-[10px] bg-[var(--ds-bg-surface-secondary)] px-3 py-2 text-[12px] text-[var(--ds-text-secondary)]">
+                Công việc được thực hiện ngoài mốc dự kiến ({formatShortDate(phase.startDate)}–{formatShortDate(phase.endDate)}) nhưng vẫn thuộc giai đoạn "{phase.title}".
+              </p>
+            )}
 
             {rescheduleError && (
-              <div className="flex flex-col gap-2 rounded-[12px] bg-[var(--ds-status-warning-soft)] p-3 text-[12px] text-[var(--ds-status-warning)]">
-                <p className="font-medium">{rescheduleError}</p>
-                {item.type === 'project_task' && phase && (
-                  <div className="flex flex-wrap gap-1.5">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => void handleDateChange(validClampedDate)}
-                    >
-                      Dùng {formatShortDate(validClampedDate)}
-                    </Button>
-                    {onOpenProjectRoadmap && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onOpenProjectRoadmap(item.task.projectId, phase.id)}
-                      >
-                        Mở giai đoạn
-                      </Button>
-                    )}
-                    {onOpenRebalance && (
-                      <Button
-                        variant="soft"
-                        size="sm"
-                        onClick={() => onOpenRebalance(item.task.projectId, phase.id)}
-                      >
-                        Cân chỉnh GĐ
-                      </Button>
-                    )}
-                  </div>
-                )}
+              <div
+                role="alert"
+                className="rounded-[12px] bg-[var(--ds-status-danger-soft)] p-3 text-[12px] font-medium text-[var(--ds-status-danger)]"
+              >
+                {rescheduleError}
               </div>
             )}
           </div>
 
           {/* Scheduled Time */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-[12px] font-medium text-[var(--ds-text-secondary)]">
-              Giờ nhắc (tùy chọn)
+            <label
+              htmlFor={timeInputId}
+              className="text-[12px] font-medium text-[var(--ds-text-secondary)]"
+            >
+              Giờ
             </label>
             <div className="flex items-center gap-2">
-              <input
-                type="time"
-                value={item.scheduledTime || ''}
-                onChange={(e) => {
-                  const next = e.target.value || null;
-                  if (item.type === 'project_task') {
-                    onUpdateProjectTaskTime(item.task.id, next);
-                  } else {
-                    onUpdateDailyTodoTime(item.task.id, next);
-                  }
-                }}
-                className="h-10 flex-1 rounded-[12px] border border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-secondary)] px-3 text-[14px] text-[var(--ds-text-primary)] focus:border-[var(--ds-accent-primary)] focus:outline-none"
-              />
+              <div className="flex-1">
+                <TimePicker
+                  id={timeInputId}
+                  aria-label="Giờ"
+                  value={item.scheduledTime || ''}
+                  onChange={(nextVal) => {
+                    const next = nextVal || null;
+                    if (item.type === 'project_task') {
+                      onUpdateProjectTaskTime(item.task.id, next);
+                    } else {
+                      onUpdateDailyTodoTime(item.task.id, next);
+                    }
+                  }}
+                  className="w-full"
+                />
+              </div>
               {item.scheduledTime && (
                 <Button
                   variant="ghost"
@@ -339,13 +346,6 @@ export function TaskDetailPanel({
                   description="Hiển thị ưu tiên ở đầu danh sách trong ngày"
                 />
               </div>
-
-              {item.task.slipCount > 0 && (
-                <div className="flex items-center justify-between rounded-[12px] bg-[var(--ds-bg-surface-secondary)] px-3.5 py-2 text-[12px] text-[var(--ds-text-secondary)]">
-                  <span>Số lần dời sang ngày muộn hơn</span>
-                  <Badge tone="warning">{item.task.slipCount} lần</Badge>
-                </div>
-              )}
             </>
           )}
         </Stack>
@@ -357,6 +357,7 @@ export function TaskDetailPanel({
         onClose={() => setConfirmDeleteOpen(false)}
         title="Xóa công việc?"
         maxWidth="sm"
+        mobileSheet
         footer={
           <>
             <Button variant="ghost" onClick={() => setConfirmDeleteOpen(false)}>

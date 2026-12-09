@@ -19,7 +19,7 @@ export function Checkbox({
   shape = 'circle',
   size = 'md',
 }: CheckboxProps) {
-  const boxSize = size === 'sm' ? 'h-4 w-4' : 'h-5 w-5';
+  const boxSize = size === 'sm' ? 'h-4 w-4' : 'h-[18px] w-[18px]';
   const radius = shape === 'circle' ? 'rounded-full' : 'rounded-[6px]';
 
   return (
@@ -30,13 +30,13 @@ export function Checkbox({
       aria-label={ariaLabel ?? label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="inline-flex items-center gap-2.5 text-left cursor-pointer disabled:cursor-not-allowed disabled:opacity-45"
+      className="inline-flex items-center gap-2.5 -m-1.5 p-1.5 text-left cursor-pointer disabled:cursor-not-allowed disabled:opacity-45"
     >
       <span
-        className={`ds-transition-fast inline-flex shrink-0 items-center justify-center border ${boxSize} ${radius} ${
+        className={`ds-transition-fast inline-flex shrink-0 items-center justify-center border-[1.5px] ${boxSize} ${radius} ${
           checked
             ? 'border-[var(--ds-accent-strong)] bg-[var(--ds-accent-strong)] text-[var(--ds-accent-foreground)]'
-            : 'border-[var(--ds-border-strong)] bg-[var(--ds-bg-surface)] hover:border-[var(--ds-accent-primary)]'
+            : 'border-[var(--ds-text-faint)] bg-transparent hover:border-[var(--ds-text-primary)]'
         }`}
       >
         {checked && <Icon name="check" size="xs" />}

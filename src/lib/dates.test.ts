@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   calculateProgress,
+  getCompactMonthCalendarGrid,
   getMonthCalendarGrid,
   getPhaseWorkloadDensity,
   getWeekCalendarStrip,
@@ -24,6 +25,18 @@ describe('calendar & date helpers', () => {
     expect(grid[0].inCurrentMonth).toBe(false);
     expect(grid[1].dateKey).toBe('2026-12-01');
     expect(grid[1].inCurrentMonth).toBe(true);
+  });
+
+  it('builds a compact 4-, 5-, or 6-row month calendar grid using only needed weeks', () => {
+    // Feb 2027 starts on Monday and has 28 days => exactly 4 weeks (28 cells)
+    expect(getCompactMonthCalendarGrid('2027-02')).toHaveLength(28);
+    // Dec 2026 starts on Tuesday and has 31 days => 5 weeks (35 cells)
+    const dec = getCompactMonthCalendarGrid('2026-12');
+    expect(dec).toHaveLength(35);
+    expect(dec[0].dateKey).toBe('2026-11-30');
+    expect(dec[dec.length - 1].dateKey).toBe('2027-01-03');
+    // Nov 2026 starts on Sunday and has 30 days => 6 weeks (42 cells)
+    expect(getCompactMonthCalendarGrid('2026-11')).toHaveLength(42);
   });
 
   it('builds a 7-day Monday-Sunday strip around any anchor date', () => {
@@ -109,5 +122,45 @@ describe('rebalancePhases', () => {
     const density = getPhaseWorkloadDensity(basePhases[0], tasks, '2026-12-08');
     expect(density.isOverdue).toBe(true);
     expect(density.remainingTasks).toBe(1);
+  });
+
+  it('never modifies completed tasks or unrelated phases during rebalance', () => {
+    const doneTask: ProjectTask = {
+      ...baseTasks[0],
+      id: 'done-in-p2',
+      phaseId: 'p2',
+      scheduledDate: '2026-12-09',
+      status: 'done',
+    };
+    const otherProjPhase: Phase = {
+      id: 'other-ph',
+      projectId: 'proj-other',
+      title: 'Other',
+      startDate: '2026-12-01',
+      endDate: '2026-12-05',
+      sortOrder: 1,
+      slipCount: 0,
+      createdAt: '',
+    };
+    const outOfPhaseTask: ProjectTask = {
+      ...baseTasks[0],
+      id: 'other-late',
+      projectId: 'proj-other',
+      phaseId: 'other-ph',
+      scheduledDate: '2026-12-12',
+      status: 'todo',
+    };
+
+    const res = rebalancePhases(
+      [...basePhases, otherProjPhase],
+      [baseTasks[0], doneTask, outOfPhaseTask],
+      'p1',
+      3,
+      'absorb'
+    );
+    expect(res.ok).toBe(true);
+    expect(res.tasks.find((t) => t.id === 'done-in-p2')?.scheduledDate).toBe('2026-12-09');
+    expect(res.tasks.find((t) => t.id === 'other-late')?.scheduledDate).toBe('2026-12-12');
+    expect(res.clampedTaskIds).toEqual(['t1']);
   });
 });

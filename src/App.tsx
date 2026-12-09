@@ -1,35 +1,81 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AppShell, Icon, Toast } from './design-system';
-import { formatDateKey, formatMonthKey, shiftMonth } from './lib/dates';
-import { toDailyTodoItem, toProjectTaskItem, type DailyTaskItem } from './lib/dailyViewModel';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AppShell,
+  Icon,
+  IconButton,
+  NavigationRail,
+  Toast,
+  useTheme,
+} from './design-system';
+import { formatDateKey, formatDisplayDate, formatMonthKey, shiftMonth } from './lib/dates';
+import {
+  isActiveProjectTask,
+  toDailyTodoItem,
+  toProjectTaskItem,
+  type DailyTaskItem,
+} from './lib/dailyViewModel';
 import { isTauriRuntime, sendDesktopNotification } from './lib/runtime';
 import { usePlannerStore } from './hooks/usePlannerStore';
+import { useTodayKey } from './hooks/useTodayKey';
 import { HeaderBar } from './components/HeaderBar';
+import sidebarLogo from './assets/sidebar-logo.png';
 import { AuthGate } from './components/AuthGate';
 import { DailyWorkspace } from './components/DailyWorkspace';
 import { ProjectsWorkspace } from './components/ProjectsWorkspace';
 import { TaskDetailPanel } from './components/TaskDetailPanel';
-import { ProjectRoadmapModal } from './components/ProjectRoadmapModal';
-import { PhaseRebalanceModal } from './components/PhaseRebalanceModal';
 import { QuickAddModal } from './components/QuickAddModal';
-import { SettingsModal } from './components/SettingsModal';
-import type { RebalanceMode } from './types/planner';
 
-function getCurrentHHMM(date: Date): string {
-  const hh = String(date.getHours()).padStart(2, '0');
-  const mm = String(date.getMinutes()).padStart(2, '0');
-  return `${hh}:${mm}`;
+const CalendarPlannerView = lazy(() =>
+  import('./components/CalendarPlannerView').then((m) => ({ default: m.CalendarPlannerView }))
+);
+const ProjectWorkspace = lazy(() =>
+  import('./components/ProjectWorkspace').then((m) => ({ default: m.ProjectWorkspace }))
+);
+const SettingsModal = lazy(() =>
+  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
+
+function toMinutesOfDay(hhmm: string): number {
+  const [h, m] = hhmm.split(':').map(Number);
+  return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
 }
 
+const FIRED_REMINDERS_KEY = 'locktfin.firedReminders';
+
+function loadFiredReminders(todayKey: string): Set<string> {
+  try {
+    const raw = window.localStorage.getItem(FIRED_REMINDERS_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw) as string[];
+    if (!Array.isArray(parsed)) return new Set();
+    return new Set(parsed.filter((k) => typeof k === 'string' && k.includes(`:${todayKey}:`)));
+  } catch {
+    return new Set();
+  }
+}
+
+function saveFiredReminders(keys: Set<string>) {
+  try {
+    window.localStorage.setItem(FIRED_REMINDERS_KEY, JSON.stringify(Array.from(keys)));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+type DesktopNavDestination = 'workspace' | 'calendar' | 'projects';
+
 export function App() {
-  const todayKey = formatDateKey(new Date());
+  const { theme, toggleTheme } = useTheme();
+  const todayKey = useTodayKey();
+  const prevTodayKeyRef = useRef(todayKey);
+
   const [monthKey, setMonthKey] = useState(() => formatMonthKey(new Date()));
   const [selectedDateKey, setSelectedDateKey] = useState(todayKey);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [mobileTab, setMobileTab] = useState<'today' | 'projects'>('today');
+  const [desktopNav, setDesktopNav] = useState<DesktopNavDestination>('workspace');
+  const [mobileTab, setMobileTab] = useState<'today' | 'calendar' | 'projects'>('today');
 
   const [selectedTaskKey, setSelectedTaskKey] = useState<string | null>(null);
-  const [roadmapTarget, setRoadmapTarget] = useState<{
+  const [activeProjectTarget, setActiveProjectTarget] = useState<{
     projectId: string;
     phaseId?: string | null;
   } | null>(null);
@@ -40,19 +86,55 @@ export function App() {
     projectId?: string;
     phaseId?: string;
   }>({ open: false });
-  const [rebalanceTarget, setRebalanceTarget] = useState<{
-    projectId: string;
-    phaseId: string;
-  } | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
-  const firedRemindersRef = useRef<Set<string>>(new Set());
+  const [toast, setToast] = useState<{ message: string; tone?: 'neutral' | 'danger' } | null>(null);
+  const toastTimerRef = useRef<number | undefined>(undefined);
+  const firedRemindersRef = useRef<Set<string>>(loadFiredReminders(todayKey));
 
   const store = usePlannerStore();
 
-  const showToast = (message: string) => {
-    setToast(message);
-    window.setTimeout(() => setToast((curr) => (curr === message ? null : curr)), 3400);
-  };
+  // Keep refs to latest collections for stable reminder interval
+  const projectsRef = useRef(store.projects);
+  const projectTasksRef = useRef(store.projectTasks);
+  const dailyTodosRef = useRef(store.dailyTodos);
+  projectsRef.current = store.projects;
+  projectTasksRef.current = store.projectTasks;
+  dailyTodosRef.current = store.dailyTodos;
+
+  // Auto-advance selectedDateKey across local midnight if user was viewing "Today"
+  useEffect(() => {
+    const prevToday = prevTodayKeyRef.current;
+    if (prevToday !== todayKey) {
+      prevTodayKeyRef.current = todayKey;
+      setSelectedDateKey((curr) => (curr === prevToday ? todayKey : curr));
+      setMonthKey((curr) => (curr === prevToday.slice(0, 7) ? todayKey.slice(0, 7) : curr));
+    }
+  }, [todayKey]);
+
+  const showToast = useCallback((message: string, tone: 'neutral' | 'danger' = 'neutral') => {
+    if (toastTimerRef.current !== undefined) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    setToast({ message, tone });
+    toastTimerRef.current = window.setTimeout(() => {
+      toastTimerRef.current = undefined;
+      setToast(null);
+    }, 3400);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== undefined) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Surface cloud sync or mutation errors clearly
+  useEffect(() => {
+    if (!store.syncError) return;
+    showToast(`Lỗi đồng bộ: ${store.syncError}`, 'danger');
+    store.clearSyncError();
+  }, [store.syncError, store.clearSyncError, showToast]);
 
   const selectedTaskItem: DailyTaskItem | null = useMemo(() => {
     if (!selectedTaskKey) return null;
@@ -75,17 +157,32 @@ export function App() {
     }
   }, [selectedTaskKey, selectedTaskItem]);
 
+  // Global keyboard shortcuts & Tauri quick-add event (strictly gated on signed-in user)
+  const isSignedIn = Boolean(store.user);
   useEffect(() => {
+    if (!isSignedIn) return;
+
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setQuickAddState((prev) =>
-          prev.open ? { open: false } : { open: true }
-        );
+        setQuickAddState((prev) => (prev.open ? { open: false } : { open: true }));
+      } else if ((e.metaKey || e.ctrlKey) && e.key === '1') {
+        e.preventDefault();
+        setActiveProjectTarget(null);
+        setDesktopNav('workspace');
+      } else if ((e.metaKey || e.ctrlKey) && e.key === '2') {
+        e.preventDefault();
+        setActiveProjectTarget(null);
+        setDesktopNav('calendar');
+      } else if ((e.metaKey || e.ctrlKey) && e.key === '3') {
+        e.preventDefault();
+        setActiveProjectTarget(null);
+        setDesktopNav('projects');
       }
     };
     window.addEventListener('keydown', onKeyDown);
 
+    let cancelled = false;
     let unlisten: (() => void) | undefined;
     if (isTauriRuntime()) {
       import('@tauri-apps/api/event')
@@ -95,92 +192,117 @@ export function App() {
           })
         )
         .then((fn) => {
-          unlisten = fn;
+          if (cancelled) {
+            fn();
+          } else {
+            unlisten = fn;
+          }
         })
         .catch(() => {});
     }
 
     return () => {
+      cancelled = true;
       window.removeEventListener('keydown', onKeyDown);
       if (unlisten) unlisten();
     };
-  }, []);
+  }, [isSignedIn]);
 
+  // Stable reminder engine with bounded 15-min catch-up window & localStorage deduplication
   useEffect(() => {
+    if (!isSignedIn) return;
+
+    const isDueWithinCatchupWindow = (scheduledTime: string, nowMinutes: number): boolean => {
+      const taskMinutes = toMinutesOfDay(scheduledTime);
+      const diff = nowMinutes - taskMinutes;
+      return diff >= 0 && diff <= 15;
+    };
+
     const checkDueReminders = () => {
       const now = new Date();
       const nowDateKey = formatDateKey(now);
-      const nowHHMM = getCurrentHHMM(now);
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
 
-      const dueProjectTasks = store.projectTasks.filter(
+      // Prune stale fired reminder keys from previous dates
+      let mutated = false;
+      for (const existing of firedRemindersRef.current) {
+        if (!existing.includes(`:${nowDateKey}:`)) {
+          firedRemindersRef.current.delete(existing);
+          mutated = true;
+        }
+      }
+
+      const projectMap = new Map(projectsRef.current.map((p) => [p.id, p]));
+
+      const dueProjectTasks = projectTasksRef.current.filter(
         (t) =>
           t.status !== 'done' &&
           t.scheduledDate === nowDateKey &&
-          t.scheduledTime === nowHHMM
+          Boolean(t.scheduledTime) &&
+          isDueWithinCatchupWindow(t.scheduledTime!, nowMinutes) &&
+          isActiveProjectTask(t, projectMap)
       );
 
       for (const task of dueProjectTasks) {
-        const key = `pt:${task.id}:${nowDateKey}:${nowHHMM}`;
+        const key = `pt:${task.id}:${nowDateKey}:${task.scheduledTime}`;
         if (firedRemindersRef.current.has(key)) continue;
         firedRemindersRef.current.add(key);
+        mutated = true;
 
         showToast(`Đến giờ: ${task.title}`);
         void sendDesktopNotification(
           task.isMit ? 'LOCK TF IN · MIT' : 'LOCK TF IN',
-          `${nowHHMM} — ${task.title}`
+          `${task.scheduledTime} — ${task.title}`
         );
       }
 
-      const dueDailyTodos = store.dailyTodos.filter(
+      const dueDailyTodos = dailyTodosRef.current.filter(
         (d) =>
           d.status !== 'done' &&
           d.dateKey === nowDateKey &&
-          d.scheduledTime === nowHHMM
+          Boolean(d.scheduledTime) &&
+          isDueWithinCatchupWindow(d.scheduledTime!, nowMinutes)
       );
 
       for (const todo of dueDailyTodos) {
-        const key = `dt:${todo.id}:${nowDateKey}:${nowHHMM}`;
+        const key = `dt:${todo.id}:${nowDateKey}:${todo.scheduledTime}`;
         if (firedRemindersRef.current.has(key)) continue;
         firedRemindersRef.current.add(key);
+        mutated = true;
 
         showToast(`Đến giờ: ${todo.title}`);
-        void sendDesktopNotification('LOCK TF IN', `${nowHHMM} — ${todo.title}`);
+        void sendDesktopNotification('LOCK TF IN', `${todo.scheduledTime} — ${todo.title}`);
+      }
+
+      if (mutated) {
+        saveFiredReminders(firedRemindersRef.current);
       }
     };
 
     checkDueReminders();
     const timer = window.setInterval(checkDueReminders, 20_000);
-    return () => window.clearInterval(timer);
-  }, [store.projectTasks, store.dailyTodos]);
+    const onResume = () => {
+      if (document.visibilityState === 'visible') checkDueReminders();
+    };
+    window.addEventListener('focus', checkDueReminders);
+    document.addEventListener('visibilitychange', onResume);
 
-  const handleSelectDateOnCalendar = (dateKey: string) => {
-    setSelectedDateKey(dateKey);
-    setMonthKey(dateKey.slice(0, 7));
-    setMobileTab('today');
-  };
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', checkDueReminders);
+      document.removeEventListener('visibilitychange', onResume);
+    };
+  }, [isSignedIn, showToast]);
 
-  const handleConfirmRebalance = async (
-    targetPhaseId: string,
-    extendDays: number,
-    mode: RebalanceMode
-  ) => {
-    const res = await store.rebalanceProjectPhases(targetPhaseId, extendDays, mode);
-    if (!res.ok) {
-      showToast(res.error || 'Không thể cân chỉnh giai đoạn');
-      return;
+  const activeProject = activeProjectTarget
+    ? store.projects.find((p) => p.id === activeProjectTarget.projectId) ?? null
+    : null;
+
+  useEffect(() => {
+    if (activeProjectTarget && !activeProject) {
+      setActiveProjectTarget(null);
     }
-    showToast(`Đã cân chỉnh lại thời gian (${res.shiftedCount} giai đoạn cập nhật)`);
-  };
-
-  const roadmapProject = roadmapTarget
-    ? store.projects.find((p) => p.id === roadmapTarget.projectId) ?? null
-    : null;
-  const rebalanceProject = rebalanceTarget
-    ? store.projects.find((p) => p.id === rebalanceTarget.projectId) ?? null
-    : null;
-  const rebalancePhase = rebalanceTarget
-    ? store.phases.find((ph) => ph.id === rebalanceTarget.phaseId) ?? null
-    : null;
+  }, [activeProjectTarget, activeProject]);
 
   const selectedTaskProject =
     selectedTaskItem?.type === 'project_task'
@@ -193,7 +315,7 @@ export function App() {
 
   if (!store.authReady) {
     return (
-      <div className="flex h-dvh items-center justify-center bg-[var(--ds-bg-canvas)] text-[13px] text-[var(--ds-text-muted)]">
+      <div className="ds-workspace-bg flex h-dvh items-center justify-center text-[13px] text-[var(--ds-text-muted)]">
         Đang kết nối LOCK TF IN...
       </div>
     );
@@ -203,139 +325,396 @@ export function App() {
     return <AuthGate />;
   }
 
+  const mobileHeaderConfig = (() => {
+    if (mobileTab === 'today') {
+      const isToday = selectedDateKey === todayKey;
+      return {
+        title: isToday ? 'Hôm nay' : formatDisplayDate(selectedDateKey),
+        subtitle: isToday ? formatDisplayDate(selectedDateKey) : undefined,
+        action: null,
+      };
+    }
+    if (mobileTab === 'calendar') {
+      return {
+        title: 'Lịch',
+        subtitle: undefined,
+        action:
+          selectedDateKey !== todayKey ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedDateKey(todayKey);
+                setMonthKey(todayKey.slice(0, 7));
+              }}
+              className="rounded-full bg-[var(--ds-accent-soft)] px-3 py-1 text-[12px] font-semibold text-[var(--ds-accent-text)] cursor-pointer active:opacity-80"
+            >
+              Hôm nay
+            </button>
+          ) : null,
+      };
+    }
+    return {
+      title: 'Dự án',
+      subtitle: undefined,
+      action: null,
+    };
+  })();
+
   return (
     <AppShell
       header={
         <HeaderBar
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          userEmail={store.user.email}
-          onOpenSettings={() => setSettingsOpen(true)}
+          mobileTitle={mobileHeaderConfig.title}
+          mobileSubtitle={mobileHeaderConfig.subtitle}
+          mobileAction={mobileHeaderConfig.action}
+          hideOnMobile={Boolean(activeProject)}
+        />
+      }
+      rail={
+        <NavigationRail<DesktopNavDestination>
+          activeId={activeProject ? 'projects' : desktopNav}
+          onSelect={(next) => {
+            setActiveProjectTarget(null);
+            setDesktopNav(next);
+          }}
+          topSlot={
+            <button
+              type="button"
+              onClick={() => {
+                setActiveProjectTarget(null);
+                setDesktopNav('workspace');
+              }}
+              aria-label="LOCK TF IN"
+              title="LOCK TF IN"
+              className="ds-transition-fast flex h-8 w-8 items-center justify-center cursor-pointer hover:opacity-80"
+            >
+              <img
+                src={sidebarLogo}
+                alt="LOCK TF IN"
+                className="h-full w-full object-contain dark:invert dark:opacity-90"
+              />
+            </button>
+          }
+          items={[
+            { id: 'workspace', label: 'Không gian làm việc', icon: 'home', shortcut: '⌘1' },
+            { id: 'calendar', label: 'Lịch', icon: 'calendar-range', shortcut: '⌘2' },
+            { id: 'projects', label: 'Dự án', icon: 'folder', shortcut: '⌘3' },
+          ]}
+          bottomSlot={
+            <>
+              <IconButton
+                icon={theme === 'light' ? 'moon' : 'sun'}
+                label={theme === 'light' ? 'Bật Dark mode' : 'Bật Light mode'}
+                variant="ghost"
+                size="md"
+                onClick={toggleTheme}
+              />
+              <IconButton
+                icon="settings"
+                label="Tài khoản & Cài đặt"
+                variant="ghost"
+                size="md"
+                onClick={() => setSettingsOpen(true)}
+              />
+            </>
+          }
         />
       }
       bottomBar={
         <nav
           aria-label="Điều hướng di động"
-          className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[var(--ds-border-default)] bg-[var(--ds-bg-surface)]/95 px-2 pt-1.5 pb-[calc(0.45rem+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-center border-t border-[var(--ds-border-default)] bg-[var(--ds-bg-surface)]/96 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
         >
-          <button
-            type="button"
-            onClick={() => setMobileTab('today')}
-            className={`flex flex-1 flex-col items-center gap-0.5 py-1 text-[11px] font-medium cursor-pointer ${
-              mobileTab === 'today'
-                ? 'text-[var(--ds-accent-text)]'
-                : 'text-[var(--ds-text-muted)]'
-            }`}
-          >
-            <Icon name="calendar" size="sm" />
-            <span>Hôm nay</span>
-          </button>
+          <div className="flex items-center justify-center">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveProjectTarget(null);
+                setMobileTab('today');
+              }}
+              aria-label="Hôm nay"
+              aria-current={!activeProject && mobileTab === 'today' ? 'page' : undefined}
+              className={`ds-transition-fast flex h-10 w-10 items-center justify-center rounded-[12px] cursor-pointer active:scale-95 ${
+                !activeProject && mobileTab === 'today'
+                  ? 'bg-[var(--ds-bg-selected)] text-[var(--ds-text-primary)]'
+                  : 'text-[var(--ds-text-muted)]'
+              }`}
+            >
+              <Icon name="home" size="md" />
+            </button>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setQuickAddState({ open: true })}
-            aria-label="Thêm công việc mới"
-            className="flex h-11 w-11 -translate-y-2 items-center justify-center rounded-full bg-[var(--ds-accent-strong)] text-white shadow-[var(--ds-shadow-floating)] cursor-pointer"
-          >
-            <Icon name="add" size="md" />
-          </button>
+          <div className="flex items-center justify-center">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveProjectTarget(null);
+                setMobileTab('calendar');
+              }}
+              aria-label="Lịch"
+              aria-current={!activeProject && mobileTab === 'calendar' ? 'page' : undefined}
+              className={`ds-transition-fast flex h-10 w-10 items-center justify-center rounded-[12px] cursor-pointer active:scale-95 ${
+                !activeProject && mobileTab === 'calendar'
+                  ? 'bg-[var(--ds-bg-selected)] text-[var(--ds-text-primary)]'
+                  : 'text-[var(--ds-text-muted)]'
+              }`}
+            >
+              <Icon name="calendar-range" size="md" />
+            </button>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setMobileTab('projects')}
-            className={`flex flex-1 flex-col items-center gap-0.5 py-1 text-[11px] font-medium cursor-pointer ${
-              mobileTab === 'projects'
-                ? 'text-[var(--ds-accent-text)]'
-                : 'text-[var(--ds-text-muted)]'
-            }`}
-          >
-            <Icon name="folder" size="sm" />
-            <span>Dự án</span>
-          </button>
+          <div className="flex items-center justify-center">
+            <button
+              type="button"
+              onClick={() =>
+                setQuickAddState({
+                  open: true,
+                  projectId: activeProjectTarget?.projectId,
+                  phaseId: activeProjectTarget?.phaseId ?? undefined,
+                })
+              }
+              aria-label="Thêm công việc mới"
+              className="ds-transition-fast flex h-11 w-11 items-center justify-center rounded-full bg-[var(--ds-accent-strong)] text-[var(--ds-accent-foreground)] cursor-pointer active:scale-95"
+            >
+              <Icon name="add" size="md" />
+            </button>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setSettingsOpen(true)}
-            className="flex flex-1 flex-col items-center gap-0.5 py-1 text-[11px] font-medium text-[var(--ds-text-muted)] cursor-pointer"
-          >
-            <Icon name="settings" size="sm" />
-            <span>Tài khoản</span>
-          </button>
+          <div className="flex items-center justify-center">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveProjectTarget(null);
+                setMobileTab('projects');
+              }}
+              aria-label="Dự án"
+              aria-current={activeProject || mobileTab === 'projects' ? 'page' : undefined}
+              className={`ds-transition-fast flex h-10 w-10 items-center justify-center rounded-[12px] cursor-pointer active:scale-95 ${
+                activeProject || mobileTab === 'projects'
+                  ? 'bg-[var(--ds-bg-selected)] text-[var(--ds-text-primary)]'
+                  : 'text-[var(--ds-text-muted)]'
+              }`}
+            >
+              <Icon name="folder" size="md" />
+            </button>
+          </div>
+
+          <div className="flex items-center justify-center">
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(true)}
+              aria-label="Cài đặt"
+              className="ds-transition-fast flex h-10 w-10 items-center justify-center rounded-[12px] text-[var(--ds-text-muted)] cursor-pointer active:scale-95"
+            >
+              <Icon name="settings" size="md" />
+            </button>
+          </div>
         </nav>
       }
     >
-      {/* Fixed Top-aligned 2-Column Desktop Workspace (detail & add actions open as Pop-ups) */}
-      <main className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(320px,1fr)]">
-        <div className={mobileTab === 'today' ? 'block min-w-0' : 'hidden min-w-0 lg:block'}>
+      {/* Primary 2-Column Compact Desktop Workspace (preserved in DOM so DailyWorkspace drafts/scroll survive Project navigation) */}
+      <main
+        className={`grid grid-cols-1 gap-5 lg:h-full lg:min-h-0 lg:grid-cols-[minmax(0,1.5fr)_minmax(320px,1fr)] ${
+          activeProject
+            ? 'hidden'
+            : desktopNav === 'workspace'
+              ? mobileTab === 'calendar'
+                ? 'hidden lg:grid'
+                : ''
+              : mobileTab === 'calendar'
+                ? 'hidden'
+                : 'lg:hidden'
+        }`}
+      >
+        <div
+          className={
+            mobileTab === 'today'
+              ? 'flex min-w-0 flex-col lg:h-full lg:min-h-0'
+              : 'hidden min-w-0 flex-col lg:flex lg:h-full lg:min-h-0'
+          }
+        >
           <DailyWorkspace
             monthKey={monthKey}
             selectedDateKey={selectedDateKey}
             todayKey={todayKey}
             projects={store.projects}
+            phases={store.phases}
             projectTasks={store.projectTasks}
             dailyTodos={store.dailyTodos}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
+            searchQuery=""
+            onSearchChange={() => {}}
             selectedTaskKey={selectedTaskKey}
             onSelectTask={(item) => setSelectedTaskKey(item.key)}
-            onOpenQuickAdd={() => setQuickAddState({ open: true })}
             onPrevMonth={() => setMonthKey((m) => shiftMonth(m, -1))}
             onNextMonth={() => setMonthKey((m) => shiftMonth(m, 1))}
             onSelectDate={(dateKey) => {
               setSelectedDateKey(dateKey);
               setMonthKey(dateKey.slice(0, 7));
             }}
+            onOpenQuickAdd={() => setQuickAddState({ open: true })}
             onToggleProjectTask={store.toggleProjectTask}
             onToggleProjectTaskMit={store.toggleProjectTaskMit}
+            onRescheduleProjectTask={async (taskId, newDate) => {
+              const res = await store.rescheduleProjectTask(taskId, newDate);
+              if (res.ok) showToast(`Đã chuyển sang ${newDate}`);
+              return res;
+            }}
             onDeleteProjectTask={store.deleteProjectTask}
             onToggleDailyTodo={store.toggleDailyTodo}
+            onRescheduleDailyTodo={async (todoId, newDateKey) => {
+              const res = await store.rescheduleDailyTodo(todoId, newDateKey);
+              if (res.ok) showToast(`Đã chuyển sang ${newDateKey}`);
+              return res;
+            }}
+            onRescheduleBatch={async (items) => {
+              const res = await store.rescheduleTaskBatch(items);
+              if (res.ok && res.updatedCount > 0) {
+                showToast(`Đã cập nhật lịch cho ${res.updatedCount} công việc`);
+              }
+              return res;
+            }}
             onDeleteDailyTodo={store.deleteDailyTodo}
           />
         </div>
 
-        <div className={mobileTab === 'projects' ? 'block min-w-0' : 'hidden min-w-0 lg:block'}>
+        <div
+          className={
+            mobileTab === 'projects'
+              ? 'flex min-w-0 flex-col lg:h-full lg:min-h-0'
+              : 'hidden min-w-0 flex-col lg:flex lg:h-full lg:min-h-0'
+          }
+        >
           <ProjectsWorkspace
             todayKey={todayKey}
+            layoutMode="rail"
             projects={store.projects}
             phases={store.phases}
             projectTasks={store.projectTasks}
             onAddProject={store.addProject}
             onUpdateProject={store.updateProject}
             onDeleteProject={store.deleteProject}
-            onOpenProjectRoadmap={(projectId, phaseId) =>
-              setRoadmapTarget({ projectId, phaseId })
+            onOpenProject={(projectId, phaseId) =>
+              setActiveProjectTarget({ projectId, phaseId })
             }
           />
         </div>
       </main>
 
-      {toast && <Toast message={toast} />}
+      {/* Calendar Destination (Desktop nav OR Mobile calendar tab, lazy-loaded) */}
+      {!activeProject && (desktopNav === 'calendar' || mobileTab === 'calendar') && (
+        <div
+          className={`h-full min-h-0 ${
+            desktopNav === 'calendar' && mobileTab === 'calendar'
+              ? 'block'
+              : desktopNav === 'calendar'
+                ? 'hidden lg:block'
+                : 'block lg:hidden'
+          }`}
+        >
+          <Suspense
+            fallback={
+              <div className="flex h-full items-center justify-center text-[13px] text-[var(--ds-text-muted)]">
+                Đang tải lịch...
+              </div>
+            }
+          >
+            <CalendarPlannerView
+              monthKey={monthKey}
+              selectedDateKey={selectedDateKey}
+              todayKey={todayKey}
+              projects={store.projects}
+              projectTasks={store.projectTasks}
+              dailyTodos={store.dailyTodos}
+              searchQuery=""
+              selectedTaskKey={selectedTaskKey}
+              onSelectTask={(item) => setSelectedTaskKey(item.key)}
+              onPrevMonth={() => setMonthKey((m) => shiftMonth(m, -1))}
+              onNextMonth={() => setMonthKey((m) => shiftMonth(m, 1))}
+              onSelectDate={(dateKey) => {
+                setSelectedDateKey(dateKey);
+                setMonthKey(dateKey.slice(0, 7));
+              }}
+              onOpenQuickAdd={() => setQuickAddState({ open: true })}
+              onToggleProjectTask={store.toggleProjectTask}
+              onToggleProjectTaskMit={store.toggleProjectTaskMit}
+              onDeleteProjectTask={store.deleteProjectTask}
+              onToggleDailyTodo={store.toggleDailyTodo}
+              onDeleteDailyTodo={store.deleteDailyTodo}
+            />
+          </Suspense>
+        </div>
+      )}
 
-      {/* Pop-up: Project Roadmap */}
-      <ProjectRoadmapModal
-        open={Boolean(roadmapProject)}
-        project={roadmapProject}
-        initialPhaseId={roadmapTarget?.phaseId}
-        phases={store.phases}
-        projectTasks={store.projectTasks}
-        todayKey={todayKey}
-        onClose={() => setRoadmapTarget(null)}
-        onUpdateProject={store.updateProject}
-        onDeleteProject={store.deleteProject}
-        onAddPhase={store.addPhase}
-        onUpdatePhaseTitle={store.updatePhaseTitle}
-        onUpdatePhaseDates={store.updatePhaseDates}
-        onDeletePhase={store.deletePhase}
-        onOpenAddPhaseTask={(projectId, phaseId) =>
-          setQuickAddState({ open: true, projectId, phaseId })
-        }
-        onToggleProjectTask={store.toggleProjectTask}
-        onDeleteProjectTask={store.deleteProjectTask}
-        onSelectDateOnCalendar={handleSelectDateOnCalendar}
-        onOpenRebalance={(projectId, phaseId) =>
-          setRebalanceTarget({ projectId, phaseId })
-        }
-      />
+      {/* Desktop Dedicated Projects Destination (conditionally mounted) */}
+      {!activeProject && desktopNav === 'projects' && (
+        <div className="hidden h-full min-h-0 lg:block">
+          <ProjectsWorkspace
+            todayKey={todayKey}
+            layoutMode="full"
+            projects={store.projects}
+            phases={store.phases}
+            projectTasks={store.projectTasks}
+            onAddProject={store.addProject}
+            onUpdateProject={store.updateProject}
+            onDeleteProject={store.deleteProject}
+            onOpenProject={(projectId, phaseId) =>
+              setActiveProjectTarget({ projectId, phaseId })
+            }
+          />
+        </div>
+      )}
+
+      {/* Dedicated In-Window Project Management Workspace (lazy-loaded) */}
+      {activeProject && (
+        <div className="h-full min-h-0 pt-[env(safe-area-inset-top)] lg:pt-0">
+          <Suspense
+            fallback={
+              <div className="flex h-full items-center justify-center text-[13px] text-[var(--ds-text-muted)]">
+                Đang mở dự án...
+              </div>
+            }
+          >
+            <ProjectWorkspace
+              project={activeProject}
+              initialPhaseId={activeProjectTarget?.phaseId}
+              allProjects={store.projects}
+              phases={store.phases}
+              projectTasks={store.projectTasks}
+              dailyTodos={store.dailyTodos}
+              todayKey={todayKey}
+              selectedTaskKey={selectedTaskKey}
+              onBack={() => setActiveProjectTarget(null)}
+              onActivePhaseChange={(phaseId) =>
+                setActiveProjectTarget((curr) =>
+                  curr && curr.phaseId !== phaseId ? { ...curr, phaseId } : curr
+                )
+              }
+              onSelectTask={(item) => setSelectedTaskKey(item.key)}
+              onUpdateProject={store.updateProject}
+              onDeleteProject={store.deleteProject}
+              onAddPhase={store.addPhase}
+              onUpdatePhaseTitle={store.updatePhaseTitle}
+              onUpdatePhaseDates={store.updatePhaseDates}
+              onDeletePhase={store.deletePhase}
+              onOpenQuickAdd={(projectId, phaseId) =>
+                setQuickAddState({ open: true, projectId, phaseId })
+              }
+              onToggleProjectTask={store.toggleProjectTask}
+              onToggleProjectTaskMit={store.toggleProjectTaskMit}
+              onDeleteProjectTask={store.deleteProjectTask}
+              onRescheduleBatch={async (items) => {
+                const res = await store.rescheduleTaskBatch(items);
+                if (res.ok && res.updatedCount > 0) {
+                  showToast(`Đã cập nhật lịch cho ${res.updatedCount} công việc`);
+                }
+                return res;
+              }}
+            />
+          </Suspense>
+        </div>
+      )}
+
+      {toast && <Toast message={toast.message} tone={toast.tone} />}
 
       {/* Pop-up: Contextual Task Detail */}
       <TaskDetailPanel
@@ -345,13 +724,10 @@ export function App() {
         phase={selectedTaskPhase}
         todayKey={todayKey}
         onClose={() => setSelectedTaskKey(null)}
-        onOpenProjectRoadmap={(projectId, phaseId) => {
+        onOpenProject={(projectId, phaseId) => {
           setSelectedTaskKey(null);
-          setRoadmapTarget({ projectId, phaseId });
+          setActiveProjectTarget({ projectId, phaseId });
         }}
-        onOpenRebalance={(projectId, phaseId) =>
-          setRebalanceTarget({ projectId, phaseId })
-        }
         onToggleProjectTask={store.toggleProjectTask}
         onRenameProjectTask={store.updateProjectTaskTitle}
         onToggleProjectTaskMit={store.toggleProjectTaskMit}
@@ -365,14 +741,15 @@ export function App() {
         onToggleDailyTodo={store.toggleDailyTodo}
         onRenameDailyTodo={store.updateDailyTodoTitle}
         onUpdateDailyTodoTime={store.updateDailyTodoTime}
-        onRescheduleDailyTodo={(todoId, newDateKey) => {
-          void store.rescheduleDailyTodo(todoId, newDateKey);
-          showToast(`Đã dời công việc sang ${newDateKey}`);
+        onRescheduleDailyTodo={async (todoId, newDateKey) => {
+          const res = await store.rescheduleDailyTodo(todoId, newDateKey);
+          if (res.ok) showToast(`Đã dời công việc sang ${newDateKey}`);
+          return res;
         }}
         onDeleteDailyTodo={store.deleteDailyTodo}
       />
 
-      {/* Pop-up: Quick Add Task (global ⌘K, Daily list trigger, or Project Roadmap trigger) */}
+      {/* Pop-up: Quick Add Task (global ⌘K or mobile FAB) */}
       <QuickAddModal
         open={quickAddState.open}
         defaultDateKey={selectedDateKey}
@@ -385,25 +762,16 @@ export function App() {
         onAddProjectTask={store.addProjectTask}
       />
 
-      {/* Pop-up: Phase Rebalance */}
-      <PhaseRebalanceModal
-        open={Boolean(rebalanceTarget)}
-        project={rebalanceProject}
-        targetPhase={rebalancePhase}
-        allPhases={store.phases}
-        allTasks={store.projectTasks}
-        todayKey={todayKey}
-        onClose={() => setRebalanceTarget(null)}
-        onConfirm={handleConfirmRebalance}
-      />
-
-      {/* Pop-up: Account & Settings */}
-      <SettingsModal
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        user={store.user}
-        onExportBackup={store.exportBackupJson}
-      />
+      {/* Pop-up: Account & Settings (lazy-loaded when opened) */}
+      {settingsOpen && (
+        <Suspense fallback={null}>
+          <SettingsModal
+            open={settingsOpen}
+            onClose={() => setSettingsOpen(false)}
+            user={store.user}
+          />
+        </Suspense>
+      )}
     </AppShell>
   );
 }

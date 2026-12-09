@@ -16,9 +16,9 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
 }
 
 const SIZE_CLASSES: Record<IconButtonSize, string> = {
-  sm: 'h-7 w-7 rounded-[8px]',
-  md: 'h-9 w-9 rounded-[12px]',
-  lg: 'h-11 w-11 rounded-[12px]',
+  sm: 'h-[30px] w-[30px] rounded-[10px]',
+  md: 'h-[34px] w-[34px] rounded-[10px]',
+  lg: 'h-10 w-10 rounded-[12px]',
 };
 
 const DEFAULT_ICON_SIZE: Record<IconButtonSize, IconSize> = {
@@ -42,18 +42,18 @@ export function IconButton({
 }: IconButtonProps) {
   const variantClasses = (() => {
     if (active) {
-      return 'bg-[var(--ds-accent-soft)] text-[var(--ds-accent-text)] border border-transparent';
+      return 'bg-[var(--ds-bg-selected)] text-[var(--ds-text-primary)] border border-transparent';
     }
     switch (variant) {
       case 'secondary':
-        return 'bg-[var(--ds-bg-surface)] text-[var(--ds-text-primary)] border border-[var(--ds-border-default)] hover:bg-[var(--ds-bg-surface-secondary)]';
+        return 'bg-[var(--ds-bg-control)] text-[var(--ds-text-primary)] border border-transparent hover:brightness-97';
       case 'accent':
-        return 'bg-[var(--ds-accent-strong)] text-[var(--ds-accent-foreground)] border border-transparent hover:bg-[var(--ds-accent-hover)]';
+        return 'bg-[var(--ds-accent-strong)] text-[var(--ds-accent-foreground)] border border-transparent hover:brightness-95';
       case 'danger':
         return 'bg-transparent text-[var(--ds-text-muted)] border border-transparent hover:bg-[var(--ds-status-danger-soft)] hover:text-[var(--ds-status-danger)]';
       case 'ghost':
       default:
-        return 'bg-transparent text-[var(--ds-text-secondary)] border border-transparent hover:bg-[var(--ds-bg-surface-hover)] hover:text-[var(--ds-text-primary)]';
+        return 'bg-transparent text-[var(--ds-text-secondary)] border border-transparent hover:bg-[var(--ds-bg-selected)] hover:text-[var(--ds-text-primary)]';
     }
   })();
 

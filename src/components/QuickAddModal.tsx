@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Button,
+  DatePicker,
   Dialog,
   Icon,
   Select,
   Stack,
   TextInput,
+  TimePicker,
 } from '../design-system';
-import { clampDateKey, formatShortDate } from '../lib/dates';
+import { formatShortDate } from '../lib/dates';
 import type { Phase, Project } from '../types/planner';
 
 interface QuickAddModalProps {
@@ -18,14 +20,18 @@ interface QuickAddModalProps {
   projects: Project[];
   phases: Phase[];
   onClose: () => void;
-  onAddDailyTodo: (dateKey: string, title: string, scheduledTime: string | null) => Promise<void>;
+  onAddDailyTodo: (
+    dateKey: string,
+    title: string,
+    scheduledTime: string | null
+  ) => Promise<{ ok: boolean; error?: string }>;
   onAddProjectTask: (
     projectId: string,
     phaseId: string,
     title: string,
     scheduledDate: string,
     options?: { scheduledTime?: string | null; isMit?: boolean }
-  ) => Promise<void>;
+  ) => Promise<{ ok: boolean; error?: string }>;
 }
 
 export function QuickAddModal({
@@ -46,29 +52,22 @@ export function QuickAddModal({
   const [scheduledDate, setScheduledDate] = useState(defaultDateKey);
   const [scheduledTime, setScheduledTime] = useState('');
   const [isMit, setIsMit] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
     setProjectId(initialProjectId);
     setPhaseId(initialPhaseId);
-
-    if (initialProjectId && initialPhaseId) {
-      const targetPhase = phases.find((ph) => ph.id === initialPhaseId);
-      setScheduledDate(
-        targetPhase
-          ? clampDateKey(defaultDateKey, targetPhase.startDate, targetPhase.endDate)
-          : defaultDateKey
-      );
-    } else {
-      setScheduledDate(defaultDateKey);
-    }
+    setErrorMsg(null);
+    setScheduledDate(defaultDateKey);
 
     window.setTimeout(() => {
       const input = formRef.current?.querySelector('input[type="text"]') as HTMLInputElement | null;
       input?.focus();
     }, 20);
-  }, [open, defaultDateKey, initialProjectId, initialPhaseId, phases]);
+  }, [open, defaultDateKey, initialProjectId, initialPhaseId]);
 
   const projectPhases = projectId
     ? phases
@@ -86,33 +85,41 @@ export function QuickAddModal({
     selectedPhase &&
       (scheduledDate < selectedPhase.startDate || scheduledDate > selectedPhase.endDate)
   );
-  const suggestedValidDate = selectedPhase
-    ? clampDateKey(scheduledDate, selectedPhase.startDate, selectedPhase.endDate)
-    : scheduledDate;
 
   const canSubmit =
     Boolean(title.trim()) &&
-    (!isAssignedToProject || (Boolean(selectedPhase) && !dateOutsidePhase));
+    !busy &&
+    (!isAssignedToProject || Boolean(selectedPhase));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!canSubmit) return;
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      const res = !isAssignedToProject
+        ? await onAddDailyTodo(scheduledDate || defaultDateKey, title, scheduledTime || null)
+        : selectedPhase
+          ? await onAddProjectTask(projectId, selectedPhase.id, title, scheduledDate, {
+              scheduledTime: scheduledTime || null,
+              isMit,
+            })
+          : { ok: false, error: 'Chưa chọn giai đoạn hợp lệ.' };
 
-    if (!isAssignedToProject) {
-      await onAddDailyTodo(scheduledDate || defaultDateKey, title, scheduledTime || null);
-    } else if (selectedPhase) {
-      await onAddProjectTask(projectId, selectedPhase.id, title, scheduledDate, {
-        scheduledTime: scheduledTime || null,
-        isMit,
-      });
+      if (!res.ok) {
+        setErrorMsg(res.error || 'Không thể lưu công việc.');
+        return;
+      }
+
+      setTitle('');
+      setProjectId('');
+      setPhaseId('');
+      setScheduledTime('');
+      setIsMit(false);
+      onClose();
+    } finally {
+      setBusy(false);
     }
-
-    setTitle('');
-    setProjectId('');
-    setPhaseId('');
-    setScheduledTime('');
-    setIsMit(false);
-    onClose();
   };
 
   return (
@@ -120,32 +127,31 @@ export function QuickAddModal({
       open={open}
       onClose={onClose}
       title="Thêm công việc"
-      titleBadge={
-        <kbd className="rounded-[6px] border border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-secondary)] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[var(--ds-text-muted)]">
-          ⌘K
-        </kbd>
-      }
       maxWidth="sm"
+      mobileSheet
     >
       <form ref={formRef} onSubmit={handleSubmit}>
         <Stack gap={4}>
           <TextInput
             label="Nội dung công việc"
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              if (errorMsg) setErrorMsg(null);
+            }}
             placeholder="Nhập việc cần làm..."
           />
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Select
-              label="Gán vào dự án (tùy chọn)"
+              label="Dự án"
               value={projectId}
               onChange={(e) => {
                 setProjectId(e.target.value);
                 setPhaseId('');
               }}
               options={[
-                { value: '', label: 'Không thuộc dự án' },
+                { value: '', label: '(Không)' },
                 ...activeProjects.map((p) => ({
                   value: p.id,
                   label: p.title,
@@ -181,25 +187,20 @@ export function QuickAddModal({
                   </span>
                 )}
               </div>
-              <input
-                type="date"
+              <DatePicker
+                aria-label="Ngày"
                 value={scheduledDate}
-                onChange={(e) => setScheduledDate(e.target.value)}
-                className="h-9 rounded-[12px] border border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-secondary)] px-3 text-[13px] text-[var(--ds-text-primary)]"
+                onChange={setScheduledDate}
+                className="min-w-[144px]"
               />
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[12px] font-medium text-[var(--ds-text-secondary)]">
-                Giờ nhắc
-              </label>
-              <input
-                type="time"
-                value={scheduledTime}
-                onChange={(e) => setScheduledTime(e.target.value)}
-                className="h-9 rounded-[12px] border border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-secondary)] px-3 text-[13px] text-[var(--ds-text-primary)]"
-              />
-            </div>
+            <TimePicker
+              label="Giờ"
+              value={scheduledTime}
+              onChange={setScheduledTime}
+              className="min-w-[116px]"
+            />
 
             {isAssignedToProject && (
               <button
@@ -219,17 +220,17 @@ export function QuickAddModal({
           </div>
 
           {dateOutsidePhase && selectedPhase && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-[var(--ds-status-warning-soft)] px-3 py-2 text-[12px] text-[var(--ds-status-warning)]">
-              <span>
-                Ngày {formatShortDate(scheduledDate)} ngoài phạm vi giai đoạn.
-              </span>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setScheduledDate(suggestedValidDate)}
-              >
-                Dùng {formatShortDate(suggestedValidDate)}
-              </Button>
+            <p className="rounded-[10px] bg-[var(--ds-bg-surface-secondary)] px-3 py-2 text-[12px] text-[var(--ds-text-secondary)]">
+              Ngày {formatShortDate(scheduledDate)} nằm ngoài mốc dự kiến ({formatShortDate(selectedPhase.startDate)}–{formatShortDate(selectedPhase.endDate)}), công việc vẫn thuộc giai đoạn "{selectedPhase.title}".
+            </p>
+          )}
+
+          {errorMsg && (
+            <div
+              role="alert"
+              className="rounded-[10px] bg-[var(--ds-status-danger-soft)] px-3 py-2 text-[12px] font-medium text-[var(--ds-status-danger)]"
+            >
+              {errorMsg}
             </div>
           )}
 
@@ -237,7 +238,7 @@ export function QuickAddModal({
             <Button variant="ghost" onClick={onClose}>
               Hủy
             </Button>
-            <Button type="submit" variant="primary" disabled={!canSubmit}>
+            <Button type="submit" variant="primary" disabled={!canSubmit} loading={busy}>
               Thêm
             </Button>
           </div>

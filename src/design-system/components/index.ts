@@ -1,4 +1,15 @@
 export { Card, type CardPadding, type CardProps, type CardRadius, type CardVariant } from './Card';
+export {
+  InnerContentSurface,
+  LayeredSurface,
+  MeshSurface,
+  TintedSurface,
+  type InnerContentSurfaceProps,
+  type LayeredSurfaceProps,
+  type MeshSurfaceProps,
+  type SurfaceRadius,
+  type TintedSurfaceProps,
+} from './Surface';
 export { SectionHeader, type SectionHeaderProps } from './SectionHeader';
 export { Divider, type DividerProps } from './Divider';
 export { Badge, type BadgeProps, type BadgeTone } from './Badge';

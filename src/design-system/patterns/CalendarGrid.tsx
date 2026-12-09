@@ -39,10 +39,10 @@ export function CalendarGrid({
   headerRight,
 }: CalendarGridProps) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2 sm:gap-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <h3 className="text-[16px] font-semibold tracking-[-0.01em] text-[var(--ds-text-primary)]">
+          <h3 className="font-display text-[17px] sm:text-[19px] font-semibold leading-[1.2] tracking-[-0.01em] text-[var(--ds-text-primary)]">
             {monthLabel}
           </h3>
           {onJumpToday && selectedDateKey !== todayKey && (
@@ -63,18 +63,18 @@ export function CalendarGrid({
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-1 text-center" role="row">
+      <div className="grid grid-cols-7 gap-0.5 sm:gap-1 text-center" role="row">
         {weekdayLabels.map((wd) => (
           <div
             key={wd}
-            className="py-1 text-[12px] font-medium text-[var(--ds-text-muted)]"
+            className="py-0.5 sm:py-1 text-[11px] sm:text-[12px] font-medium text-[var(--ds-text-muted)]"
           >
             {wd}
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-7 gap-1" role="grid" aria-label={monthLabel}>
+      <div className="grid grid-cols-7 gap-0.5 sm:gap-1" role="grid" aria-label={monthLabel}>
         {cells.map((cell) => {
           const isSelected = cell.dateKey === selectedDateKey;
           const isToday = cell.dateKey === todayKey;
@@ -91,20 +91,20 @@ export function CalendarGrid({
               aria-label={cell.dateKey}
               aria-current={isToday ? 'date' : undefined}
               aria-selected={isSelected}
-              className={`ds-transition-fast relative flex h-11 flex-col items-center justify-center rounded-[12px] border text-[13px] cursor-pointer disabled:cursor-not-allowed disabled:opacity-35 ${
+              className={`ds-transition-fast relative flex h-9 sm:h-11 flex-col items-center justify-center rounded-[10px] sm:rounded-[12px] border text-[13px] tabular-nums cursor-pointer disabled:cursor-not-allowed disabled:opacity-35 ${
                 isSelected
                   ? 'border-[var(--ds-accent-strong)] bg-[var(--ds-accent-strong)] font-semibold text-[var(--ds-accent-foreground)]'
                   : isToday
-                    ? 'border-[var(--ds-accent-primary)] bg-[var(--ds-accent-soft)] font-semibold text-[var(--ds-accent-text)]'
+                    ? 'border-[var(--ds-border-strong)] bg-[var(--ds-bg-selected)] font-semibold text-[var(--ds-text-primary)]'
                     : cell.inCurrentMonth
-                      ? 'border-transparent bg-transparent font-medium text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-surface-secondary)]'
-                      : 'border-transparent bg-transparent font-normal text-[var(--ds-text-muted)] opacity-55 hover:bg-[var(--ds-bg-surface-secondary)]'
+                      ? 'border-transparent bg-transparent font-medium text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-inset)]'
+                      : 'border-transparent bg-transparent font-normal text-[var(--ds-text-muted)] opacity-50 hover:bg-[var(--ds-bg-surface-secondary)]'
               }`}
             >
               <span className="leading-none">{cell.dayNumber}</span>
 
               {/* State indicator below day number — never rely on color alone */}
-              <span className="mt-1 flex h-1.5 items-center gap-0.5">
+              <span className="mt-1 flex h-1 sm:h-1.5 items-center gap-0.5">
                 {cell.dotColors && cell.dotColors.length > 0 ? (
                   cell.dotColors.slice(0, 3).map((color, idx) => (
                     <span
@@ -112,7 +112,7 @@ export function CalendarGrid({
                       aria-hidden="true"
                       className="h-1 w-1 rounded-full"
                       style={{
-                        backgroundColor: isSelected ? '#FFFFFF' : color,
+                        backgroundColor: isSelected ? 'var(--ds-accent-foreground)' : color,
                       }}
                     />
                   ))
@@ -120,14 +120,18 @@ export function CalendarGrid({
                   <span
                     aria-hidden="true"
                     className={`h-1 w-2.5 rounded-full ${
-                      isSelected ? 'bg-white' : 'bg-[var(--ds-accent-primary)]'
+                      isSelected
+                        ? 'bg-[var(--ds-accent-foreground)]'
+                        : 'bg-[var(--ds-accent-primary)]'
                     }`}
                   />
                 ) : isToday ? (
                   <span
                     aria-hidden="true"
                     className={`h-1 w-1 rounded-full ${
-                      isSelected ? 'bg-white' : 'bg-[var(--ds-accent-primary)]'
+                      isSelected
+                        ? 'bg-[var(--ds-accent-foreground)]'
+                        : 'bg-[var(--ds-accent-primary)]'
                     }`}
                   />
                 ) : null}

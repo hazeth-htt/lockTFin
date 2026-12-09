@@ -4,6 +4,7 @@ export interface ToggleProps {
   label?: string;
   description?: string;
   disabled?: boolean;
+  className?: string;
 }
 
 export function Toggle({
@@ -12,6 +13,7 @@ export function Toggle({
   label,
   description,
   disabled = false,
+  className = '',
 }: ToggleProps) {
   return (
     <button
@@ -21,7 +23,7 @@ export function Toggle({
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="inline-flex items-center justify-between gap-3 cursor-pointer disabled:cursor-not-allowed disabled:opacity-45"
+      className={`inline-flex items-center justify-between gap-3 cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${className}`}
     >
       {(label || description) && (
         <span className="flex flex-col text-left">
@@ -34,15 +36,17 @@ export function Toggle({
         </span>
       )}
       <span
-        className={`ds-transition-fast relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border p-0.5 ${
+        className={`ds-transition-fast relative inline-flex h-[21px] w-[36px] shrink-0 items-center rounded-full p-[3px] ${
           checked
-            ? 'border-[var(--ds-accent-strong)] bg-[var(--ds-accent-strong)]'
-            : 'border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-secondary)]'
+            ? 'bg-[var(--ds-accent-strong)]'
+            : 'bg-[var(--ds-bg-control)]'
         }`}
       >
         <span
-          className={`ds-transition-fast inline-block h-4.5 w-4.5 rounded-full bg-white shadow-xs ${
-            checked ? 'translate-x-5' : 'translate-x-0'
+          className={`ds-transition-fast inline-block h-[15px] w-[15px] rounded-full shadow-[0_1px_3px_rgba(0,0,0,0.16)] ${
+            checked
+              ? 'translate-x-[15px] bg-[var(--ds-accent-foreground)]'
+              : 'translate-x-0 bg-[var(--ds-bg-surface-elevated)]'
           }`}
         />
       </span>

@@ -6,6 +6,7 @@ export interface ProgressBarProps {
   tone?: 'accent' | 'success' | 'warning' | 'danger';
   size?: 'sm' | 'md';
   customColor?: string;
+  customTrackColor?: string;
 }
 
 const TONE_BAR: Record<NonNullable<ProgressBarProps['tone']>, string> = {
@@ -23,6 +24,7 @@ export function ProgressBar({
   tone = 'accent',
   size = 'md',
   customColor,
+  customTrackColor,
 }: ProgressBarProps) {
   const safeMax = max <= 0 ? 100 : max;
   const pct = Math.max(0, Math.min(100, Math.round((value / safeMax) * 100)));
@@ -47,9 +49,10 @@ export function ProgressBar({
         aria-valuemin={0}
         aria-valuemax={safeMax}
         aria-valuenow={Math.min(value, safeMax)}
-        className={`w-full overflow-hidden rounded-full bg-[var(--ds-bg-surface-secondary)] ${
-          size === 'sm' ? 'h-1.5' : 'h-2'
-        }`}
+        style={customTrackColor ? { backgroundColor: customTrackColor } : undefined}
+        className={`w-full overflow-hidden rounded-full ${
+          customTrackColor ? '' : 'bg-[var(--ds-bg-control)]'
+        } ${size === 'sm' ? 'h-[5px]' : 'h-2'}`}
       >
         <div
           className={`ds-transition h-full rounded-full ${customColor ? '' : TONE_BAR[tone]}`}

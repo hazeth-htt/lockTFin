@@ -16,22 +16,22 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-[13px] rounded-[8px] gap-1.5',
-  md: 'h-9 px-3.5 text-[14px] rounded-[12px] gap-2',
-  lg: 'h-11 px-4 text-[15px] rounded-[12px] gap-2',
+  sm: 'min-h-[30px] px-3 text-[12.5px] rounded-full gap-1.5',
+  md: 'min-h-[34px] px-3.5 text-[13.5px] rounded-full gap-1.5',
+  lg: 'min-h-[40px] px-4.5 text-[14px] rounded-full gap-2',
 };
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-[var(--ds-accent-strong)] text-[var(--ds-accent-foreground)] border border-transparent hover:bg-[var(--ds-accent-hover)]',
+    'bg-[var(--ds-accent-strong)] text-[var(--ds-accent-foreground)] border border-transparent hover:brightness-95 active:translate-y-[1px]',
   secondary:
-    'bg-[var(--ds-bg-surface)] text-[var(--ds-text-primary)] border border-[var(--ds-border-default)] hover:bg-[var(--ds-bg-surface-secondary)]',
+    'bg-[var(--ds-bg-control)] text-[var(--ds-text-primary)] border border-transparent hover:brightness-97 active:translate-y-[1px]',
   soft:
-    'bg-[var(--ds-accent-soft)] text-[var(--ds-accent-text)] border border-transparent hover:brightness-95',
+    'bg-[var(--ds-bg-selected)] text-[var(--ds-text-primary)] border border-transparent hover:brightness-97 active:translate-y-[1px]',
   ghost:
-    'bg-transparent text-[var(--ds-text-secondary)] border border-transparent hover:bg-[var(--ds-bg-surface-hover)] hover:text-[var(--ds-text-primary)]',
+    'bg-transparent text-[var(--ds-text-secondary)] border border-transparent hover:bg-[var(--ds-bg-inset)] hover:text-[var(--ds-text-primary)]',
   danger:
-    'bg-[var(--ds-status-danger-soft)] text-[var(--ds-status-danger)] border border-transparent hover:brightness-95',
+    'bg-[var(--ds-bg-inset)] text-[var(--ds-status-danger)] border border-transparent hover:bg-[var(--ds-status-danger-soft)]',
 };
 
 export function Button({
@@ -54,7 +54,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`ds-transition-fast inline-flex items-center justify-center font-medium cursor-pointer select-none whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45 ${SIZE_CLASSES[size]} ${VARIANT_CLASSES[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      className={`ds-transition-fast inline-flex items-center justify-center leading-none font-medium cursor-pointer select-none whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45 ${SIZE_CLASSES[size]} ${VARIANT_CLASSES[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
       {...rest}
     >
       {loading ? (

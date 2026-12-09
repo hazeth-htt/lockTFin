@@ -31,7 +31,7 @@ export interface ProjectTask {
   projectId: string;
   phaseId: string;
   title: string;
-  scheduledDate: string; // 'YYYY-MM-DD', constrained within [phase.startDate, phase.endDate]
+  scheduledDate: string; // 'YYYY-MM-DD', execution date (may extend past planned phase endDate)
   scheduledTime: string | null; // 'HH:mm'
   isMit: boolean;
   status: TaskStatus;

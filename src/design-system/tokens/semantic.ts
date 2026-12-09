@@ -1,11 +1,11 @@
-import { primitiveColors } from './primitives';
-
 export interface SemanticTokenSet {
   bgCanvas: string;
+  bgWorkspace: string;
   bgSurface: string;
   bgSurfaceSecondary: string;
   bgSurfaceElevated: string;
   bgSurfaceHover: string;
+  bgSelected: string;
   textPrimary: string;
   textSecondary: string;
   textMuted: string;
@@ -32,63 +32,67 @@ export interface SemanticTokenSet {
 }
 
 export const lightThemeTokens: SemanticTokenSet = {
-  bgCanvas: primitiveColors.neutral[100], // #F2F2F2
-  bgSurface: primitiveColors.neutral[0], // #FFFFFF
-  bgSurfaceSecondary: primitiveColors.neutral[50], // #F7F7F7
-  bgSurfaceElevated: primitiveColors.neutral[0], // #FFFFFF
-  bgSurfaceHover: primitiveColors.neutral[150], // #EBEBEB
-  textPrimary: primitiveColors.neutral[900], // #191919
-  textSecondary: primitiveColors.neutral[600], // #666666
-  textMuted: '#6B6B6B', // >= 4.7:1 on #F2F2F2 & #FFFFFF
-  textPlaceholder: primitiveColors.neutral[500], // #858585
-  borderDefault: primitiveColors.neutral[200], // #E5E5E5
-  borderSubtle: '#EFEFEF',
-  borderStrong: primitiveColors.neutral[300], // #D4D4D4
-  accentPrimary: primitiveColors.accent[500], // #5874DF
-  accentStrong: primitiveColors.accent[600], // #4A65D3 (AA white contrast)
-  accentHover: primitiveColors.accent[700], // #3B54B8
-  accentSoft: primitiveColors.accent[50], // #EDF0FF
-  accentText: primitiveColors.accent[700], // #3B54B8
-  accentForeground: primitiveColors.neutral[0],
-  statusSuccess: primitiveColors.green[500],
-  statusSuccessSoft: primitiveColors.green[50],
-  statusWarning: primitiveColors.amber[500],
-  statusWarningSoft: primitiveColors.amber[50],
-  statusDanger: primitiveColors.red[500],
-  statusDangerSoft: primitiveColors.red[50],
-  statusInfo: primitiveColors.accent[600],
-  statusInfoSoft: primitiveColors.accent[50],
-  focusRing: primitiveColors.accent[500],
-  overlayBackdrop: 'rgba(25, 25, 25, 0.32)',
+  bgCanvas: '#f0efeb',
+  bgWorkspace: '#f0efeb',
+  bgSurface: '#f8f7f4',
+  bgSurfaceSecondary: '#eae8e2',
+  bgSurfaceElevated: '#ffffff',
+  bgSurfaceHover: '#e5e3dd',
+  bgSelected: '#dfddd6',
+  textPrimary: '#292b28',
+  textSecondary: '#62655e',
+  textMuted: '#62655e',
+  textPlaceholder: '#787b74',
+  borderDefault: '#dddbd4',
+  borderSubtle: '#e7e5df',
+  borderStrong: '#c8c5bc',
+  accentPrimary: '#292b28',
+  accentStrong: '#292b28',
+  accentHover: '#1e201d',
+  accentSoft: '#dfddd6',
+  accentText: '#292b28',
+  accentForeground: '#ffffff',
+  statusSuccess: '#3e6b52',
+  statusSuccessSoft: '#e7f0ea',
+  statusWarning: '#8a5e22',
+  statusWarningSoft: '#f5ecdc',
+  statusDanger: '#9e4248',
+  statusDangerSoft: '#f6e7e8',
+  statusInfo: '#4b678a',
+  statusInfoSoft: '#e8eef4',
+  focusRing: '#557e99',
+  overlayBackdrop: 'rgba(25, 27, 24, 0.34)',
 };
 
 export const darkThemeTokens: SemanticTokenSet = {
-  bgCanvas: primitiveColors.neutral[950], // #111214
-  bgSurface: '#181A1D',
-  bgSurfaceSecondary: primitiveColors.neutral[850], // #202226
-  bgSurfaceElevated: '#24272C',
-  bgSurfaceHover: '#282B31',
-  textPrimary: '#F2F3F5',
-  textSecondary: '#A8ADB8',
-  textMuted: '#8E94A2',
-  textPlaceholder: '#6F7583',
-  borderDefault: primitiveColors.neutral[800], // #2A2D33
-  borderSubtle: '#22252A',
-  borderStrong: '#3B3F47',
-  accentPrimary: '#6E88EB',
-  accentStrong: primitiveColors.accent[500], // #5874DF
-  accentHover: '#4B67D6',
-  accentSoft: 'rgba(110, 136, 235, 0.16)',
-  accentText: '#A7B9F8',
-  accentForeground: primitiveColors.neutral[0],
-  statusSuccess: '#49B67E',
-  statusSuccessSoft: 'rgba(73, 182, 126, 0.16)',
-  statusWarning: '#E09A43',
-  statusWarningSoft: 'rgba(224, 154, 67, 0.16)',
-  statusDanger: '#E86B6B',
-  statusDangerSoft: 'rgba(232, 107, 107, 0.16)',
-  statusInfo: '#7B93EC',
-  statusInfoSoft: 'rgba(123, 147, 236, 0.16)',
-  focusRing: '#7B93EC',
-  overlayBackdrop: 'rgba(0, 0, 0, 0.6)',
+  bgCanvas: '#181917',
+  bgWorkspace: '#181917',
+  bgSurface: '#222320',
+  bgSurfaceSecondary: '#1b1c19',
+  bgSurfaceElevated: '#2f322d',
+  bgSurfaceHover: '#353833',
+  bgSelected: '#3c3f39',
+  textPrimary: '#f1f0ec',
+  textSecondary: '#b6b8b1',
+  textMuted: '#b6b8b1',
+  textPlaceholder: '#9a9d96',
+  borderDefault: '#363833',
+  borderSubtle: '#2c2e2a',
+  borderStrong: '#4a4d46',
+  accentPrimary: '#ecebe5',
+  accentStrong: '#ecebe5',
+  accentHover: '#f7f6f1',
+  accentSoft: '#3a3c37',
+  accentText: '#f1f0ec',
+  accentForeground: '#1e201d',
+  statusSuccess: '#9bc9ab',
+  statusSuccessSoft: 'rgba(155, 201, 171, 0.14)',
+  statusWarning: '#e2b878',
+  statusWarningSoft: 'rgba(226, 184, 120, 0.14)',
+  statusDanger: '#e49aa0',
+  statusDangerSoft: 'rgba(228, 154, 160, 0.14)',
+  statusInfo: '#9cbcd6',
+  statusInfoSoft: 'rgba(156, 188, 214, 0.14)',
+  focusRing: '#8fb8d4',
+  overlayBackdrop: 'rgba(10, 11, 10, 0.62)',
 };

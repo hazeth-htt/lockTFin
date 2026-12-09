@@ -1,5 +1,8 @@
+export type FontRole = 'display' | 'functional' | 'mono';
+
 export interface TypographyToken {
   role: string;
+  fontRole: FontRole;
   size: string;
   lineHeight: string;
   weight: number;
@@ -7,69 +10,138 @@ export interface TypographyToken {
   usage: string;
 }
 
+const SYSTEM_SANS_STACK =
+  '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif';
+
 export const fontFamilies = {
-  sans: '"Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif',
-  mono: '"SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+  display: SYSTEM_SANS_STACK,
+  functional: SYSTEM_SANS_STACK,
+  functionalVi: SYSTEM_SANS_STACK,
+  sans: SYSTEM_SANS_STACK,
+  mono: SYSTEM_SANS_STACK,
 } as const;
 
 export const typographyScale: Record<
-  'display' | 'pageTitle' | 'sectionTitle' | 'cardTitle' | 'body' | 'secondary' | 'caption',
+  | 'brand'
+  | 'pageTitle'
+  | 'sectionTitle'
+  | 'projectTitle'
+  | 'phaseTitle'
+  | 'dialogTitle'
+  | 'taskTitle'
+  | 'body'
+  | 'button'
+  | 'navigation'
+  | 'metadata'
+  | 'calendar',
   TypographyToken
 > = {
-  display: {
-    role: 'Display',
-    size: '36px',
+  brand: {
+    role: 'Brand',
+    fontRole: 'display',
+    size: '19px',
     lineHeight: '1.15',
     weight: 600,
-    letterSpacing: '-0.025em',
-    usage: 'Hero greeting, showcase header, empty-state display metrics',
+    letterSpacing: '-0.015em',
+    usage: 'Application wordmark (LOCK TF IN)',
   },
   pageTitle: {
     role: 'Page title',
+    fontRole: 'display',
     size: '28px',
-    lineHeight: '1.2',
+    lineHeight: '1.15',
     weight: 600,
     letterSpacing: '-0.02em',
-    usage: 'Primary screen headings',
+    usage: 'Primary workspace headings (Hôm nay, Dự án, Auth headline)',
   },
   sectionTitle: {
     role: 'Section title',
-    size: '22px',
-    lineHeight: '1.28',
+    fontRole: 'display',
+    size: '20px',
+    lineHeight: '1.2',
     weight: 600,
     letterSpacing: '-0.015em',
-    usage: 'Major workspace panel titles',
+    usage: 'Major workspace section headers (Công việc, Giai đoạn, Lịch)',
   },
-  cardTitle: {
-    role: 'Card title',
+  projectTitle: {
+    role: 'Project title',
+    fontRole: 'display',
     size: '18px',
-    lineHeight: '1.35',
+    lineHeight: '1.2',
     weight: 600,
     letterSpacing: '-0.01em',
-    usage: 'Card, modal, and project headers',
+    usage: 'Project Card headers and Project Workspace title',
+  },
+  phaseTitle: {
+    role: 'Phase title',
+    fontRole: 'display',
+    size: '17px',
+    lineHeight: '1.28',
+    weight: 600,
+    letterSpacing: '-0.01em',
+    usage: 'Selected phase header and roadmap stage headings',
+  },
+  dialogTitle: {
+    role: 'Dialog title',
+    fontRole: 'display',
+    size: '21px',
+    lineHeight: '1.2',
+    weight: 600,
+    letterSpacing: '-0.015em',
+    usage: 'Modal and contextual editing dialog headings',
+  },
+  taskTitle: {
+    role: 'Task title',
+    fontRole: 'functional',
+    size: '14px',
+    lineHeight: '1.45',
+    weight: 500,
+    letterSpacing: '0em',
+    usage: 'Daily and phase task list rows',
   },
   body: {
     role: 'Body',
-    size: '15px',
+    fontRole: 'functional',
+    size: '14px',
     lineHeight: '1.5',
     weight: 400,
     letterSpacing: '0em',
-    usage: 'Primary task titles, form controls, prose',
+    usage: 'General prose, form inputs, descriptions',
   },
-  secondary: {
-    role: 'Secondary text',
-    size: '14px',
-    lineHeight: '1.45',
-    weight: 400,
-    letterSpacing: '0em',
-    usage: 'Supporting descriptions, sub-controls, compact metadata',
-  },
-  caption: {
-    role: 'Caption',
-    size: '12px',
-    lineHeight: '1.35',
+  button: {
+    role: 'Button',
+    fontRole: 'functional',
+    size: '13.5px',
+    lineHeight: '1.3',
     weight: 500,
     letterSpacing: '0em',
-    usage: 'Timestamps, weekday headers, helper text, subtle counts',
+    usage: 'Interactive controls, segmented filters, menus',
+  },
+  navigation: {
+    role: 'Navigation',
+    fontRole: 'functional',
+    size: '13px',
+    lineHeight: '1.4',
+    weight: 500,
+    letterSpacing: '0em',
+    usage: 'Navigation rail tooltips, mobile tabs, breadcrumbs',
+  },
+  metadata: {
+    role: 'Metadata',
+    fontRole: 'functional',
+    size: '12px',
+    lineHeight: '1.4',
+    weight: 400,
+    letterSpacing: '0em',
+    usage: 'Dates, times, counts, phase references, helper text',
+  },
+  calendar: {
+    role: 'Calendar',
+    fontRole: 'functional',
+    size: '13px',
+    lineHeight: '1.3',
+    weight: 500,
+    letterSpacing: '0em',
+    usage: 'Weekly strip and month grid dates (tabular-nums)',
   },
 };

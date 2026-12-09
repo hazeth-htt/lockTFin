@@ -4,6 +4,8 @@ node_modules/
 # Build artifacts
 dist/
 src-tauri/target/
+src-tauri/gen/apple/build/
+src-tauri/gen/apple/Externals/
 *.tsbuildinfo
 
 # Environment

@@ -11,9 +11,9 @@ export interface TextInputProps extends Omit<InputHTMLAttributes<HTMLInputElemen
 }
 
 const SIZE_CLASSES: Record<'sm' | 'md' | 'lg', string> = {
-  sm: 'h-8 text-[13px] rounded-[8px]',
-  md: 'h-10 text-[14px] rounded-[12px]',
-  lg: 'h-11 text-[15px] rounded-[12px]',
+  sm: 'h-8 text-[13px] rounded-[10px]',
+  md: 'h-9.5 text-[14px] rounded-[10px]',
+  lg: 'h-11 text-[14.5px] rounded-[10px]',
 };
 
 export function TextInput({
@@ -52,7 +52,7 @@ export function TextInput({
           id={inputId}
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={error ? errorId : hint ? hintId : undefined}
-          className={`ds-transition-fast w-full border bg-[var(--ds-bg-surface-secondary)] text-[var(--ds-text-primary)] placeholder:text-[var(--ds-text-placeholder)] focus:bg-[var(--ds-bg-surface)] focus:border-[var(--ds-accent-primary)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`ds-transition-fast w-full border bg-[var(--ds-bg-inset)] text-[var(--ds-text-primary)] placeholder:text-[var(--ds-text-placeholder)] focus:border-[var(--ds-focus-ring)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
             error ? 'border-[var(--ds-status-danger)]' : 'border-[var(--ds-border-default)]'
           } ${leftIcon ? 'pl-9' : 'pl-3.5'} ${rightSlot ? 'pr-9' : 'pr-3.5'} ${SIZE_CLASSES[inputSize]} ${className}`}
           {...rest}

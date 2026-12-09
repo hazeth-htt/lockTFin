@@ -1,59 +1,59 @@
 import { useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import {
-  Badge,
   Button,
   Dialog,
   Divider,
-  Icon,
   Stack,
   Toggle,
   useTheme,
 } from '../design-system';
-import { isTauriRuntime, sendDesktopNotification } from '../lib/runtime';
+import {
+  getNotificationsEnabled,
+  requestNotificationPermission,
+  setNotificationsEnabled,
+} from '../lib/runtime';
 import { getSupabaseClient } from '../lib/supabase';
 
 interface SettingsModalProps {
   open: boolean;
   onClose: () => void;
   user: User;
-  onExportBackup: () => string;
 }
 
-export function SettingsModal({ open, onClose, user, onExportBackup }: SettingsModalProps) {
+export function SettingsModal({ open, onClose, user }: SettingsModalProps) {
   const { theme, toggleTheme } = useTheme();
+  const [notificationsOn, setNotificationsOn] = useState<boolean>(() =>
+    getNotificationsEnabled()
+  );
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
-  const isTauri = isTauriRuntime();
+
+  const accountInitial = (user.email?.trim()[0] ?? 'U').toUpperCase();
 
   const handleSignOut = async () => {
     const supabase = getSupabaseClient();
     if (!supabase) return;
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      setStatusMsg(error.message || 'Không thể đăng xuất lúc này.');
+      return;
+    }
     onClose();
   };
 
-  const handleTestNotification = async () => {
-    const ok = await sendDesktopNotification(
-      'LOCK TF IN',
-      'Thông báo nhắc việc trên macOS đang hoạt động tốt!'
-    );
-    setStatusMsg(
-      ok
-        ? 'Đã gửi thông báo thử trên macOS!'
-        : 'Trình duyệt/WebView chưa được cấp quyền thông báo.'
-    );
-  };
-
-  const handleExport = () => {
-    const json = onExportBackup();
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `lock-tf-in-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-    setStatusMsg('Đã tải file sao lưu JSON.');
+  const handleToggleNotifications = async (next: boolean) => {
+    setStatusMsg(null);
+    if (!next) {
+      setNotificationsEnabled(false);
+      setNotificationsOn(false);
+      return;
+    }
+    const granted = await requestNotificationPermission();
+    setNotificationsEnabled(true);
+    setNotificationsOn(true);
+    if (!granted) {
+      setStatusMsg('Chưa được cấp quyền thông báo trên thiết bị này.');
+    }
   };
 
   return (
@@ -62,51 +62,60 @@ export function SettingsModal({ open, onClose, user, onExportBackup }: SettingsM
       onClose={onClose}
       title="Tài khoản & Cài đặt"
       maxWidth="sm"
+      mobileSheet
     >
       <Stack gap={4}>
-        <div className="flex items-center gap-3 rounded-[16px] border border-[var(--ds-border-subtle)] bg-[var(--ds-bg-surface-secondary)] p-3.5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--ds-accent-soft)] text-[var(--ds-accent-primary)]">
-            <Icon name="desktop" size="md" />
-          </span>
-          <div className="min-w-0">
-            <p className="text-[14px] font-medium text-[var(--ds-text-primary)]">
-              {isTauri ? 'LOCK TF IN · macOS' : 'LOCK TF IN · Desktop'}
-            </p>
+        {/* Account Section */}
+        <div className="flex items-center justify-between gap-3 rounded-[16px] border border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-secondary)]/60 p-3.5">
+          <div className="flex min-w-0 items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--ds-accent-strong)] text-[15px] font-semibold text-[var(--ds-accent-foreground)]"
+            >
+              {accountInitial}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-[14px] font-semibold text-[var(--ds-text-primary)]">
+                {user.email}
+              </p>
+              <p className="text-[12px] text-[var(--ds-text-muted)]">
+                Đang đồng bộ dữ liệu
+              </p>
+            </div>
           </div>
+
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon="sign-out"
+            onClick={handleSignOut}
+          >
+            Đăng xuất
+          </Button>
         </div>
 
-        <div className="rounded-[16px] border border-[var(--ds-border-default)] p-3.5">
-          <p className="text-[12px] font-medium text-[var(--ds-text-muted)]">
-            Tài khoản
-          </p>
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <Badge tone="success" icon="check-ring" className="max-w-[210px] truncate">
-              {user.email}
-            </Badge>
-            <Button variant="secondary" size="sm" leftIcon="sign-out" onClick={handleSignOut}>
-              Đăng xuất
-            </Button>
+        {/* User Preferences */}
+        <div className="flex flex-col rounded-[16px] border border-[var(--ds-border-default)]">
+          <div className="p-3.5">
+            <Toggle
+              className="w-full"
+              checked={theme === 'dark'}
+              onChange={toggleTheme}
+              label="Giao diện tối"
+              description="Dịu mắt hơn khi làm việc buổi tối"
+            />
           </div>
-        </div>
 
-        <div className="rounded-[16px] border border-[var(--ds-border-default)] p-3.5">
-          <Toggle
-            checked={theme === 'dark'}
-            onChange={toggleTheme}
-            label="Giao diện tối (Dark Mode)"
-            description="Chuyển đổi bảng màu semantic cho môi trường thiếu sáng"
-          />
-        </div>
+          <Divider />
 
-        <Divider />
-
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <Button variant="secondary" leftIcon="bell" onClick={handleTestNotification}>
-            Test thông báo Mac
-          </Button>
-          <Button variant="secondary" leftIcon="download" onClick={handleExport}>
-            Sao lưu (.json)
-          </Button>
+          <div className="p-3.5">
+            <Toggle
+              className="w-full"
+              checked={notificationsOn}
+              onChange={(next) => void handleToggleNotifications(next)}
+              label="Bật thông báo"
+            />
+          </div>
         </div>
 
         {statusMsg && (

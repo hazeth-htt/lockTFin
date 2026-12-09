@@ -1,65 +1,48 @@
-import { Icon, IconButton, SearchInput, TopBar, useTheme } from '../design-system';
-import { isTauriRuntime } from '../lib/runtime';
+import type { ReactNode } from 'react';
+import { TopBar } from '../design-system';
+import { isMacDesktopRuntime } from '../lib/runtime';
 
 interface HeaderBarProps {
-  searchQuery: string;
-  onSearchChange: (value: string) => void;
-  userEmail?: string | null;
-  onOpenSettings: () => void;
+  mobileTitle?: string;
+  mobileSubtitle?: string;
+  mobileAction?: ReactNode;
+  hideOnMobile?: boolean;
 }
 
 export function HeaderBar({
-  searchQuery,
-  onSearchChange,
-  userEmail,
-  onOpenSettings,
+  mobileTitle,
+  mobileSubtitle,
+  mobileAction,
+  hideOnMobile = false,
 }: HeaderBarProps) {
-  const isTauri = isTauriRuntime();
-  const { theme, toggleTheme } = useTheme();
-  const initial = userEmail?.trim()?.[0]?.toUpperCase() ?? 'L';
+  const isMacDesktop = isMacDesktopRuntime();
 
   return (
-    <TopBar
-      macosTrafficLightInset={isTauri}
-      left={
-        <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[var(--ds-accent-soft)] text-[var(--ds-accent-primary)]">
-            <Icon name="lightning" size="sm" />
-          </span>
-          <h1 className="text-[14px] font-semibold tracking-tight text-[var(--ds-text-primary)]">
-            LOCK TF IN
-          </h1>
+    <div className={hideOnMobile ? 'hidden lg:block' : ''}>
+      {/* Mobile contextual header (< lg) */}
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--ds-border-default)] bg-[var(--ds-bg-surface)] px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-3 lg:hidden">
+        <div className="min-w-0 flex-1">
+          {mobileTitle && (
+            <h1 className="truncate text-[20px] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--ds-text-primary)]">
+              {mobileTitle}
+            </h1>
+          )}
+          {mobileSubtitle && (
+            <p className="mt-0.5 truncate text-[12px] font-medium text-[var(--ds-text-muted)]">
+              {mobileSubtitle}
+            </p>
+          )}
         </div>
-      }
-      right={
-        <>
-          <div className="hidden w-56 sm:block lg:w-64">
-            <SearchInput
-              value={searchQuery}
-              onChange={onSearchChange}
-              placeholder="Tìm công việc..."
-              aria-label="Tìm công việc"
-            />
-          </div>
 
-          <IconButton
-            icon={theme === 'light' ? 'moon' : 'sun'}
-            label={theme === 'light' ? 'Bật Dark mode' : 'Bật Light mode'}
-            variant="ghost"
-            onClick={toggleTheme}
-          />
+        {mobileAction && (
+          <div className="flex shrink-0 items-center gap-1">{mobileAction}</div>
+        )}
+      </header>
 
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            title="Tài khoản & Cài đặt"
-            aria-label="Mở cài đặt tài khoản"
-            className="ds-transition-fast inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-secondary)] text-[13px] font-semibold text-[var(--ds-text-primary)] cursor-pointer hover:border-[var(--ds-border-strong)] hover:bg-[var(--ds-bg-surface-hover)]"
-          >
-            {initial}
-          </button>
-        </>
-      }
-    />
+      {/* Desktop TopBar (>= lg) — clean draggable window chrome */}
+      <div className="hidden lg:block">
+        <TopBar macosTrafficLightInset={isMacDesktop} />
+      </div>
+    </div>
   );
 }

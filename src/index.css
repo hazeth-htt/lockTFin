@@ -1,102 +1,155 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-  --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --font-functional: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
 }
+
+/* ============================================================================
+   LOCK TF IN — Editorial Minimalism Design System
+   Warm neutral foundation + muted solid tonal surfaces + editorial typography
+   ============================================================================ */
 
 :root,
 [data-theme="light"] {
-  --ds-bg-canvas: #f2f2f2;
-  --ds-bg-surface: #ffffff;
-  --ds-bg-surface-secondary: #f7f7f7;
+  color-scheme: light;
+
+  /* Typography families */
+  --ds-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --ds-font-functional: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --ds-font-functional-vi: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+
+  /* Surface hierarchy */
+  --ds-bg-canvas: #f0efeb;
+  --ds-bg-workspace: #f0efeb;
+  --ds-bg-surface: #f8f7f4;
   --ds-bg-surface-elevated: #ffffff;
-  --ds-bg-surface-hover: #ebebeb;
+  --ds-bg-surface-secondary: #eae8e2;
+  --ds-bg-inset: #eae8e2;
+  --ds-bg-control: #e5e3dd;
+  --ds-bg-surface-hover: #e5e3dd;
+  --ds-bg-selected: #dfddd6;
 
-  --ds-text-primary: #191919;
-  --ds-text-secondary: #666666;
-  --ds-text-muted: #6b6b6b;
-  --ds-text-placeholder: #858585;
+  /* Ink & typography */
+  --ds-text-primary: #292b28;
+  --ds-text-secondary: #62655e;
+  --ds-text-muted: #62655e;
+  --ds-text-faint: #787b74;
+  --ds-text-placeholder: #787b74;
 
-  --ds-border-default: #e5e5e5;
-  --ds-border-subtle: #efefef;
-  --ds-border-strong: #d4d4d4;
+  /* Borders & dividers */
+  --ds-border-default: #dddbd4;
+  --ds-border-subtle: #e7e5df;
+  --ds-border-strong: #c8c5bc;
 
-  --ds-accent-primary: #5874df;
-  --ds-accent-strong: #4a65d3;
-  --ds-accent-hover: #3b54b8;
-  --ds-accent-soft: #edf0ff;
-  --ds-accent-text: #3b54b8;
+  /* Interaction strategy: restrained high-contrast neutral ink */
+  --ds-accent-primary: #292b28;
+  --ds-accent-strong: #292b28;
+  --ds-accent-hover: #1e201d;
+  --ds-accent-soft: #dfddd6;
+  --ds-accent-text: #292b28;
   --ds-accent-foreground: #ffffff;
 
-  --ds-status-success: #238654;
-  --ds-status-success-soft: #ecf8f1;
-  --ds-status-warning: #b96a12;
-  --ds-status-warning-soft: #fff6e8;
-  --ds-status-danger: #c93a3a;
-  --ds-status-danger-soft: #fdecec;
-  --ds-status-info: #4a65d3;
-  --ds-status-info-soft: #edf0ff;
+  /* Semantic status */
+  --ds-status-success: #3e6b52;
+  --ds-status-success-soft: #e7f0ea;
+  --ds-status-warning: #8a5e22;
+  --ds-status-warning-soft: #f5ecdc;
+  --ds-status-danger: #9e4248;
+  --ds-status-danger-soft: #f6e7e8;
+  --ds-status-info: #4b678a;
+  --ds-status-info-soft: #e8eef4;
 
-  --ds-focus-ring: #5874df;
-  --ds-overlay-backdrop: rgba(25, 25, 25, 0.32);
+  /* Focus & overlays */
+  --ds-focus-ring: #557e99;
+  --ds-overlay-backdrop: rgba(25, 27, 24, 0.34);
 
-  --ds-shadow-surface: 0 1px 2px rgba(25, 25, 25, 0.03);
-  --ds-shadow-floating: 0 4px 12px rgba(25, 25, 25, 0.06);
-  --ds-shadow-popover: 0 8px 24px rgba(25, 25, 25, 0.08);
-  --ds-shadow-dialog: 0 16px 40px rgba(25, 25, 25, 0.14);
+  /* Minimal neutral elevation (no colored shadows) */
+  --ds-shadow-surface: 0 1px 2px rgba(41, 43, 40, 0.04);
+  --ds-shadow-floating: 0 3px 10px rgba(41, 43, 40, 0.07);
+  --ds-shadow-popover: 0 8px 22px rgba(41, 43, 40, 0.10);
+  --ds-shadow-dialog: 0 16px 36px rgba(41, 43, 40, 0.14);
 
-  --ds-motion-fast: 120ms;
+  /* Geometry */
+  --ds-r-xs: 7px;
+  --ds-r-sm: 10px;
+  --ds-r-md: 14px;
+  --ds-r-lg: 20px;
+  --ds-r-xl: 25px;
+  --ds-r-pill: 999px;
+
+  /* Motion */
+  --ds-motion-fast: 150ms;
   --ds-motion-normal: 200ms;
-  --ds-motion-slow: 320ms;
+  --ds-motion-slow: 280ms;
   --ds-motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  --ds-scrollbar-thumb: rgba(25, 25, 25, 0.14);
-  --ds-scrollbar-thumb-hover: rgba(25, 25, 25, 0.26);
+  /* Scrollbars */
+  --ds-scrollbar-thumb: rgba(41, 43, 40, 0.15);
+  --ds-scrollbar-thumb-hover: rgba(41, 43, 40, 0.28);
+
+  /* Compact desktop geometry */
+  --ds-header-height: 46px;
+  --ds-rail-width: 54px;
+  --ds-workspace-px: 16px;
+  --ds-workspace-py: 16px;
+  --ds-column-gap: 16px;
+  --ds-section-gap: 12px;
+  --ds-surface-radius: 20px;
 }
 
 [data-theme="dark"] {
-  --ds-bg-canvas: #111214;
-  --ds-bg-surface: #181a1d;
-  --ds-bg-surface-secondary: #202226;
-  --ds-bg-surface-elevated: #24272c;
-  --ds-bg-surface-hover: #282b31;
+  color-scheme: dark;
 
-  --ds-text-primary: #f2f3f5;
-  --ds-text-secondary: #a8adb8;
-  --ds-text-muted: #8e94a2;
-  --ds-text-placeholder: #6f7583;
+  --ds-bg-canvas: #181917;
+  --ds-bg-workspace: #181917;
+  --ds-bg-surface: #222320;
+  --ds-bg-surface-elevated: #2f322d;
+  --ds-bg-surface-secondary: #1b1c19;
+  --ds-bg-inset: #1b1c19;
+  --ds-bg-control: #2a2c28;
+  --ds-bg-surface-hover: #353833;
+  --ds-bg-selected: #3c3f39;
 
-  --ds-border-default: #2a2d33;
-  --ds-border-subtle: #22252a;
-  --ds-border-strong: #3b3f47;
+  --ds-text-primary: #f1f0ec;
+  --ds-text-secondary: #b6b8b1;
+  --ds-text-muted: #b6b8b1;
+  --ds-text-faint: #9a9d96;
+  --ds-text-placeholder: #9a9d96;
 
-  --ds-accent-primary: #6e88eb;
-  --ds-accent-strong: #5874df;
-  --ds-accent-hover: #4b67d6;
-  --ds-accent-soft: rgba(110, 136, 235, 0.16);
-  --ds-accent-text: #a7b9f8;
-  --ds-accent-foreground: #ffffff;
+  --ds-border-default: #363833;
+  --ds-border-subtle: #2c2e2a;
+  --ds-border-strong: #4a4d46;
 
-  --ds-status-success: #49b67e;
-  --ds-status-success-soft: rgba(73, 182, 126, 0.16);
-  --ds-status-warning: #e09a43;
-  --ds-status-warning-soft: rgba(224, 154, 67, 0.16);
-  --ds-status-danger: #e86b6b;
-  --ds-status-danger-soft: rgba(232, 107, 107, 0.16);
-  --ds-status-info: #7b93ec;
-  --ds-status-info-soft: rgba(123, 147, 236, 0.16);
+  --ds-accent-primary: #ecebe5;
+  --ds-accent-strong: #ecebe5;
+  --ds-accent-hover: #f7f6f1;
+  --ds-accent-soft: #3a3c37;
+  --ds-accent-text: #f1f0ec;
+  --ds-accent-foreground: #1e201d;
 
-  --ds-focus-ring: #7b93ec;
-  --ds-overlay-backdrop: rgba(0, 0, 0, 0.6);
+  --ds-status-success: #9bc9ab;
+  --ds-status-success-soft: rgba(155, 201, 171, 0.14);
+  --ds-status-warning: #e2b878;
+  --ds-status-warning-soft: rgba(226, 184, 120, 0.14);
+  --ds-status-danger: #e49aa0;
+  --ds-status-danger-soft: rgba(228, 154, 160, 0.14);
+  --ds-status-info: #9cbcd6;
+  --ds-status-info-soft: rgba(156, 188, 214, 0.14);
 
-  --ds-shadow-surface: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --ds-focus-ring: #8fb8d4;
+  --ds-overlay-backdrop: rgba(10, 11, 10, 0.62);
+
+  --ds-shadow-surface: 0 1px 2px rgba(0, 0, 0, 0.22);
   --ds-shadow-floating: 0 4px 12px rgba(0, 0, 0, 0.28);
   --ds-shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.36);
-  --ds-shadow-dialog: 0 16px 40px rgba(0, 0, 0, 0.52);
+  --ds-shadow-dialog: 0 18px 40px rgba(0, 0, 0, 0.48);
 
-  --ds-scrollbar-thumb: rgba(255, 255, 255, 0.14);
-  --ds-scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
+  --ds-scrollbar-thumb: rgba(241, 240, 236, 0.16);
+  --ds-scrollbar-thumb-hover: rgba(241, 240, 236, 0.30);
 }
 
 @layer base {
@@ -106,8 +159,15 @@
     height: 100%;
     background-color: var(--ds-bg-canvas);
     color: var(--ds-text-primary);
-    font-family: var(--font-sans);
+    font-family: var(--ds-font-functional);
+    -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+
+  button,
+  nav {
+    -webkit-touch-callout: none;
   }
 
   *:focus-visible {
@@ -116,9 +176,13 @@
   }
 
   ::selection {
-    background-color: var(--ds-accent-soft);
-    color: var(--ds-accent-text);
+    background-color: var(--ds-bg-selected);
+    color: var(--ds-text-primary);
   }
+}
+
+.ds-workspace-bg {
+  background-color: var(--ds-bg-workspace);
 }
 
 .ds-transition {
@@ -128,7 +192,7 @@
 }
 
 .ds-transition-fast {
-  transition-property: background-color, border-color, color, opacity, transform;
+  transition-property: background-color, border-color, color, opacity, transform, filter;
   transition-duration: var(--ds-motion-fast);
   transition-timing-function: var(--ds-motion-ease);
 }
@@ -162,4 +226,178 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--ds-scrollbar-thumb-hover);
+}
+
+/* ============================================================================
+   Editorial Layered Solid Surface System
+   Calm muted solid outer shells + crisp neutral inner surfaces (no gradients)
+   ============================================================================ */
+
+.ds-mesh-surface {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--mb);
+  color: var(--mi);
+  border: 1px solid var(--mesh-border, var(--ds-border-default));
+  box-shadow: var(--ds-shadow-surface);
+  transition:
+    background-color var(--ds-motion-fast) var(--ds-motion-ease),
+    border-color var(--ds-motion-fast) var(--ds-motion-ease),
+    box-shadow var(--ds-motion-normal) var(--ds-motion-ease);
+}
+
+.ds-mesh-interactive:hover {
+  border-color: var(--mesh-hover-border, var(--ds-border-strong));
+  box-shadow: var(--ds-shadow-floating);
+}
+
+.ds-inner-surface {
+  background-color: var(--ps, var(--ds-bg-surface-elevated));
+  color: var(--ds-text-primary);
+  border: 1px solid var(--mesh-inner-border, transparent);
+}
+
+/* ============================================================================
+   Burning Flame Behind Logo
+   ============================================================================ */
+
+@keyframes flame-flicker-outer {
+  0% {
+    transform: scaleY(0.92) skewX(-6deg);
+  }
+  25% {
+    transform: scaleY(1.1) skewX(7deg);
+  }
+  50% {
+    transform: scaleY(0.95) skewX(-8deg);
+  }
+  75% {
+    transform: scaleY(1.12) skewX(5deg);
+  }
+  100% {
+    transform: scaleY(0.94) skewX(-5deg);
+  }
+}
+
+@keyframes flame-flicker-mid {
+  0% {
+    transform: scaleY(1.12) skewX(8deg);
+  }
+  30% {
+    transform: scaleY(0.9) skewX(-9deg);
+  }
+  65% {
+    transform: scaleY(1.14) skewX(6deg);
+  }
+  100% {
+    transform: scaleY(0.93) skewX(-7deg);
+  }
+}
+
+@keyframes flame-flicker-tongue-l {
+  0% {
+    transform: scaleY(0.88) skewX(-10deg);
+  }
+  45% {
+    transform: scaleY(1.16) skewX(8deg);
+  }
+  100% {
+    transform: scaleY(0.92) skewX(-7deg);
+  }
+}
+
+@keyframes flame-flicker-tongue-r {
+  0% {
+    transform: scaleY(1.14) skewX(9deg);
+  }
+  50% {
+    transform: scaleY(0.86) skewX(-10deg);
+  }
+  100% {
+    transform: scaleY(1.1) skewX(7deg);
+  }
+}
+
+@keyframes flame-flicker-core {
+  0%,
+  100% {
+    transform: scaleY(0.92) skewX(-5deg);
+    opacity: 0.9;
+  }
+  35% {
+    transform: scaleY(1.14) skewX(6deg);
+    opacity: 1;
+  }
+  70% {
+    transform: scaleY(1.02) skewX(-4deg);
+    opacity: 0.95;
+  }
+}
+
+@keyframes flame-ember-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) translateX(0) scale(0.6);
+  }
+  20% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-76px) translateX(var(--ember-dx, 8px)) scale(0.2);
+  }
+}
+
+.flame-outer {
+  transform-box: view-box;
+  transform-origin: 57% 100%;
+  animation: flame-flicker-outer 2.6s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.flame-mid {
+  transform-box: view-box;
+  transform-origin: 57% 100%;
+  animation: flame-flicker-mid 2.2s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.flame-tongue-l {
+  transform-box: view-box;
+  transform-origin: 48% 100%;
+  animation: flame-flicker-tongue-l 2.0s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.flame-tongue-r {
+  transform-box: view-box;
+  transform-origin: 66% 100%;
+  animation: flame-flicker-tongue-r 2.3s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.flame-core {
+  transform-box: view-box;
+  transform-origin: 57% 100%;
+  animation: flame-flicker-core 1.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.flame-ember {
+  animation: flame-ember-rise var(--ember-dur, 1.8s) ease-out var(--ember-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flame-outer,
+  .flame-mid,
+  .flame-tongue-l,
+  .flame-tongue-r,
+  .flame-core,
+  .flame-ember {
+    animation: none;
+  }
+  .flame-ember {
+    opacity: 0;
+  }
 }

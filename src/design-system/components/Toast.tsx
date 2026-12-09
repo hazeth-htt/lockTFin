@@ -18,12 +18,12 @@ export function Toast({ message, tone = 'neutral', icon }: ToastProps) {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 inline-flex items-center gap-2 rounded-full border border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-elevated)] px-4 py-2.5 text-[13px] font-medium text-[var(--ds-text-primary)] shadow-[var(--ds-shadow-popover)]"
+      className="pointer-events-none fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-50 inline-flex items-center gap-2 rounded-[14px] bg-[var(--ds-accent-strong)] px-4 py-2.5 text-[13px] font-medium text-[var(--ds-accent-foreground)] shadow-[var(--ds-shadow-popover)] lg:bottom-6 lg:right-6"
     >
       <Icon
         name={icon ?? defaultIcon}
         size="sm"
-        tone={tone === 'neutral' ? 'accent' : tone}
+        tone="inherit"
       />
       <span>{message}</span>
     </div>

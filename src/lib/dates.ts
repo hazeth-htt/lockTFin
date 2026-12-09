@@ -88,6 +88,32 @@ export function getMonthCalendarGrid(monthKey: string): CalendarCell[] {
 }
 
 /**
+ * Generates only the exact number of Monday-first week rows (4, 5, or 6) needed for `monthKey`.
+ */
+export function getCompactMonthCalendarGrid(monthKey: string): CalendarCell[] {
+  const [y, m] = monthKey.split('-').map(Number);
+  const firstOfMonth = new Date(y, m - 1, 1, 12, 0, 0, 0);
+  const daysInMonth = new Date(y, m, 0, 12, 0, 0, 0).getDate();
+  const mondayOffset = (firstOfMonth.getDay() + 6) % 7;
+  const totalWeeks = Math.ceil((mondayOffset + daysInMonth) / 7);
+  const cellCount = totalWeeks * 7;
+
+  const gridStart = new Date(firstOfMonth);
+  gridStart.setDate(firstOfMonth.getDate() - mondayOffset);
+
+  return Array.from({ length: cellCount }, (_, idx) => {
+    const cellDate = new Date(gridStart);
+    cellDate.setDate(gridStart.getDate() + idx);
+    const key = formatDateKey(cellDate);
+    return {
+      dateKey: key,
+      dayNumber: cellDate.getDate(),
+      inCurrentMonth: key.startsWith(monthKey),
+    };
+  });
+}
+
+/**
  * Generates the 7 Monday-Sunday cells for the week containing `anchorDateKey`.
  */
 export function getWeekCalendarStrip(anchorDateKey: string, activeMonthKey: string): CalendarCell[] {
@@ -131,22 +157,29 @@ export function getPhaseWorkloadDensity(
   remainingTasks: number;
   remainingDays: number;
   tasksPerDay: number;
+  overdueDays: number;
   isOverdue: boolean;
   isCompressed: boolean;
 } {
   const openTasks = tasks.filter((t) => t.phaseId === phase.id && t.status !== 'done');
   const remainingTasks = openTasks.length;
   const isOverdue = remainingTasks > 0 && referenceDateKey > phase.endDate;
+  const overdueDays = isOverdue ? Math.max(1, diffDays(phase.endDate, referenceDateKey)) : 0;
   const effectiveStart = referenceDateKey > phase.startDate ? referenceDateKey : phase.startDate;
   const remainingDays =
     effectiveStart > phase.endDate ? 0 : inclusiveDayCount(effectiveStart, phase.endDate);
   const tasksPerDay =
-    remainingTasks === 0 ? 0 : remainingDays === 0 ? remainingTasks : Number((remainingTasks / remainingDays).toFixed(1));
+    remainingTasks === 0
+      ? 0
+      : remainingDays === 0
+        ? remainingTasks
+        : Number((remainingTasks / remainingDays).toFixed(1));
 
   return {
     remainingTasks,
     remainingDays,
     tasksPerDay,
+    overdueDays,
     isOverdue,
     isCompressed: tasksPerDay > 2.5 || (remainingTasks > 0 && remainingDays === 0),
   };
@@ -258,20 +291,22 @@ export function rebalancePhases(
   }
 
   const nextPhases = allPhases.map((p) => updatedPhaseMap.get(p.id) ?? p);
-  const nextPhaseLookup = new Map(nextPhases.map((p) => [p.id, p]));
   const clampedTaskIds: string[] = [];
 
   const nextTasks = allTasks.map((t) => {
-    const parentPhase = nextPhaseLookup.get(t.phaseId);
-    if (!parentPhase) return t;
+    // Completed tasks preserve their historical execution date
+    if (t.status === 'done') return t;
+    // Only adjust tasks belonging to phases that were actually shifted
+    const updatedPhase = updatedPhaseMap.get(t.phaseId);
+    if (!updatedPhase) return t;
 
     const rippleDelta = phaseDeltaMap.get(t.phaseId) ?? 0;
     let candidateDate = t.scheduledDate;
-    if (rippleDelta > 0 && t.status !== 'done') {
+    if (rippleDelta > 0) {
       candidateDate = shiftDay(t.scheduledDate, rippleDelta);
     }
 
-    const clamped = clampDateKey(candidateDate, parentPhase.startDate, parentPhase.endDate);
+    const clamped = clampDateKey(candidateDate, updatedPhase.startDate, updatedPhase.endDate);
     if (clamped !== t.scheduledDate) {
       clampedTaskIds.push(t.id);
       return { ...t, scheduledDate: clamped };

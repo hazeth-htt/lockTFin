@@ -1,0 +1,41 @@
+/* ============================================================================
+   Locally bundled, offline-ready fonts (SIL OFL-1.1) — zero external CDN deps
+   1. Libertinus Serif v7.051 (official upstream WOFF2: 400, 600, 700)
+   2. Lohit Bengali (official Google Fonts SIL OFL-1.1 TTF: 400, scoped to
+      Bengali unicode-range so Latin/Vietnamese runs stay on the cohesive
+      functional sans fallback without mixed per-character fallback)
+   ============================================================================ */
+
+@font-face {
+  font-family: "Libertinus Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/libertinus-serif/LibertinusSerif-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Libertinus Serif";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/libertinus-serif/LibertinusSerif-Semibold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Libertinus Serif";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/libertinus-serif/LibertinusSerif-Bold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Lohit Bengali";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  line-gap-override: 0%;
+  src: url("../assets/fonts/lohit-bengali/Lohit-Bengali.ttf") format("truetype");
+  unicode-range: U+0964-0965, U+0981-09FB, U+200C-200D, U+20B9, U+25CC;
+}
