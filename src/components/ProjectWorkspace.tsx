@@ -449,7 +449,7 @@ export function ProjectWorkspace({
             </h3>
             <div className="hidden lg:block">
               <Button variant="ghost" size="sm" leftIcon="add" onClick={openAddPhaseDialog}>
-                Thêm
+                Thêm giai đoạn
               </Button>
             </div>
           </div>

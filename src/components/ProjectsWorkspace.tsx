@@ -200,7 +200,7 @@ export function ProjectsWorkspace({
             leftIcon="add"
             onClick={() => setCreateOpen(true)}
           >
-            Dự án
+            Tạo dự án
           </Button>
         </div>
       </div>

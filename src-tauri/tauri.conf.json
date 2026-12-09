@@ -16,7 +16,7 @@
         "title": "LOCK TF IN",
         "width": 1280,
         "height": 840,
-        "minWidth": 900,
+        "minWidth": 1024,
         "minHeight": 600,
         "resizable": true,
         "titleBarStyle": "Overlay",
@@ -24,7 +24,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'",
       "devCsp": null
     }
   },

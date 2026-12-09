@@ -402,13 +402,15 @@ export function usePlannerStore() {
       return { ok: false, error: result.error, shiftedCount: 0 };
     }
 
+    const prevPhases = phases;
+    const prevTasks = projectTasks;
     setPhases(result.phases);
     setProjectTasks(result.tasks);
 
     const changedPhases = result.phases.filter((p) => result.shiftedPhaseIds.includes(p.id));
     const changedTasks = result.tasks.filter((t) => result.clampedTaskIds.includes(t.id));
 
-    await Promise.all([
+    const results = await Promise.all([
       ...changedPhases.map((p) =>
         supabase
           .from('phases')
@@ -427,16 +429,35 @@ export function usePlannerStore() {
       ),
     ]);
 
+    const failed = results.find((r) => Boolean(r.error));
+    if (failed?.error) {
+      // Some updates may have been saved, so roll back locally and resync from the server
+      setPhases(prevPhases);
+      setProjectTasks(prevTasks);
+      setSyncError(failed.error.message);
+      void fetchCloudData({ background: true });
+      return { ok: false, error: failed.error.message, shiftedCount: 0 };
+    }
+
     return { ok: true, shiftedCount: result.shiftedPhaseIds.length };
   };
 
-  const deletePhase = async (phaseId: string) => {
+  const deletePhase = async (phaseId: string): Promise<{ ok: boolean; error?: string }> => {
     const supabase = getSupabaseClient();
-    if (!supabase || !user) return;
+    if (!supabase || !user) return { ok: false, error: 'Chưa kết nối tài khoản.' };
 
+    const prevPhases = phases;
+    const prevTasks = projectTasks;
     setPhases((prev) => prev.filter((p) => p.id !== phaseId));
     setProjectTasks((prev) => prev.filter((t) => t.phaseId !== phaseId));
-    await supabase.from('phases').delete().eq('id', Number(phaseId));
+    const { error } = await supabase.from('phases').delete().eq('id', Number(phaseId));
+    if (error) {
+      setPhases(prevPhases);
+      setProjectTasks(prevTasks);
+      setSyncError(error.message);
+      return { ok: false, error: error.message };
+    }
+    return { ok: true };
   };
 
   // Project tasks

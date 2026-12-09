@@ -103,7 +103,7 @@ export function DatePicker({
   const pickerId = id ?? generatedId;
   const labelId = `${pickerId}-label`;
 
-  const todayKey = useMemo(() => getTodayDateKey(), []);
+  const todayKey = getTodayDateKey();
   const initialMonthKey = isValidDateKey(value) ? value.slice(0, 7) : todayKey.slice(0, 7);
 
   const [open, setOpen] = useState(false);
