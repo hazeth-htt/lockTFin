@@ -103,7 +103,7 @@ export function DatePicker({
   const pickerId = id ?? generatedId;
   const labelId = `${pickerId}-label`;
 
-  const todayKey = useMemo(() => getTodayDateKey(), []);
+  const todayKey = getTodayDateKey();
   const initialMonthKey = isValidDateKey(value) ? value.slice(0, 7) : todayKey.slice(0, 7);
 
   const [open, setOpen] = useState(false);
@@ -186,7 +186,8 @@ export function DatePicker({
       setOpen(false);
     };
 
-    const onResize = () => setOpen(false);
+    // Reposition instead of closing: iOS fires resize when the keyboard shows or hides
+    const onResize = () => updatePosition();
 
     document.addEventListener('mousedown', onPointerDown);
     window.addEventListener('keydown', onKeyDownCapture, true);
@@ -198,7 +199,7 @@ export function DatePicker({
       window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', onResize);
     };
-  }, [open]);
+  }, [open, updatePosition]);
 
   const isDateDisabled = (dateKey: string): boolean => {
     if (min && dateKey < min) return true;

@@ -10,6 +10,7 @@ import {
 } from '../design-system';
 import {
   getNotificationsEnabled,
+  isSystemNotificationSupported,
   requestNotificationPermission,
   setNotificationsEnabled,
 } from '../lib/runtime';
@@ -27,6 +28,7 @@ export function SettingsModal({ open, onClose, user }: SettingsModalProps) {
     getNotificationsEnabled()
   );
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const notificationsSupported = isSystemNotificationSupported();
 
   const accountInitial = (user.email?.trim()[0] ?? 'U').toUpperCase();
 
@@ -111,9 +113,15 @@ export function SettingsModal({ open, onClose, user }: SettingsModalProps) {
           <div className="p-3.5">
             <Toggle
               className="w-full"
-              checked={notificationsOn}
+              checked={notificationsSupported && notificationsOn}
+              disabled={!notificationsSupported}
               onChange={(next) => void handleToggleNotifications(next)}
               label="Bật thông báo"
+              description={
+                notificationsSupported
+                  ? undefined
+                  : 'Thiết bị này chỉ nhắc việc khi bạn đang mở ứng dụng.'
+              }
             />
           </div>
         </div>

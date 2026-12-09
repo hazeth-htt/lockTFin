@@ -155,6 +155,39 @@ describe('generateAdaptiveSchedule', () => {
     expect(res.unfeasibleCount).toBe(1);
   });
 
+  it('keeps non-MIT tasks under the soft cap but lets an MIT use the extra headroom', () => {
+    const task = (id: string, date: string, isMit: boolean): ProjectTask => ({
+      id,
+      projectId: 'p1',
+      phaseId: 'ph2',
+      title: id,
+      scheduledDate: date,
+      scheduledTime: null,
+      isMit,
+      status: 'todo',
+      slipCount: 0,
+      createdAt: '',
+    });
+    // Every day in a 5-day horizon already holds 4 tasks (= dailySoftCap)
+    const full: ProjectTask[] = [];
+    for (let d = 0; d < 5; d++) {
+      for (let i = 0; i < 4; i++) full.push(task(`f-${d}-${i}`, `2026-12-${14 + d}`, false));
+    }
+    const run = (isMit: boolean) =>
+      generateAdaptiveSchedule({
+        projects: [project],
+        phases: [phase1, phase2],
+        projectTasks: [...full, task('late', '2026-12-10', isMit)],
+        dailyTodos: [],
+        todayKey: '2026-12-14',
+        horizonDays: 5,
+        dailySoftCap: 4,
+      });
+
+    expect(run(false).proposals[0].feasible).toBe(false);
+    expect(run(true).proposals[0].feasible).toBe(true);
+  });
+
   it('produces plain-language continuation advice when a phase ends with open tasks', () => {
     const openTask: ProjectTask = {
       id: 't1',

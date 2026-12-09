@@ -202,7 +202,7 @@ export function generateAdaptiveSchedule({
     }
 
     // Fallback: if MIT didn't find slot in 4 days, check full horizon up to softCap + 2
-    if (!bestDate) {
+    if (!bestDate && item.isMit) {
       for (const dateKey of candidateDates) {
         const currLoad = loadMap.get(dateKey) ?? 0;
         if (currLoad < dailySoftCap + 2 && currLoad < bestLoad) {
