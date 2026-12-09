@@ -34,8 +34,13 @@ export function setNotificationsEnabled(enabled: boolean): void {
   }
 }
 
+/** False in webviews without the web Notification API (e.g. the iOS Tauri webview). */
+export function isSystemNotificationSupported(): boolean {
+  return typeof window !== 'undefined' && 'Notification' in window;
+}
+
 export async function requestNotificationPermission(): Promise<boolean> {
-  if (typeof window === 'undefined' || !('Notification' in window)) {
+  if (!isSystemNotificationSupported()) {
     return false;
   }
   if (Notification.permission === 'default') {

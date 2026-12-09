@@ -134,7 +134,8 @@ export function TimePicker({
       setOpen(false);
     };
 
-    const onResize = () => setOpen(false);
+    // Reposition instead of closing: iOS fires resize when the keyboard shows or hides
+    const onResize = () => updatePosition();
 
     document.addEventListener('mousedown', onPointerDown);
     window.addEventListener('keydown', onKeyDownCapture, true);
@@ -146,7 +147,7 @@ export function TimePicker({
       window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', onResize);
     };
-  }, [open]);
+  }, [open, updatePosition]);
 
   const handleSelectHour = (hour: string) => {
     onChange(`${hour}:${selectedMinute || '00'}`);
