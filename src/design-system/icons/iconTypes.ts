@@ -76,8 +76,8 @@ export interface IconRegistryEntry {
 }
 
 export const FIGMA_ICON_SOURCE = {
-  packName: 'Lets Icons v1.0 — Free Icon Pack (1800+ Icons)',
-  fileKey: 'OVRH5xtd1ojJF3YQ2CJCbS',
-  libraryNodeId: '2165:6462',
-  pageNodeId: '2:27',
+  packName: 'Streamline Flex Flat (14×14 Duotone Editorial)',
+  fileKey: 'streamline-flex-flat',
+  libraryNodeId: 'streamlinehq.com/icons/flex-flat-style',
+  pageNodeId: '14x14',
 } as const;

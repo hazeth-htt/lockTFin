@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <circle cx="12" cy="12" r="4" stroke-width="2" stroke="currentColor" />
-  <path d="M12 8V4" stroke-width="2" stroke="currentColor" />
-  <path d="M12 20V16" stroke-width="2" stroke="currentColor" />
-  <path d="M9.17157 9.17157L6.34314 6.34315" stroke-width="2" stroke="currentColor" />
-  <path d="M17.6568 17.6569L14.8284 14.8284" stroke-width="2" stroke="currentColor" />
-  <path d="M16 12L20 12" stroke-width="2" stroke="currentColor" />
-  <path d="M4 12L8 12" stroke-width="2" stroke="currentColor" />
-  <path d="M14.8284 9.17157L17.6569 6.34315" stroke-width="2" stroke="currentColor" />
-  <path d="M6.3432 17.6569L9.17163 14.8284" stroke-width="2" stroke="currentColor" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" fill="none"><g fill="none"><path fill="currentColor" fill-opacity="0.32" fill-rule="evenodd" d="M8.182.889a1.467 1.467 0 0 0-2.364 0a2.41 2.41 0 0 1-2.3.951A1.473 1.473 0 0 0 1.84 3.517a2.41 2.41 0 0 1-.951 2.3a1.467 1.467 0 0 0 0 2.365a2.41 2.41 0 0 1 .951 2.3a1.473 1.473 0 0 0 1.677 1.678a2.41 2.41 0 0 1 2.3.951a1.467 1.467 0 0 0 2.365 0a2.41 2.41 0 0 1 2.3-.951a1.473 1.473 0 0 0 1.678-1.677a2.41 2.41 0 0 1 .951-2.3a1.467 1.467 0 0 0 0-2.365a2.41 2.41 0 0 1-.951-2.3a1.473 1.473 0 0 0-1.677-1.678a2.41 2.41 0 0 1-2.3-.951Z" clip-rule="evenodd"/><path fill="currentColor" d="M7 10.04c1.946 0 3.04-1.094 3.04-3.04S8.947 3.96 7 3.96S3.96 5.053 3.96 7S5.053 10.04 7 10.04"/></g></svg>

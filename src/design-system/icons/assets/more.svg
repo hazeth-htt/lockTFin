@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <circle cx="12" cy="12" r="1" stroke-width="2" stroke-linecap="round" stroke="currentColor" />
-  <circle cx="6" cy="12" r="1" stroke-width="2" stroke-linecap="round" stroke="currentColor" />
-  <circle cx="18" cy="12" r="1" stroke-width="2" stroke-linecap="round" stroke="currentColor" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="3" cy="7" r="1.35" fill="currentColor"/><circle cx="7" cy="7" r="1.35" fill="currentColor" fill-opacity="0.48"/><circle cx="11" cy="7" r="1.35" fill="currentColor"/></svg>

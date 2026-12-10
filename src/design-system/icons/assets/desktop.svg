@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <mask id="mask-desktop-0" fill="white">
-    <path d="M3 8C3 6.11438 3 5.17157 3.58579 4.58579C4.17157 4 5.11438 4 7 4H17C18.8856 4 19.8284 4 20.4142 4.58579C21 5.17157 21 6.11438 21 8V17H3V8Z" />
-  </mask>
-  <path d="M21 17V8C21 6.11438 21 5.17157 20.4142 4.58579C19.8284 4 18.8856 4 17 4H7C5.11438 4 4.17157 4 3.58579 4.58579C3 5.17157 3 6.11438 3 8V17H21Z" stroke-width="4" stroke="currentColor" mask="url(#mask-desktop-0)" />
-  <mask id="mask-desktop-1" maskUnits="userSpaceOnUse" x="1" y="15" width="22" height="6" fill="black">
-    <rect fill="white" x="1" y="15" width="22" height="6" />
-    <path d="M3 17.6667C3 17.2985 3.29848 17 3.66667 17H20.3333C20.7015 17 21 17.2985 21 17.6667C21 18.403 20.403 19 19.6667 19H4.33333C3.59695 19 3 18.403 3 17.6667Z" />
-  </mask>
-  <path d="M4.33333 19H19.6667C20.403 19 21 18.403 21 17.6667C21 17.2985 20.7015 17 20.3333 17H3.66667C3.29848 17 3 17.2985 3 17.6667C3 18.403 3.59695 19 4.33333 19Z" stroke-width="4" stroke="currentColor" mask="url(#mask-desktop-1)" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" fill="none"><g fill="none" fill-rule="evenodd" clip-rule="evenodd"><path fill="currentColor" d="M1.42 8.621A1.103 1.103 0 0 0 .25 9.718c0 1.179.907 2.168 2.102 2.221c1.07.048 2.64.095 4.648.095s3.578-.047 4.648-.095a2.207 2.207 0 0 0 2.102-2.22c0-.64-.543-1.135-1.17-1.098c-.922.055-2.837.145-5.58.145a95 95 0 0 1-5.58-.145"/><path fill="currentColor" fill-opacity="0.32" d="M.827 3.146c-.077-1.028.786-1.802 1.746-1.802h8.855c.96 0 1.823.774 1.746 1.802l-.41 5.48a1 1 0 0 0-.183-.005A95 95 0 0 1 7 8.766a95 95 0 0 1-5.58-.146a1 1 0 0 0-.183.004l-.41-5.479Z"/></g></svg>

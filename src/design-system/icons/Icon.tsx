@@ -22,16 +22,24 @@ const TONE_COLOR_MAP: Record<IconTone, string> = {
   danger: 'var(--ds-status-danger)',
 };
 
-function extractInnerSvg(rawSvg: string, uniquePrefix: string): string {
+function extractSvgData(
+  rawSvg: string,
+  uniquePrefix: string
+): { viewBox: string; inner: string } {
+  const viewBoxMatch = rawSvg.match(/viewBox="([^"]+)"/);
+  const viewBox = viewBoxMatch?.[1] ?? '0 0 14 14';
+
   const start = rawSvg.indexOf('>');
   const end = rawSvg.lastIndexOf('</svg>');
-  if (start === -1 || end === -1 || end <= start) return '';
+  if (start === -1 || end === -1 || end <= start) {
+    return { viewBox, inner: '' };
+  }
   let inner = rawSvg.slice(start + 1, end);
 
-  // Scope mask IDs per component instance so multiple icons with masks never collide in DOM.
-  inner = inner.replace(/id="(mask-[^"]+)"/g, (_, id) => `id="${uniquePrefix}-${id}"`);
-  inner = inner.replace(/url\(#(mask-[^)]+)\)/g, (_, id) => `url(#${uniquePrefix}-${id})`);
-  return inner;
+  // Scope mask/clip/gradient IDs per component instance so multiple icons never collide in DOM.
+  inner = inner.replace(/id="([^"]+)"/g, (_, id) => `id="${uniquePrefix}-${id}"`);
+  inner = inner.replace(/url\(#([^)]+)\)/g, (_, id) => `url(#${uniquePrefix}-${id})`);
+  return { viewBox, inner };
 }
 
 export function Icon({
@@ -47,8 +55,8 @@ export function Icon({
   const entry = ICON_REGISTRY[name];
   const px = typeof size === 'number' ? size : ICON_SIZE_PX[size];
 
-  const innerMarkup = useMemo(
-    () => extractInnerSvg(entry.rawSvg, safePrefix),
+  const { viewBox, inner: innerMarkup } = useMemo(
+    () => extractSvgData(entry.rawSvg, safePrefix),
     [entry.rawSvg, safePrefix]
   );
 
@@ -56,7 +64,7 @@ export function Icon({
     <svg
       width={px}
       height={px}
-      viewBox="0 0 24 24"
+      viewBox={viewBox}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`inline-block shrink-0 align-middle select-none ${className}`}
