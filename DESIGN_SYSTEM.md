@@ -77,13 +77,13 @@ Tokens are layered into **Primitives** (`primitives.ts`), **Semantic Tokens** (`
 
 ## 3. Official Iconography Governance (`src/design-system/icons/`)
 
-- **Official Source:** **Lets Icons v1.0 — Free Icon Pack (1800+ Icons)**
-  - Figma File Key: `OVRH5xtd1ojJF3YQ2CJCbS`
-  - Figma Page / Library Node: `2:27` / `2165:6462`
-- **Asset Storage:** 38 official SVGs downloaded from Figma, normalized to `viewBox="0 0 24 24"`, stripped of section background frames, converted to `currentColor`, and stored locally under `src/design-system/icons/assets/*.svg`.
+- **Official Source:** **Streamline Flex Flat** (`https://www.streamlinehq.com/icons/flex-flat-style`)
+  - Grid & Geometry: `14×14` fluid flat shapes without outlines (`viewBox="0 0 14 14"`).
+  - Duotone Color Mapping: Primary layer uses `currentColor`; secondary duotone layer uses `currentColor` at `32%` opacity (`fill-opacity="0.32"`), automatically adapting to Light Mode, Dark Mode, semantic status tones, and muted project surfaces.
+- **Asset Storage:** 38 local SVGs stored under `src/design-system/icons/assets/*.svg` (26 official `*-flat` icons from `@iconify-json/streamline-flex-color` + 12 matched `14×14` micro-UI glyphs).
 - **Single Entry Point:** Never import raw `<svg>` or third-party icon libraries (`lucide-react` has been removed). Always render via `<Icon />` or `<IconButton />`.
 - **Size Tokens:** `xs` (`12px`), `sm` (`16px`), `md` (`20px`), `lg` (`24px`), `xl` (`32px`), `2xl` (`40px`).
-- **Mask Safety:** `<Icon />` scopes any `<mask>` IDs with React `useId()` per instance so multiple masked icons on screen never collide.
+- **SVG ID Safety:** `<Icon />` reads `viewBox` dynamically from each SVG and scopes all internal IDs (`id="..."` / `url(#...)`) with React `useId()` per instance so multiple icons on screen never collide.
 
 ---
 
@@ -93,10 +93,10 @@ Tokens are layered into **Primitives** (`primitives.ts`), **Semantic Tokens** (`
 | :--- | :--- | :--- |
 | **Themes** | `ThemeProvider`, `useTheme` | `src/design-system/themes/` |
 | **Icons** | `Icon`, `IconButton`, `ICON_REGISTRY`, `ICON_LIST` | `src/design-system/icons/` |
-| **Primitives** | `Button`, `TextInput`, `SearchInput`, `Textarea`, `Select`, `Checkbox`, `Toggle`, `SegmentedControl` | `src/design-system/primitives/` |
+| **Primitives** | `Button`, `TextInput`, `SearchInput`, `Textarea`, `Select`, `DatePicker`, `TimePicker`, `Checkbox`, `Toggle`, `SegmentedControl` | `src/design-system/primitives/` |
 | **Components** | `Card`, `MeshSurface`, `InnerContentSurface`, `LayeredSurface`, `TintedSurface`, `SectionHeader`, `Divider`, `Badge`, `ProgressBar`, `ProgressRing`, `MetricItem`, `Dialog`, `Toast`, `EmptyState`, `DropdownMenu` | `src/design-system/components/` |
 | **Mesh Tokens** | `MESH_LIGHT_PALETTES`, `MESH_DARK_PALETTES`, `selectMeshComposition`, `getMeshCssVars` | `src/design-system/tokens/mesh.ts` |
-| **Patterns** | `CalendarGrid`, `TaskItem` | `src/design-system/patterns/` |
+| **Patterns** | `CalendarGrid`, `TaskItem`, `CollectionAddButton` | `src/design-system/patterns/` |
 | **Layouts** | `AppShell`, `TopBar`, `NavigationRail`, `Stack`, `Cluster` | `src/design-system/layouts/` |
 | **Workspace** | `DailyWorkspace`, `CalendarPlannerView`, `TodoItem`, `QuickAddComposer`, `ProjectsWorkspace`, `ProjectWorkspace`, `TaskDetailPanel`, `QuickAddModal` | `src/components/` |
 | **View Model & Logic** | `buildDailyWorkspaceModel`, `pickRelevantPhase`, `generateAdaptiveSchedule`, `getPhaseContinuationNotice` | `src/lib/` |
