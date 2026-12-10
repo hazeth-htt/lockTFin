@@ -9,7 +9,12 @@ import {
   TextInput,
   TimePicker,
 } from '../design-system';
-import { formatShortDate } from '../lib/dates';
+import {
+  formatShortDate,
+  generateRecurringDates,
+  type RecurrenceRule,
+} from '../lib/dates';
+import { triggerHaptic } from '../lib/haptics';
 import type { Phase, Project } from '../types/planner';
 
 interface QuickAddModalProps {
@@ -51,6 +56,7 @@ export function QuickAddModal({
   const [phaseId, setPhaseId] = useState(initialPhaseId);
   const [scheduledDate, setScheduledDate] = useState(defaultDateKey);
   const [scheduledTime, setScheduledTime] = useState('');
+  const [recurrence, setRecurrence] = useState<RecurrenceRule>('none');
   const [isMit, setIsMit] = useState(false);
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -62,6 +68,7 @@ export function QuickAddModal({
     setPhaseId(initialPhaseId);
     setErrorMsg(null);
     setScheduledDate(defaultDateKey);
+    setRecurrence('none');
 
     window.setTimeout(() => {
       const input = formRef.current?.querySelector('input[type="text"]') as HTMLInputElement | null;
@@ -97,24 +104,33 @@ export function QuickAddModal({
     setBusy(true);
     setErrorMsg(null);
     try {
-      const res = !isAssignedToProject
-        ? await onAddDailyTodo(scheduledDate || defaultDateKey, title, scheduledTime || null)
-        : selectedPhase
-          ? await onAddProjectTask(projectId, selectedPhase.id, title, scheduledDate, {
-              scheduledTime: scheduledTime || null,
-              isMit,
-            })
-          : { ok: false, error: 'Chưa chọn giai đoạn hợp lệ.' };
+      const targetDates = generateRecurringDates(
+        scheduledDate || defaultDateKey,
+        recurrence
+      );
 
-      if (!res.ok) {
-        setErrorMsg(res.error || 'Không thể lưu công việc.');
-        return;
+      for (const dateKey of targetDates) {
+        const res = !isAssignedToProject
+          ? await onAddDailyTodo(dateKey, title, scheduledTime || null)
+          : selectedPhase
+            ? await onAddProjectTask(projectId, selectedPhase.id, title, dateKey, {
+                scheduledTime: scheduledTime || null,
+                isMit,
+              })
+            : { ok: false, error: 'Chưa chọn giai đoạn hợp lệ.' };
+
+        if (!res.ok) {
+          setErrorMsg(res.error || 'Không thể lưu công việc.');
+          return;
+        }
       }
 
+      triggerHaptic('success');
       setTitle('');
       setProjectId('');
       setPhaseId('');
       setScheduledTime('');
+      setRecurrence('none');
       setIsMit(false);
       onClose();
     } finally {
@@ -201,6 +217,20 @@ export function QuickAddModal({
               onChange={setScheduledTime}
               className="min-w-[116px]"
             />
+
+            <div className="min-w-[148px] flex-1">
+              <Select
+                label="Lặp lại"
+                value={recurrence}
+                onChange={(e) => setRecurrence(e.target.value as RecurrenceRule)}
+                options={[
+                  { value: 'none', label: 'Không lặp' },
+                  { value: 'daily', label: 'Hằng ngày (7 ngày)' },
+                  { value: 'weekdays', label: 'Thứ 2 – Thứ 6' },
+                  { value: 'weekly', label: 'Hằng tuần (4 tuần)' },
+                ]}
+              />
+            </div>
 
             {isAssignedToProject && (
               <button

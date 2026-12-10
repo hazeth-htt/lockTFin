@@ -21,6 +21,38 @@ export function shiftDay(dateKey: string, deltaDays: number): string {
   return formatDateKey(d);
 }
 
+export type RecurrenceRule = 'none' | 'daily' | 'weekdays' | 'weekly';
+
+/**
+ * Generates concrete 'YYYY-MM-DD' occurrence dates for a recurrence rule starting at `startDateKey`.
+ */
+export function generateRecurringDates(
+  startDateKey: string,
+  rule: RecurrenceRule
+): string[] {
+  if (rule === 'none') return [startDateKey];
+
+  if (rule === 'daily') {
+    return Array.from({ length: 7 }, (_, i) => shiftDay(startDateKey, i));
+  }
+
+  if (rule === 'weekly') {
+    return Array.from({ length: 4 }, (_, i) => shiftDay(startDateKey, i * 7));
+  }
+
+  // 'weekdays': next 10 Mon–Fri dates starting at or after startDateKey
+  const result: string[] = [];
+  let cursor = startDateKey;
+  while (result.length < 10) {
+    const dow = parseDateKey(cursor).getDay(); // 0=Sun, 6=Sat
+    if (dow !== 0 && dow !== 6) {
+      result.push(cursor);
+    }
+    cursor = shiftDay(cursor, 1);
+  }
+  return result;
+}
+
 export function shiftMonth(monthKey: string, deltaMonths: number): string {
   const [y, m] = monthKey.split('-').map(Number);
   const d = new Date(y, m - 1 + deltaMonths, 1, 12, 0, 0, 0);

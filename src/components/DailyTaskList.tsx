@@ -32,6 +32,7 @@ export function MobileTaskFilterControl({
 
 interface DailyTaskListProps {
   model: DailyWorkspaceModel;
+  userId?: string | null;
   projectMap: Map<string, Project>;
   selectedTaskKey: string | null;
   sourceFilter: TaskSourceFilter;
@@ -41,6 +42,7 @@ interface DailyTaskListProps {
   onAddTask?: () => void;
   addLabel?: string;
   onSelectTask: (item: DailyTaskItem) => void;
+  onStartFocus?: (item: DailyTaskItem) => void;
   onToggleProjectTask: (taskId: string) => void;
   onToggleProjectTaskMit: (taskId: string) => void;
   onDeleteProjectTask: (taskId: string) => void;
@@ -50,6 +52,7 @@ interface DailyTaskListProps {
 
 export function DailyTaskList({
   model,
+  userId = null,
   projectMap,
   selectedTaskKey,
   sourceFilter,
@@ -59,6 +62,7 @@ export function DailyTaskList({
   onAddTask,
   addLabel = 'Thêm công việc',
   onSelectTask,
+  onStartFocus,
   onToggleProjectTask,
   onToggleProjectTaskMit,
   onDeleteProjectTask,
@@ -74,6 +78,7 @@ export function DailyTaskList({
       <TodoItem
         key={item.key}
         item={item}
+        userId={userId}
         project={project}
         selected={selectedTaskKey === item.key}
         overdue={false}
@@ -83,6 +88,7 @@ export function DailyTaskList({
             : onToggleDailyTodo(item.task.id)
         }
         onOpenDetail={() => onSelectTask(item)}
+        onStartFocus={onStartFocus ? () => onStartFocus(item) : undefined}
         onToggleMit={
           item.type === 'project_task'
             ? () => onToggleProjectTaskMit(item.task.id)

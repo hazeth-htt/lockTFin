@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   calculateProgress,
+  generateRecurringDates,
   getCompactMonthCalendarGrid,
   getMonthCalendarGrid,
   getPhaseWorkloadDensity,
@@ -37,6 +38,23 @@ describe('calendar & date helpers', () => {
     expect(dec[dec.length - 1].dateKey).toBe('2027-01-03');
     // Nov 2026 starts on Sunday and has 30 days => 6 weeks (42 cells)
     expect(getCompactMonthCalendarGrid('2026-11')).toHaveLength(42);
+  });
+
+  it('generates recurring dates for daily, weekdays, and weekly rules', () => {
+    expect(generateRecurringDates('2026-12-10', 'none')).toEqual(['2026-12-10']);
+    expect(generateRecurringDates('2026-12-10', 'daily')).toHaveLength(7);
+    expect(generateRecurringDates('2026-12-10', 'weekly')).toEqual([
+      '2026-12-10',
+      '2026-12-17',
+      '2026-12-24',
+      '2026-12-31',
+    ]);
+    // Dec 12, 2026 is Saturday -> weekdays skips Sat/Sun and starts Monday Dec 14
+    const weekdays = generateRecurringDates('2026-12-12', 'weekdays');
+    expect(weekdays).toHaveLength(10);
+    expect(weekdays[0]).toBe('2026-12-14');
+    expect(weekdays[4]).toBe('2026-12-18');
+    expect(weekdays[5]).toBe('2026-12-21');
   });
 
   it('builds a 7-day Monday-Sunday strip around any anchor date', () => {

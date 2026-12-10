@@ -244,12 +244,18 @@ export function DatePicker({
         aria-labelledby={!ariaLabel && label ? labelId : undefined}
         disabled={disabled}
         onClick={handleOpenToggle}
-        className={`ds-transition-fast inline-flex items-center justify-between border bg-[var(--ds-bg-inset)] text-left cursor-pointer focus:border-[var(--ds-focus-ring)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-55 ${sizeClass} ${
+        className={`ds-transition-fast inline-flex items-center justify-start border bg-[var(--ds-bg-inset)] text-left cursor-pointer focus:border-[var(--ds-focus-ring)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-55 ${sizeClass} ${
           open
             ? 'border-[var(--ds-focus-ring)]'
             : 'border-[var(--ds-border-default)] hover:border-[var(--ds-border-strong)]'
         } ${className}`}
       >
+        <Icon
+          name="calendar"
+          size={size === 'sm' ? 'xs' : 'sm'}
+          tone="muted"
+          className="shrink-0"
+        />
         <span
           className={`tabular-nums whitespace-nowrap ${
             formattedValue
@@ -259,12 +265,6 @@ export function DatePicker({
         >
           {formattedValue || placeholder}
         </span>
-        <Icon
-          name="calendar"
-          size={size === 'sm' ? 'xs' : 'sm'}
-          tone="muted"
-          className="shrink-0"
-        />
       </button>
 
       {open &&
