@@ -15,12 +15,15 @@ import {
   type DailyTaskItem,
 } from './lib/dailyViewModel';
 import { isTauriRuntime, sendDesktopNotification } from './lib/runtime';
+import { saveFocusSession } from './lib/focusTracker';
+import { triggerHaptic } from './lib/haptics';
 import { usePlannerStore } from './hooks/usePlannerStore';
 import { useTodayKey } from './hooks/useTodayKey';
 import { HeaderBar } from './components/HeaderBar';
 import sidebarLogo from './assets/sidebar-logo.png';
 import { AuthGate } from './components/AuthGate';
 import { DailyWorkspace } from './components/DailyWorkspace';
+import { FocusTimerModal } from './components/FocusTimerModal';
 import { ProjectsWorkspace } from './components/ProjectsWorkspace';
 import { TaskDetailPanel } from './components/TaskDetailPanel';
 import { QuickAddModal } from './components/QuickAddModal';
@@ -31,8 +34,8 @@ const CalendarPlannerView = lazy(() =>
 const ProjectWorkspace = lazy(() =>
   import('./components/ProjectWorkspace').then((m) => ({ default: m.ProjectWorkspace }))
 );
-const SettingsModal = lazy(() =>
-  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+const ProfileWorkspace = lazy(() =>
+  import('./components/ProfileWorkspace').then((m) => ({ default: m.ProfileWorkspace }))
 );
 
 function toMinutesOfDay(hhmm: string): number {
@@ -62,7 +65,7 @@ function saveFiredReminders(keys: Set<string>) {
   }
 }
 
-type DesktopNavDestination = 'workspace' | 'calendar' | 'projects';
+type DesktopNavDestination = 'workspace' | 'calendar' | 'projects' | 'profile';
 
 export function App() {
   const { theme, toggleTheme } = useTheme();
@@ -72,15 +75,15 @@ export function App() {
   const [monthKey, setMonthKey] = useState(() => formatMonthKey(new Date()));
   const [selectedDateKey, setSelectedDateKey] = useState(todayKey);
   const [desktopNav, setDesktopNav] = useState<DesktopNavDestination>('workspace');
-  const [mobileTab, setMobileTab] = useState<'today' | 'calendar' | 'projects'>('today');
+  const [mobileTab, setMobileTab] = useState<'today' | 'calendar' | 'projects' | 'profile'>('today');
 
   const [selectedTaskKey, setSelectedTaskKey] = useState<string | null>(null);
+  const [focusTask, setFocusTask] = useState<DailyTaskItem | null>(null);
   const [activeProjectTarget, setActiveProjectTarget] = useState<{
     projectId: string;
     phaseId?: string | null;
   } | null>(null);
 
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [quickAddState, setQuickAddState] = useState<{
     open: boolean;
     projectId?: string;
@@ -178,6 +181,10 @@ export function App() {
         e.preventDefault();
         setActiveProjectTarget(null);
         setDesktopNav('projects');
+      } else if ((e.metaKey || e.ctrlKey) && e.key === '4') {
+        e.preventDefault();
+        setActiveProjectTarget(null);
+        setDesktopNav('profile');
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -338,19 +345,14 @@ export function App() {
       return {
         title: 'Lịch',
         subtitle: undefined,
-        action:
-          selectedDateKey !== todayKey ? (
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedDateKey(todayKey);
-                setMonthKey(todayKey.slice(0, 7));
-              }}
-              className="rounded-full bg-[var(--ds-accent-soft)] px-3 py-1 text-[12px] font-semibold text-[var(--ds-accent-text)] cursor-pointer active:opacity-80"
-            >
-              Hôm nay
-            </button>
-          ) : null,
+        action: null,
+      };
+    }
+    if (mobileTab === 'profile') {
+      return {
+        title: 'Hồ sơ',
+        subtitle: undefined,
+        action: null,
       };
     }
     return {
@@ -411,10 +413,14 @@ export function App() {
               />
               <IconButton
                 icon="settings"
-                label="Tài khoản & Cài đặt"
+                label="Hồ sơ & Cài đặt (⌘4)"
                 variant="ghost"
                 size="md"
-                onClick={() => setSettingsOpen(true)}
+                active={!activeProject && desktopNav === 'profile'}
+                onClick={() => {
+                  setActiveProjectTarget(null);
+                  setDesktopNav('profile');
+                }}
               />
             </>
           }
@@ -466,13 +472,14 @@ export function App() {
           <div className="flex items-center justify-center">
             <button
               type="button"
-              onClick={() =>
+              onClick={() => {
+                triggerHaptic('light');
                 setQuickAddState({
                   open: true,
                   projectId: activeProjectTarget?.projectId,
                   phaseId: activeProjectTarget?.phaseId ?? undefined,
-                })
-              }
+                });
+              }}
               aria-label="Thêm công việc mới"
               className="ds-transition-fast flex h-11 w-11 items-center justify-center rounded-full bg-[var(--ds-accent-strong)] text-[var(--ds-accent-foreground)] cursor-pointer active:scale-95"
             >
@@ -502,9 +509,17 @@ export function App() {
           <div className="flex items-center justify-center">
             <button
               type="button"
-              onClick={() => setSettingsOpen(true)}
-              aria-label="Cài đặt"
-              className="ds-transition-fast flex h-10 w-10 items-center justify-center rounded-[12px] text-[var(--ds-text-muted)] cursor-pointer active:scale-95"
+              onClick={() => {
+                setActiveProjectTarget(null);
+                setMobileTab('profile');
+              }}
+              aria-label="Hồ sơ & Cài đặt"
+              aria-current={!activeProject && mobileTab === 'profile' ? 'page' : undefined}
+              className={`ds-transition-fast flex h-10 w-10 items-center justify-center rounded-[12px] cursor-pointer active:scale-95 ${
+                !activeProject && mobileTab === 'profile'
+                  ? 'bg-[var(--ds-bg-selected)] text-[var(--ds-text-primary)]'
+                  : 'text-[var(--ds-text-muted)]'
+              }`}
             >
               <Icon name="settings" size="md" />
             </button>
@@ -518,10 +533,10 @@ export function App() {
           activeProject
             ? 'hidden'
             : desktopNav === 'workspace'
-              ? mobileTab === 'calendar'
+              ? mobileTab === 'calendar' || mobileTab === 'profile'
                 ? 'hidden lg:grid'
                 : ''
-              : mobileTab === 'calendar'
+              : mobileTab === 'calendar' || mobileTab === 'profile'
                 ? 'hidden'
                 : 'lg:hidden'
         }`}
@@ -543,8 +558,10 @@ export function App() {
             dailyTodos={store.dailyTodos}
             searchQuery=""
             onSearchChange={() => {}}
+            userId={store.user.id}
             selectedTaskKey={selectedTaskKey}
             onSelectTask={(item) => setSelectedTaskKey(item.key)}
+            onStartFocus={(item) => setFocusTask(item)}
             onPrevMonth={() => setMonthKey((m) => shiftMonth(m, -1))}
             onNextMonth={() => setMonthKey((m) => shiftMonth(m, 1))}
             onSelectDate={(dateKey) => {
@@ -626,8 +643,10 @@ export function App() {
               projectTasks={store.projectTasks}
               dailyTodos={store.dailyTodos}
               searchQuery=""
+              userId={store.user.id}
               selectedTaskKey={selectedTaskKey}
               onSelectTask={(item) => setSelectedTaskKey(item.key)}
+              onStartFocus={(item) => setFocusTask(item)}
               onPrevMonth={() => setMonthKey((m) => shiftMonth(m, -1))}
               onNextMonth={() => setMonthKey((m) => shiftMonth(m, 1))}
               onSelectDate={(dateKey) => {
@@ -683,6 +702,8 @@ export function App() {
               dailyTodos={store.dailyTodos}
               todayKey={todayKey}
               selectedTaskKey={selectedTaskKey}
+              userId={store.user.id}
+              onStartFocus={(item) => setFocusTask(item)}
               onBack={() => setActiveProjectTarget(null)}
               onActivePhaseChange={(phaseId) =>
                 setActiveProjectTarget((curr) =>
@@ -719,6 +740,7 @@ export function App() {
       {/* Pop-up: Contextual Task Detail */}
       <TaskDetailPanel
         open={Boolean(selectedTaskItem)}
+        userId={store.user.id}
         item={selectedTaskItem}
         project={selectedTaskProject}
         phase={selectedTaskPhase}
@@ -762,15 +784,59 @@ export function App() {
         onAddProjectTask={store.addProjectTask}
       />
 
-      {/* Pop-up: Account & Settings (lazy-loaded when opened) */}
-      {settingsOpen && (
-        <Suspense fallback={null}>
-          <SettingsModal
-            open={settingsOpen}
-            onClose={() => setSettingsOpen(false)}
-            user={store.user}
-          />
-        </Suspense>
+      {/* Pop-up: Lock In Focus Timer */}
+      <FocusTimerModal
+        open={Boolean(focusTask)}
+        task={focusTask}
+        onClose={() => setFocusTask(null)}
+        onCompleteSession={(minutes, markTaskDone) => {
+          saveFocusSession(store.user?.id ?? null, {
+            dateKey: todayKey,
+            minutes,
+            taskKey: focusTask?.key,
+            taskTitle: focusTask?.title,
+          });
+          if (markTaskDone && focusTask && focusTask.status !== 'done') {
+            if (focusTask.type === 'project_task') {
+              store.toggleProjectTask(focusTask.task.id);
+            } else {
+              store.toggleDailyTodo(focusTask.task.id);
+            }
+          }
+          showToast(
+            markTaskDone
+              ? `Hoàn thành & lưu ${minutes} phút Lock In!`
+              : `Đã lưu ${minutes} phút tập trung!`
+          );
+        }}
+      />
+
+      {/* Profile & Settings Destination (Desktop nav OR Mobile profile tab, lazy-loaded) */}
+      {!activeProject && (desktopNav === 'profile' || mobileTab === 'profile') && (
+        <div
+          className={`h-full min-h-0 ${
+            desktopNav === 'profile' && mobileTab === 'profile'
+              ? 'block'
+              : desktopNav === 'profile'
+                ? 'hidden lg:block'
+                : 'block lg:hidden'
+          }`}
+        >
+          <Suspense
+            fallback={
+              <div className="flex h-full items-center justify-center text-[13px] text-[var(--ds-text-muted)]">
+                Đang tải hồ sơ...
+              </div>
+            }
+          >
+            <ProfileWorkspace
+              user={store.user}
+              todayKey={todayKey}
+              projectTasks={store.projectTasks}
+              dailyTodos={store.dailyTodos}
+            />
+          </Suspense>
+        </div>
       )}
     </AppShell>
   );

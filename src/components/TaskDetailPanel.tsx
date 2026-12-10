@@ -7,17 +7,27 @@ import {
   Dialog,
   Divider,
   Icon,
+  IconButton,
   Stack,
+  Textarea,
   TimePicker,
   Toggle,
   projectAccentPalette,
 } from '../design-system';
 import { formatShortDate } from '../lib/dates';
 import type { DailyTaskItem } from '../lib/dailyViewModel';
+import { triggerHaptic } from '../lib/haptics';
+import {
+  deleteTaskExtras,
+  getTaskExtras,
+  saveTaskExtras,
+  type SubtaskItem,
+} from '../lib/taskExtras';
 import type { Phase, Project } from '../types/planner';
 
 interface TaskDetailPanelProps {
   open: boolean;
+  userId: string | null;
   item: DailyTaskItem | null;
   project?: Project;
   phase?: Phase;
@@ -47,6 +57,7 @@ interface TaskDetailPanelProps {
 
 export function TaskDetailPanel({
   open,
+  userId,
   item,
   project,
   phase,
@@ -65,20 +76,28 @@ export function TaskDetailPanel({
   onRescheduleDailyTodo,
   onDeleteDailyTodo,
 }: TaskDetailPanelProps) {
+  const titleInputId = useId();
   const dateInputId = useId();
   const timeInputId = useId();
   const [titleDraft, setTitleDraft] = useState(item?.title ?? '');
   const [dateDraft, setDateDraft] = useState(item?.dateKey ?? todayKey);
   const [rescheduleError, setRescheduleError] = useState<string | null>(null);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [notesDraft, setNotesDraft] = useState('');
+  const [subtasks, setSubtasks] = useState<SubtaskItem[]>([]);
+  const [newSubtask, setNewSubtask] = useState('');
 
   useEffect(() => {
     if (!item) return;
     setTitleDraft(item.title);
     setRescheduleError(null);
     setConfirmDeleteOpen(false);
+    const extras = getTaskExtras(userId, item.key);
+    setNotesDraft(extras.notes);
+    setSubtasks(extras.subtasks);
+    setNewSubtask('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [item?.key]);
+  }, [item?.key, userId]);
 
   useEffect(() => {
     if (!item) return;
@@ -152,7 +171,7 @@ export function TaskDetailPanel({
         maxWidth="sm"
         mobileSheet
         footer={
-          <div className="flex w-full items-center justify-between">
+          <div className="flex w-full items-center justify-between gap-2">
             <Button
               variant="danger"
               size="sm"
@@ -161,49 +180,60 @@ export function TaskDetailPanel({
             >
               Xóa
             </Button>
-            <Button variant="primary" size="sm" onClick={onClose}>
-              Xong
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                variant={isDone ? 'soft' : 'secondary'}
+                size="sm"
+                leftIcon={isDone ? 'refresh' : 'check'}
+                onClick={() => {
+                  triggerHaptic(isDone ? 'light' : 'success');
+                  if (item.type === 'project_task') {
+                    onToggleProjectTask(item.task.id);
+                  } else {
+                    onToggleDailyTodo(item.task.id);
+                  }
+                }}
+              >
+                {isDone ? 'Mở lại' : 'Hoàn thành'}
+              </Button>
+              <Button variant="primary" size="sm" onClick={onClose}>
+                Xong
+              </Button>
+            </div>
           </div>
         }
       >
         <Stack gap={4}>
-          {/* Completion & Editable Title */}
-          <div className="flex items-start gap-3">
-            <div className="pt-1.5">
-              <Checkbox
-                checked={isDone}
-                onChange={() =>
-                  item.type === 'project_task'
-                    ? onToggleProjectTask(item.task.id)
-                    : onToggleDailyTodo(item.task.id)
+          {/* Editable Title */}
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor={titleInputId}
+              className="text-[12px] font-medium text-[var(--ds-text-secondary)]"
+            >
+              Nhiệm vụ
+            </label>
+            <input
+              id={titleInputId}
+              type="text"
+              value={titleDraft}
+              onChange={(e) => setTitleDraft(e.target.value)}
+              onBlur={commitTitle}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  commitTitle();
+                  (e.target as HTMLInputElement).blur();
+                } else if (e.key === 'Escape') {
+                  setTitleDraft(item.title);
+                  (e.target as HTMLInputElement).blur();
                 }
-                ariaLabel={isDone ? 'Mở lại công việc' : 'Hoàn thành công việc'}
-              />
-            </div>
-            <div className="min-w-0 flex-1">
-              <input
-                type="text"
-                value={titleDraft}
-                onChange={(e) => setTitleDraft(e.target.value)}
-                onBlur={commitTitle}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    commitTitle();
-                    (e.target as HTMLInputElement).blur();
-                  } else if (e.key === 'Escape') {
-                    setTitleDraft(item.title);
-                    (e.target as HTMLInputElement).blur();
-                  }
-                }}
-                aria-label="Tên công việc"
-                className={`w-full rounded-[10px] border border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-secondary)] px-3 py-1.5 text-[15px] font-semibold focus:border-[var(--ds-accent-primary)] focus:bg-[var(--ds-bg-surface)] focus:outline-none ${
-                  isDone
-                    ? 'line-through text-[var(--ds-text-muted)]'
-                    : 'text-[var(--ds-text-primary)]'
-                }`}
-              />
-            </div>
+              }}
+              aria-label="Nhiệm vụ"
+              className={`w-full rounded-[10px] border border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-secondary)] px-3 py-1.5 text-[15px] font-semibold focus:border-[var(--ds-accent-primary)] focus:bg-[var(--ds-bg-surface)] focus:outline-none ${
+                isDone
+                  ? 'line-through text-[var(--ds-text-muted)]'
+                  : 'text-[var(--ds-text-primary)]'
+              }`}
+            />
           </div>
 
           {/* Project & Phase Navigation (ProjectTask only) */}
@@ -340,6 +370,7 @@ export function TaskDetailPanel({
               <Divider />
               <div className="rounded-[12px] border border-[var(--ds-border-default)] px-3.5 py-2.5">
                 <Toggle
+                  className="w-full"
                   checked={item.task.isMit}
                   onChange={() => onToggleProjectTaskMit(item.task.id)}
                   label="Việc quan trọng nhất (MIT)"
@@ -348,6 +379,119 @@ export function TaskDetailPanel({
               </div>
             </>
           )}
+
+          {/* Subtasks (Checklist) */}
+          <Divider />
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[12px] font-medium text-[var(--ds-text-secondary)]">
+                Checklist
+              </span>
+              {subtasks.length > 0 && (
+                <span className="text-[11px] font-medium tabular-nums text-[var(--ds-text-muted)]">
+                  {subtasks.filter((s) => s.done).length}/{subtasks.length}
+                </span>
+              )}
+            </div>
+
+            {subtasks.length > 0 && (
+              <div className="flex flex-col gap-1">
+                {subtasks.map((sub) => (
+                  <div
+                    key={sub.id}
+                    className="flex items-center gap-2 rounded-[10px] bg-[var(--ds-bg-inset)]/60 px-2.5 py-1.5"
+                  >
+                    <Checkbox
+                      checked={sub.done}
+                      onChange={() => {
+                        triggerHaptic('light');
+                        const next = subtasks.map((s) =>
+                          s.id === sub.id ? { ...s, done: !s.done } : s
+                        );
+                        setSubtasks(next);
+                        saveTaskExtras(userId, item.key, { notes: notesDraft, subtasks: next });
+                      }}
+                    />
+                    <span
+                      className={`min-w-0 flex-1 truncate text-[13px] ${
+                        sub.done
+                          ? 'line-through text-[var(--ds-text-muted)]'
+                          : 'text-[var(--ds-text-primary)]'
+                      }`}
+                    >
+                      {sub.title}
+                    </span>
+                    <IconButton
+                      icon="close"
+                      label={`Xóa mục ${sub.title}`}
+                      size="sm"
+                      onClick={() => {
+                        const next = subtasks.filter((s) => s.id !== sub.id);
+                        setSubtasks(next);
+                        saveTaskExtras(userId, item.key, { notes: notesDraft, subtasks: next });
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="flex items-center gap-1.5">
+              <input
+                type="text"
+                value={newSubtask}
+                onChange={(e) => setNewSubtask(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const trimmed = newSubtask.trim();
+                    if (!trimmed) return;
+                    const next: SubtaskItem[] = [
+                      ...subtasks,
+                      { id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, title: trimmed, done: false },
+                    ];
+                    setSubtasks(next);
+                    setNewSubtask('');
+                    saveTaskExtras(userId, item.key, { notes: notesDraft, subtasks: next });
+                  }
+                }}
+                placeholder="Thêm bước nhỏ..."
+                aria-label="Thêm bước nhỏ"
+                className="ds-transition-fast h-9 min-w-0 flex-1 rounded-[10px] border border-[var(--ds-border-default)] bg-[var(--ds-bg-inset)] px-3 text-[13px] text-[var(--ds-text-primary)] placeholder:text-[var(--ds-text-placeholder)] focus:border-[var(--ds-focus-ring)] focus:outline-none"
+              />
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={!newSubtask.trim()}
+                onClick={() => {
+                  const trimmed = newSubtask.trim();
+                  if (!trimmed) return;
+                  const next: SubtaskItem[] = [
+                    ...subtasks,
+                    { id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, title: trimmed, done: false },
+                  ];
+                  setSubtasks(next);
+                  setNewSubtask('');
+                  saveTaskExtras(userId, item.key, { notes: notesDraft, subtasks: next });
+                }}
+              >
+                Thêm
+              </Button>
+            </div>
+          </div>
+
+          {/* Notes */}
+          <Textarea
+            label="Ghi chú"
+            rows={3}
+            value={notesDraft}
+            onChange={(e) => {
+              const nextNotes = e.target.value;
+              setNotesDraft(nextNotes);
+              saveTaskExtras(userId, item.key, { notes: nextNotes, subtasks });
+            }}
+            placeholder="Link tài liệu, ý chính cần nhớ..."
+          />
         </Stack>
       </Dialog>
 
@@ -366,6 +510,7 @@ export function TaskDetailPanel({
             <Button
               variant="danger"
               onClick={() => {
+                deleteTaskExtras(userId, item.key);
                 if (item.type === 'project_task') {
                   onDeleteProjectTask(item.task.id);
                 } else {

@@ -34,6 +34,10 @@ export function setNotificationsEnabled(enabled: boolean): void {
   }
 }
 
+export function isSystemNotificationSupported(): boolean {
+  return typeof window !== 'undefined' && 'Notification' in window;
+}
+
 export async function requestNotificationPermission(): Promise<boolean> {
   if (typeof window === 'undefined' || !('Notification' in window)) {
     return false;

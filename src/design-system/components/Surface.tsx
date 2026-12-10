@@ -123,8 +123,8 @@ export function LayeredSurface({
   ...rest
 }: LayeredSurfaceProps) {
   return (
-    <MeshSurface radius={radius} className={`p-[7px] ${className}`} {...rest}>
-      {header && <div className="px-2 pt-1 pb-2">{header}</div>}
+    <MeshSurface radius={radius} className={`p-2.5 ${className}`} {...rest}>
+      {header && <div className="px-2 pt-1 pb-2.5">{header}</div>}
       <InnerContentSurface
         radius={radius}
         padding={contentPadding}

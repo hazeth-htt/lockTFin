@@ -37,6 +37,8 @@ interface ProjectWorkspaceProps {
   dailyTodos: DailyTodo[];
   todayKey: string;
   selectedTaskKey: string | null;
+  userId?: string | null;
+  onStartFocus?: (item: DailyTaskItem) => void;
   onBack: () => void;
   onActivePhaseChange?: (phaseId: string | null) => void;
   onSelectTask: (item: DailyTaskItem) => void;
@@ -78,6 +80,8 @@ export function ProjectWorkspace({
   dailyTodos,
   todayKey,
   selectedTaskKey,
+  userId,
+  onStartFocus,
   onBack,
   onActivePhaseChange,
   onSelectTask,
@@ -297,6 +301,7 @@ export function ProjectWorkspace({
       <TodoItem
         key={item.key}
         item={item}
+        userId={userId}
         selected={selectedTaskKey === item.key}
         overdue={isOverdue}
         showDateChip={!isOverdue}
@@ -304,6 +309,7 @@ export function ProjectWorkspace({
         onToggleDone={() => onToggleProjectTask(task.id)}
         onOpenDetail={() => onSelectTask(item)}
         onToggleMit={() => onToggleProjectTaskMit(task.id)}
+        onStartFocus={onStartFocus ? () => onStartFocus(item) : undefined}
         onDelete={() => onDeleteProjectTask(task.id)}
       />
     );

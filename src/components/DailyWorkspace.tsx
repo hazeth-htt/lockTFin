@@ -36,6 +36,7 @@ import {
 } from './DailyTaskList';
 
 interface DailyWorkspaceProps {
+  userId?: string | null;
   monthKey: string;
   selectedDateKey: string;
   todayKey: string;
@@ -47,6 +48,7 @@ interface DailyWorkspaceProps {
   onSearchChange: (value: string) => void;
   selectedTaskKey: string | null;
   onSelectTask: (item: DailyTaskItem) => void;
+  onStartFocus?: (item: DailyTaskItem) => void;
   onPrevMonth: () => void;
   onNextMonth: () => void;
   onSelectDate: (dateKey: string) => void;
@@ -72,6 +74,7 @@ interface DailyWorkspaceProps {
 const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
 export function DailyWorkspace({
+  userId = null,
   monthKey,
   selectedDateKey,
   todayKey,
@@ -83,6 +86,7 @@ export function DailyWorkspace({
   onSearchChange: _onSearchChange,
   selectedTaskKey,
   onSelectTask,
+  onStartFocus,
   onPrevMonth,
   onNextMonth,
   onSelectDate,
@@ -578,6 +582,7 @@ export function DailyWorkspace({
         <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
           <DailyTaskList
             model={model}
+            userId={userId}
             projectMap={projectMap}
             selectedTaskKey={selectedTaskKey}
             sourceFilter={sourceFilter}
@@ -586,6 +591,7 @@ export function DailyWorkspace({
             showEmptyMessage
             onAddTask={onOpenQuickAdd}
             onSelectTask={onSelectTask}
+            onStartFocus={onStartFocus}
             onToggleProjectTask={onToggleProjectTask}
             onToggleProjectTaskMit={onToggleProjectTaskMit}
             onDeleteProjectTask={onDeleteProjectTask}

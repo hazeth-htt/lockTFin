@@ -186,12 +186,18 @@ export function TimePicker({
         onClick={() => {
           if (!disabled) setOpen((v) => !v);
         }}
-        className={`ds-transition-fast inline-flex items-center justify-between border bg-[var(--ds-bg-inset)] text-left cursor-pointer focus:border-[var(--ds-focus-ring)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-55 ${sizeClass} ${
+        className={`ds-transition-fast inline-flex items-center justify-start border bg-[var(--ds-bg-inset)] text-left cursor-pointer focus:border-[var(--ds-focus-ring)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-55 ${sizeClass} ${
           open
             ? 'border-[var(--ds-focus-ring)]'
             : 'border-[var(--ds-border-default)] hover:border-[var(--ds-border-strong)]'
         } ${className}`}
       >
+        <Icon
+          name="clock"
+          size={size === 'sm' ? 'xs' : 'sm'}
+          tone="muted"
+          className="shrink-0"
+        />
         <span
           className={`tabular-nums whitespace-nowrap ${
             parsed ? 'text-[var(--ds-text-primary)]' : 'text-[var(--ds-text-placeholder)]'
@@ -199,12 +205,6 @@ export function TimePicker({
         >
           {parsed ? `${parsed.hour}:${parsed.minute}` : placeholder}
         </span>
-        <Icon
-          name="clock"
-          size={size === 'sm' ? 'xs' : 'sm'}
-          tone="muted"
-          className="shrink-0"
-        />
       </button>
 
       {open &&
