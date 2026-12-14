@@ -23,15 +23,15 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-[var(--ds-accent-strong)] text-[var(--ds-accent-foreground)] border border-transparent hover:brightness-95 active:translate-y-[1px]',
+    'ds-surface-interactive-primary active:translate-y-[0.5px]',
   secondary:
-    'bg-[var(--ds-bg-control)] text-[var(--ds-text-primary)] border border-transparent hover:brightness-97 active:translate-y-[1px]',
+    'ds-surface-interactive text-[var(--ds-text-primary)] active:translate-y-[0.5px]',
   soft:
-    'bg-[var(--ds-bg-selected)] text-[var(--ds-text-primary)] border border-transparent hover:brightness-97 active:translate-y-[1px]',
+    'ds-surface-interactive text-[var(--ds-text-primary)] active:translate-y-[0.5px]',
   ghost:
-    'bg-transparent text-[var(--ds-text-secondary)] border border-transparent hover:bg-[var(--ds-bg-inset)] hover:text-[var(--ds-text-primary)]',
+    'bg-transparent text-[var(--ds-text-secondary)] hover:bg-[var(--ds-bg-inset)] hover:text-[var(--ds-text-primary)]',
   danger:
-    'bg-[var(--ds-bg-inset)] text-[var(--ds-status-danger)] border border-transparent hover:bg-[var(--ds-status-danger-soft)]',
+    'ds-surface-interactive text-[var(--ds-status-danger)] hover:!bg-[var(--ds-status-danger-soft)] active:translate-y-[0.5px]',
 };
 
 export function Button({

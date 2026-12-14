@@ -13,11 +13,11 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
 const VARIANT_CLASSES: Record<CardVariant, string> = {
   surface:
-    'bg-[var(--ds-bg-surface)] border border-[var(--ds-border-default)] shadow-[var(--ds-shadow-surface)]',
+    'bg-[var(--ds-bg-surface)] border border-[var(--ds-border-subtle)]',
   secondary:
-    'bg-[var(--ds-bg-surface-secondary)] border border-[var(--ds-border-subtle)]',
+    'bg-[var(--ds-bg-surface-secondary)] border border-transparent',
   outline:
-    'bg-transparent border border-[var(--ds-border-default)]',
+    'bg-transparent border border-[var(--ds-border-subtle)]',
 };
 
 const RADIUS_CLASSES: Record<CardRadius, string> = {

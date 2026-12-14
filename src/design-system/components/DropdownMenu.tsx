@@ -168,7 +168,7 @@ export function DropdownMenu({
               left: coords ? `${coords.left}px` : '-9999px',
               visibility: coords ? 'visible' : 'hidden',
             }}
-            className="z-50 min-w-[184px] rounded-[14px] border border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-elevated)] p-1.5 shadow-[var(--ds-shadow-popover)]"
+            className="z-50 min-w-[184px] rounded-[14px] bg-[var(--ds-bg-surface-elevated)] p-1.5 shadow-[var(--ds-shadow-popover)]"
           >
             {items.map((item, idx) => (
               <button

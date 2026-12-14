@@ -32,10 +32,10 @@ export function SegmentedControl<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`inline-flex items-center rounded-full p-[3px] gap-0.5 ${
+      className={`inline-flex items-center rounded-full p-[3px] gap-0.5 shadow-[var(--ds-shadow-inset)] ${
         isOnMesh
-          ? 'bg-black/[0.06] dark:bg-white/[0.09]'
-          : 'bg-[var(--ds-bg-control)]'
+          ? 'bg-black/[0.045] dark:bg-white/[0.07]'
+          : 'bg-[var(--ds-bg-inset)]'
       } ${fullWidth ? 'w-full' : ''}`}
     >
       {options.map((opt) => {
@@ -51,11 +51,9 @@ export function SegmentedControl<T extends string>({
               fullWidth ? 'flex-1' : ''
             } ${size === 'sm' ? 'h-[26px] px-2.5 text-[12px]' : 'h-8 px-3.5 text-[13px]'} ${
               selected
-                ? isOnMesh
-                  ? 'bg-[var(--ps,var(--ds-bg-surface-elevated))] text-[var(--ds-text-primary)] font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
-                  : 'bg-[var(--ds-bg-surface-elevated)] text-[var(--ds-text-primary)] font-semibold shadow-[0_1px_4px_rgba(0,0,0,0.06)]'
+                ? 'ds-surface-interactive-sm text-[var(--ds-text-primary)] font-semibold'
                 : isOnMesh
-                  ? 'text-[var(--mesh-fg)]/80 font-medium hover:text-[var(--mesh-fg)]'
+                  ? 'text-[var(--mesh-fg)]/75 font-medium hover:text-[var(--mesh-fg)]'
                   : 'text-[var(--ds-text-secondary)] font-medium hover:text-[var(--ds-text-primary)]'
             }`}
           >

@@ -49,7 +49,7 @@ export function CalendarGrid({
             <button
               type="button"
               onClick={onJumpToday}
-              className="ds-transition-fast ml-1 rounded-full bg-[var(--ds-accent-soft)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--ds-accent-text)] cursor-pointer hover:brightness-95"
+              className="ds-transition-fast ds-surface-interactive-sm ml-1 rounded-full px-2.5 py-0.5 text-[12px] font-medium text-[var(--ds-text-primary)] cursor-pointer"
             >
               Hôm nay
             </button>
@@ -91,14 +91,14 @@ export function CalendarGrid({
               aria-label={cell.dateKey}
               aria-current={isToday ? 'date' : undefined}
               aria-selected={isSelected}
-              className={`ds-transition-fast relative flex h-9 sm:h-11 flex-col items-center justify-center rounded-[10px] sm:rounded-[12px] border text-[13px] tabular-nums cursor-pointer disabled:cursor-not-allowed disabled:opacity-35 ${
+              className={`ds-transition-fast relative flex h-9 sm:h-11 flex-col items-center justify-center rounded-[10px] sm:rounded-[12px] text-[13px] tabular-nums cursor-pointer disabled:cursor-not-allowed disabled:opacity-35 ${
                 isSelected
-                  ? 'border-[var(--ds-accent-strong)] bg-[var(--ds-accent-strong)] font-semibold text-[var(--ds-accent-foreground)]'
+                  ? 'ds-surface-interactive-primary font-semibold'
                   : isToday
-                    ? 'border-[var(--ds-border-strong)] bg-[var(--ds-bg-selected)] font-semibold text-[var(--ds-text-primary)]'
+                    ? 'bg-[var(--ds-bg-selected)] font-semibold text-[var(--ds-text-primary)]'
                     : cell.inCurrentMonth
-                      ? 'border-transparent bg-transparent font-medium text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-inset)]'
-                      : 'border-transparent bg-transparent font-normal text-[var(--ds-text-muted)] opacity-50 hover:bg-[var(--ds-bg-surface-secondary)]'
+                      ? 'bg-transparent font-medium text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-inset)]'
+                      : 'bg-transparent font-normal text-[var(--ds-text-muted)] opacity-45 hover:bg-[var(--ds-bg-surface-secondary)]'
               }`}
             >
               <span className="leading-none">{cell.dayNumber}</span>

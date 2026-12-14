@@ -148,9 +148,9 @@ export function Dialog({
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         onClick={(e) => e.stopPropagation()}
-        className={`w-full ${WIDTH_CLASSES[maxWidth]} flex flex-col overflow-hidden border border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-elevated)] shadow-[var(--ds-shadow-dialog)] focus:outline-none ${
+        className={`w-full ${WIDTH_CLASSES[maxWidth]} flex flex-col overflow-hidden bg-[var(--ds-bg-surface-elevated)] shadow-[var(--ds-shadow-dialog)] focus:outline-none ${
           mobileSheet
-            ? 'max-h-[90dvh] rounded-t-[24px] rounded-b-none border-b-0 pb-[env(safe-area-inset-bottom)] sm:max-h-[86dvh] sm:rounded-[20px] sm:border-b sm:pb-0'
+            ? 'max-h-[90dvh] rounded-t-[24px] rounded-b-none pb-[env(safe-area-inset-bottom)] sm:max-h-[86dvh] sm:rounded-[20px] sm:pb-0'
             : 'max-h-[86dvh] rounded-[20px]'
         }`}
       >
@@ -183,7 +183,7 @@ export function Dialog({
         <div className="overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">{children}</div>
 
         {footer && (
-          <div className="flex items-center justify-end gap-2 border-t border-[var(--ds-border-subtle)] bg-[var(--ds-bg-surface-secondary)] px-4 py-3 sm:px-6 sm:py-3.5">
+          <div className="flex items-center justify-end gap-2 border-t border-[var(--ds-border-subtle)] bg-[var(--ds-bg-surface-elevated)] px-4 py-3 sm:px-6 sm:py-3.5">
             {footer}
           </div>
         )}

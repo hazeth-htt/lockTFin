@@ -347,11 +347,6 @@ export function ProjectWorkspace({
               <h2 className="font-display truncate text-[20px] sm:text-[24px] font-semibold leading-[1.15] tracking-[-0.015em] text-[var(--mesh-fg)]">
                 {project.title}
               </h2>
-              {project.description && (
-                <p className="truncate text-[12px] text-[var(--mesh-fg-muted)]">
-                  {project.description}
-                </p>
-              )}
             </div>
           </div>
 

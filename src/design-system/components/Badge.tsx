@@ -28,7 +28,7 @@ export function Badge({
 }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium leading-tight whitespace-nowrap ${TONE_CLASSES[tone]} ${className}`}
+      className={`ds-surface-informational inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium leading-tight whitespace-nowrap ${TONE_CLASSES[tone]} ${className}`}
     >
       {dotColor && (
         <span

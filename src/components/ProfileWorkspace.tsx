@@ -35,7 +35,7 @@ interface ProfileWorkspaceProps {
 }
 
 const LIGHT_LEVEL_COLORS: Record<ActivityLevel, string> = {
-  0: '#eae8e2',
+  0: '#f1f1f4',
   1: '#cfe3d4',
   2: '#8ec19e',
   3: '#529468',
