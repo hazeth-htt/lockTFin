@@ -52,8 +52,8 @@ export function TextInput({
           id={inputId}
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={error ? errorId : hint ? hintId : undefined}
-          className={`ds-transition-fast w-full border bg-[var(--ds-bg-inset)] text-[var(--ds-text-primary)] placeholder:text-[var(--ds-text-placeholder)] focus:border-[var(--ds-focus-ring)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
-            error ? 'border-[var(--ds-status-danger)]' : 'border-[var(--ds-border-default)]'
+          className={`ds-transition-fast ds-surface-inset w-full text-[var(--ds-text-primary)] placeholder:text-[var(--ds-text-placeholder)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
+            error ? '!shadow-[inset_0_0_0_1px_var(--ds-status-danger)]' : ''
           } ${leftIcon ? 'pl-9' : 'pl-3.5'} ${rightSlot ? 'pr-9' : 'pr-3.5'} ${SIZE_CLASSES[inputSize]} ${className}`}
           {...rest}
         />

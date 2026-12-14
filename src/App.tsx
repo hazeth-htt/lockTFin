@@ -429,7 +429,7 @@ export function App() {
       bottomBar={
         <nav
           aria-label="Điều hướng di động"
-          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-center border-t border-[var(--ds-border-default)] bg-[var(--ds-bg-surface)]/96 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-center border-t border-[var(--ds-border-subtle)] bg-[var(--ds-bg-canvas)]/95 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
         >
           <div className="flex items-center justify-center">
             <button
@@ -442,7 +442,7 @@ export function App() {
               aria-current={!activeProject && mobileTab === 'today' ? 'page' : undefined}
               className={`ds-transition-fast flex h-10 w-10 items-center justify-center rounded-[12px] cursor-pointer active:scale-95 ${
                 !activeProject && mobileTab === 'today'
-                  ? 'bg-[var(--ds-bg-selected)] text-[var(--ds-text-primary)]'
+                  ? 'ds-surface-interactive-sm text-[var(--ds-text-primary)]'
                   : 'text-[var(--ds-text-muted)]'
               }`}
             >
@@ -461,7 +461,7 @@ export function App() {
               aria-current={!activeProject && mobileTab === 'calendar' ? 'page' : undefined}
               className={`ds-transition-fast flex h-10 w-10 items-center justify-center rounded-[12px] cursor-pointer active:scale-95 ${
                 !activeProject && mobileTab === 'calendar'
-                  ? 'bg-[var(--ds-bg-selected)] text-[var(--ds-text-primary)]'
+                  ? 'ds-surface-interactive-sm text-[var(--ds-text-primary)]'
                   : 'text-[var(--ds-text-muted)]'
               }`}
             >
@@ -481,7 +481,7 @@ export function App() {
                 });
               }}
               aria-label="Thêm công việc mới"
-              className="ds-transition-fast flex h-11 w-11 items-center justify-center rounded-full bg-[var(--ds-accent-strong)] text-[var(--ds-accent-foreground)] cursor-pointer active:scale-95"
+              className="ds-transition-fast ds-surface-interactive-primary flex h-11 w-11 items-center justify-center rounded-full cursor-pointer active:scale-95"
             >
               <Icon name="add" size="md" />
             </button>
@@ -498,7 +498,7 @@ export function App() {
               aria-current={activeProject || mobileTab === 'projects' ? 'page' : undefined}
               className={`ds-transition-fast flex h-10 w-10 items-center justify-center rounded-[12px] cursor-pointer active:scale-95 ${
                 activeProject || mobileTab === 'projects'
-                  ? 'bg-[var(--ds-bg-selected)] text-[var(--ds-text-primary)]'
+                  ? 'ds-surface-interactive-sm text-[var(--ds-text-primary)]'
                   : 'text-[var(--ds-text-muted)]'
               }`}
             >
@@ -517,7 +517,7 @@ export function App() {
               aria-current={!activeProject && mobileTab === 'profile' ? 'page' : undefined}
               className={`ds-transition-fast flex h-10 w-10 items-center justify-center rounded-[12px] cursor-pointer active:scale-95 ${
                 !activeProject && mobileTab === 'profile'
-                  ? 'bg-[var(--ds-bg-selected)] text-[var(--ds-text-primary)]'
+                  ? 'ds-surface-interactive-sm text-[var(--ds-text-primary)]'
                   : 'text-[var(--ds-text-muted)]'
               }`}
             >

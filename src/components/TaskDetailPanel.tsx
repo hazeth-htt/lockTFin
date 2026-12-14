@@ -5,7 +5,6 @@ import {
   Checkbox,
   DatePicker,
   Dialog,
-  Divider,
   Icon,
   IconButton,
   Stack,
@@ -203,7 +202,7 @@ export function TaskDetailPanel({
           </div>
         }
       >
-        <Stack gap={4}>
+        <Stack gap={3}>
           {/* Editable Title */}
           <div className="flex flex-col gap-1.5">
             <label
@@ -228,7 +227,7 @@ export function TaskDetailPanel({
                 }
               }}
               aria-label="Nhiệm vụ"
-              className={`w-full rounded-[10px] border border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-secondary)] px-3 py-1.5 text-[15px] font-semibold focus:border-[var(--ds-accent-primary)] focus:bg-[var(--ds-bg-surface)] focus:outline-none ${
+              className={`ds-transition-fast ds-surface-inset w-full rounded-[10px] px-3 py-1.5 text-[15px] font-semibold focus:outline-none ${
                 isDone
                   ? 'line-through text-[var(--ds-text-muted)]'
                   : 'text-[var(--ds-text-primary)]'
@@ -238,7 +237,7 @@ export function TaskDetailPanel({
 
           {/* Project & Phase Navigation (ProjectTask only) */}
           {item.type === 'project_task' && project && (
-            <div className="flex flex-col gap-2 rounded-[16px] border border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-secondary)] p-3.5">
+            <div className="flex flex-col gap-2 rounded-[14px] bg-[var(--ds-bg-surface-secondary)] p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
                   {palette && (
@@ -253,14 +252,13 @@ export function TaskDetailPanel({
                 </div>
 
                 {onOpenProject && (
-                  <Button
-                    variant="ghost"
+                  <IconButton
+                    icon="arrow-right"
+                    label={`Mở dự án ${project.title}`}
                     size="sm"
-                    rightIcon="arrow-right"
+                    variant="ghost"
                     onClick={() => onOpenProject(project.id, item.task.phaseId)}
-                  >
-                    Mở dự án
-                  </Button>
+                  />
                 )}
               </div>
 
@@ -278,29 +276,65 @@ export function TaskDetailPanel({
             </div>
           )}
 
-          {/* Scheduled Date */}
+          {/* Scheduled Date & Time (Compact 2-column row) */}
           <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between">
-              <label
-                htmlFor={dateInputId}
-                className="text-[12px] font-medium text-[var(--ds-text-secondary)]"
-              >
-                Ngày thực hiện
-              </label>
-              {item.type === 'project_task' && phase && (
-                <span className="text-[11px] tabular-nums text-[var(--ds-text-muted)]">
-                  Dự kiến: {formatShortDate(phase.startDate)} – {formatShortDate(phase.endDate)}
-                </span>
-              )}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor={dateInputId}
+                  className="text-[12px] font-medium text-[var(--ds-text-secondary)]"
+                >
+                  Ngày
+                </label>
+                <DatePicker
+                  id={dateInputId}
+                  aria-label="Ngày thực hiện"
+                  disabled={isDone}
+                  value={dateDraft}
+                  onChange={(nextDate) => void handleDateChange(nextDate)}
+                  className="w-full"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-1">
+                  <label
+                    htmlFor={timeInputId}
+                    className="text-[12px] font-medium text-[var(--ds-text-secondary)]"
+                  >
+                    Giờ
+                  </label>
+                  {item.scheduledTime && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        item.type === 'project_task'
+                          ? onUpdateProjectTaskTime(item.task.id, null)
+                          : onUpdateDailyTodoTime(item.task.id, null)
+                      }
+                      className="text-[11px] font-medium text-[var(--ds-text-muted)] cursor-pointer hover:text-[var(--ds-text-primary)]"
+                    >
+                      Xóa
+                    </button>
+                  )}
+                </div>
+                <TimePicker
+                  id={timeInputId}
+                  aria-label="Giờ"
+                  value={item.scheduledTime || ''}
+                  onChange={(nextVal) => {
+                    const next = nextVal || null;
+                    if (item.type === 'project_task') {
+                      onUpdateProjectTaskTime(item.task.id, next);
+                    } else {
+                      onUpdateDailyTodoTime(item.task.id, next);
+                    }
+                  }}
+                  className="w-full"
+                />
+              </div>
             </div>
-            <DatePicker
-              id={dateInputId}
-              aria-label="Ngày thực hiện"
-              disabled={isDone}
-              value={dateDraft}
-              onChange={(nextDate) => void handleDateChange(nextDate)}
-              className="w-full"
-            />
+
             {isDone && (
               <p className="text-[11px] text-[var(--ds-text-muted)]">
                 Mở lại công việc nếu bạn muốn thay đổi ngày thực hiện.
@@ -323,65 +357,19 @@ export function TaskDetailPanel({
             )}
           </div>
 
-          {/* Scheduled Time */}
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor={timeInputId}
-              className="text-[12px] font-medium text-[var(--ds-text-secondary)]"
-            >
-              Giờ
-            </label>
-            <div className="flex items-center gap-2">
-              <div className="flex-1">
-                <TimePicker
-                  id={timeInputId}
-                  aria-label="Giờ"
-                  value={item.scheduledTime || ''}
-                  onChange={(nextVal) => {
-                    const next = nextVal || null;
-                    if (item.type === 'project_task') {
-                      onUpdateProjectTaskTime(item.task.id, next);
-                    } else {
-                      onUpdateDailyTodoTime(item.task.id, next);
-                    }
-                  }}
-                  className="w-full"
-                />
-              </div>
-              {item.scheduledTime && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() =>
-                    item.type === 'project_task'
-                      ? onUpdateProjectTaskTime(item.task.id, null)
-                      : onUpdateDailyTodoTime(item.task.id, null)
-                  }
-                >
-                  Xóa giờ
-                </Button>
-              )}
-            </div>
-          </div>
-
           {/* ProjectTask-only attributes */}
           {item.type === 'project_task' && (
-            <>
-              <Divider />
-              <div className="rounded-[12px] border border-[var(--ds-border-default)] px-3.5 py-2.5">
-                <Toggle
-                  className="w-full"
-                  checked={item.task.isMit}
-                  onChange={() => onToggleProjectTaskMit(item.task.id)}
-                  label="Việc quan trọng nhất (MIT)"
-                  description="Hiển thị ưu tiên ở đầu danh sách trong ngày"
-                />
-              </div>
-            </>
+            <div className="rounded-[12px] bg-[var(--ds-bg-surface-secondary)] px-3.5 py-2.5">
+              <Toggle
+                className="w-full"
+                checked={item.task.isMit}
+                onChange={() => onToggleProjectTaskMit(item.task.id)}
+                label="Việc quan trọng nhất (MIT)"
+              />
+            </div>
           )}
 
           {/* Subtasks (Checklist) */}
-          <Divider />
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <span className="text-[12px] font-medium text-[var(--ds-text-secondary)]">
@@ -457,7 +445,7 @@ export function TaskDetailPanel({
                 }}
                 placeholder="Thêm bước nhỏ..."
                 aria-label="Thêm bước nhỏ"
-                className="ds-transition-fast h-9 min-w-0 flex-1 rounded-[10px] border border-[var(--ds-border-default)] bg-[var(--ds-bg-inset)] px-3 text-[13px] text-[var(--ds-text-primary)] placeholder:text-[var(--ds-text-placeholder)] focus:border-[var(--ds-focus-ring)] focus:outline-none"
+                className="ds-transition-fast ds-surface-inset h-9 min-w-0 flex-1 rounded-[10px] px-3 text-[13px] text-[var(--ds-text-primary)] placeholder:text-[var(--ds-text-placeholder)] focus:outline-none"
               />
               <Button
                 variant="secondary"
@@ -483,7 +471,7 @@ export function TaskDetailPanel({
           {/* Notes */}
           <Textarea
             label="Ghi chú"
-            rows={3}
+            rows={2}
             value={notesDraft}
             onChange={(e) => {
               const nextNotes = e.target.value;

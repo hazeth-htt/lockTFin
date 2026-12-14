@@ -243,10 +243,8 @@ export function DatePicker({
         aria-labelledby={!ariaLabel && label ? labelId : undefined}
         disabled={disabled}
         onClick={handleOpenToggle}
-        className={`ds-transition-fast inline-flex items-center justify-start border bg-[var(--ds-bg-inset)] text-left cursor-pointer focus:border-[var(--ds-focus-ring)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-55 ${sizeClass} ${
-          open
-            ? 'border-[var(--ds-focus-ring)]'
-            : 'border-[var(--ds-border-default)] hover:border-[var(--ds-border-strong)]'
+        className={`ds-transition-fast ds-surface-inset inline-flex items-center justify-start text-left cursor-pointer focus:outline-none disabled:cursor-not-allowed disabled:opacity-55 ${sizeClass} ${
+          open ? '!bg-[var(--ds-bg-surface)] !shadow-[var(--ds-shadow-inset-focus)]' : ''
         } ${className}`}
       >
         <Icon
@@ -280,7 +278,7 @@ export function DatePicker({
               width: `${POPOVER_WIDTH}px`,
               visibility: coords ? 'visible' : 'hidden',
             }}
-            className="z-[60] rounded-[14px] border border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-elevated)] p-3 shadow-[var(--ds-shadow-popover)]"
+            className="z-[60] rounded-[14px] bg-[var(--ds-bg-surface-elevated)] p-3 shadow-[var(--ds-shadow-popover)]"
           >
             {/* Month Header */}
             <div className="mb-2.5 flex items-center justify-between gap-2">

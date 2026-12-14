@@ -8,7 +8,6 @@ import {
   DropdownMenu,
   Icon,
   LayeredSurface,
-  ProgressBar,
   SegmentedControl,
   TextInput,
   projectAccentPalette,
@@ -332,17 +331,11 @@ export function ProjectsWorkspace({
                   </div>
                 }
                 footer={
-                  <div className="flex items-center justify-between text-[12px] font-semibold text-[var(--mesh-fg)]">
-                    <span className="inline-flex items-center gap-1">
-                      <span>Xem dự án</span>
-                      <Icon name="chevron-right" size="xs" tone="inherit" />
-                    </span>
-                    {projPhases.length > 0 && (
-                      <span className="text-[11px] font-medium text-[var(--mesh-fg)] opacity-85">
-                        {projPhases.length} giai đoạn
-                      </span>
-                    )}
-                  </div>
+                  projPhases.length > 0 ? (
+                    <div className="flex items-center justify-end text-[11px] font-medium text-[var(--mesh-fg)] opacity-85">
+                      <span>{projPhases.length} giai đoạn</span>
+                    </div>
+                  ) : undefined
                 }
               >
                 {hasInnerContent ? (
@@ -360,26 +353,39 @@ export function ProjectsWorkspace({
                       </div>
                     )}
 
-                    {/* Overall Progress */}
-                    {projProgress.total > 0 && (
-                      <div>
-                        <ProgressBar
-                          value={projProgress.completed}
-                          max={projProgress.total}
-                          size="sm"
-                          customColor="var(--mesh-progress-fill)"
-                          customTrackColor="var(--mesh-progress-track)"
-                        />
-                        <div className="mt-1 flex items-center justify-between text-[11px] tabular-nums">
-                          <span className="text-[var(--ds-text-muted)]">
-                            {projProgress.completed}/{projProgress.total} công việc
-                          </span>
-                          <span className="font-semibold text-[var(--ds-text-primary)]">
-                            {projProgress.percent}%
-                          </span>
+                    {/* Segmented Overall Progress */}
+                    {projProgress.total > 0 && (() => {
+                      const segmentCount = Math.min(projProgress.total, 20);
+                      const filledCount =
+                        projProgress.total <= 20
+                          ? projProgress.completed
+                          : Math.round((projProgress.completed / projProgress.total) * segmentCount);
+                      return (
+                        <div
+                          role="progressbar"
+                          aria-label={`${projProgress.completed}/${projProgress.total} công việc (${projProgress.percent}%)`}
+                          aria-valuenow={projProgress.completed}
+                          aria-valuemin={0}
+                          aria-valuemax={projProgress.total}
+                          title={`${projProgress.completed}/${projProgress.total} công việc (${projProgress.percent}%)`}
+                          className="flex w-full items-center gap-1"
+                        >
+                          {Array.from({ length: segmentCount }).map((_, idx) => (
+                            <span
+                              key={idx}
+                              aria-hidden="true"
+                              className="h-[6px] flex-1 rounded-full transition-colors"
+                              style={{
+                                backgroundColor:
+                                  idx < filledCount
+                                    ? 'var(--mesh-progress-fill)'
+                                    : 'var(--mesh-progress-track)',
+                              }}
+                            />
+                          ))}
                         </div>
-                      </div>
-                    )}
+                      );
+                    })()}
 
                     {/* Conditional Natural Warnings Only */}
                     {(hasOverduePhase || hasCompressedPhase) && (

@@ -48,7 +48,7 @@ export function NavigationRail<T extends string>({
   return (
     <aside
       aria-label={ariaLabel}
-      className="hidden w-[54px] shrink-0 flex-col items-center justify-between border-r border-[var(--ds-border-default)] bg-[var(--ds-bg-surface)] py-3 lg:flex"
+      className="hidden w-[54px] shrink-0 flex-col items-center justify-between border-r border-[var(--ds-border-subtle)] bg-[var(--ds-bg-canvas)] py-3 lg:flex"
     >
       <div className="flex flex-col items-center gap-3">
         {topSlot && <div className="flex items-center justify-center">{topSlot}</div>}
@@ -71,8 +71,8 @@ export function NavigationRail<T extends string>({
               title={tooltip}
               className={`ds-transition-fast flex h-9 w-9 items-center justify-center rounded-[12px] cursor-pointer ${
                 isActive
-                  ? 'bg-[var(--ds-bg-selected)] text-[var(--ds-text-primary)]'
-                  : 'text-[var(--ds-text-muted)] hover:bg-[var(--ds-bg-selected)]/60 hover:text-[var(--ds-text-primary)]'
+                  ? 'ds-surface-interactive-sm text-[var(--ds-text-primary)]'
+                  : 'text-[var(--ds-text-muted)] hover:bg-[var(--ds-bg-inset)] hover:text-[var(--ds-text-primary)]'
               }`}
             >
               <Icon name={item.icon} size="md" tone="inherit" />

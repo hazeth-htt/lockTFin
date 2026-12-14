@@ -400,7 +400,12 @@ export function DailyWorkspace({
       </div>
 
       {/* 2. Compact Weekly Calendar */}
-      <Card padding="none" radius="lg" className="shrink-0 px-2.5 py-2 sm:px-3 sm:py-2.5">
+      <Card
+        variant="secondary"
+        padding="none"
+        radius="lg"
+        className="shrink-0 px-2.5 py-2 sm:px-3 sm:py-2.5"
+      >
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
             <button
@@ -460,9 +465,9 @@ export function DailyWorkspace({
                     <span
                       className={`ds-transition-fast inline-flex h-8 w-8 items-center justify-center rounded-full text-[13px] tabular-nums ${
                         isSelected
-                          ? 'bg-[var(--ds-accent-strong)] font-semibold text-[var(--ds-accent-foreground)]'
+                          ? 'ds-surface-interactive-primary font-semibold'
                           : isToday
-                            ? 'ring-1.5 ring-[var(--ds-accent-primary)] bg-[var(--ds-accent-soft)] font-semibold text-[var(--ds-accent-text)]'
+                            ? 'bg-[var(--ds-bg-selected)] font-semibold text-[var(--ds-text-primary)]'
                             : 'font-medium text-[var(--ds-text-primary)]'
                       }`}
                     >

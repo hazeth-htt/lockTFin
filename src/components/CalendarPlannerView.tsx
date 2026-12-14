@@ -121,7 +121,7 @@ export function CalendarPlannerView({
           </span>
         </div>
 
-        <Card padding="sm" radius="lg" className="lg:p-5">
+        <Card padding="sm" radius="lg" className="border-0 shadow-none lg:p-4">
           <CalendarGrid
             monthLabel={formatDisplayMonth(monthKey)}
             cells={monthGridData}

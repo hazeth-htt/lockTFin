@@ -255,12 +255,12 @@ export function Select({
             if (!isDisabled) setOpen((v) => !v);
           }}
           onKeyDown={handleTriggerKeyDown}
-          className={`ds-transition-fast flex h-9.5 w-full items-center justify-between gap-2 rounded-[10px] border bg-[var(--ds-bg-inset)] pl-3 pr-2.5 text-left text-[13.5px] cursor-pointer focus:border-[var(--ds-focus-ring)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`ds-transition-fast ds-surface-inset flex h-9.5 w-full items-center justify-between gap-2 rounded-[10px] pl-3 pr-2.5 text-left text-[13.5px] cursor-pointer focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
             error
-              ? 'border-[var(--ds-status-danger)]'
+              ? '!shadow-[inset_0_0_0_1px_var(--ds-status-danger)]'
               : open
-                ? 'border-[var(--ds-focus-ring)]'
-                : 'border-[var(--ds-border-default)] hover:border-[var(--ds-border-strong)]'
+                ? '!bg-[var(--ds-bg-surface)] !shadow-[var(--ds-shadow-inset-focus)]'
+                : ''
           } ${className}`}
         >
           <span
@@ -298,7 +298,7 @@ export function Select({
                 maxHeight: coords ? `${coords.maxHeight}px` : undefined,
                 visibility: coords ? 'visible' : 'hidden',
               }}
-              className="z-[60] overflow-y-auto rounded-[14px] border border-[var(--ds-border-default)] bg-[var(--ds-bg-surface-elevated)] p-1.5 shadow-[var(--ds-shadow-popover)]"
+              className="z-[60] overflow-y-auto rounded-[14px] bg-[var(--ds-bg-surface-elevated)] p-1.5 shadow-[var(--ds-shadow-popover)]"
             >
               {options.length === 0 ? (
                 <div className="px-2.5 py-2 text-[13px] text-[var(--ds-text-muted)]">

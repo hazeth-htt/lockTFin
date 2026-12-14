@@ -21,8 +21,8 @@ export function Textarea({ label, error, id, className = '', ...rest }: Textarea
       )}
       <textarea
         id={inputId}
-        className={`ds-transition-fast w-full rounded-[12px] border bg-[var(--ds-bg-surface-secondary)] px-3.5 py-2.5 text-[14px] text-[var(--ds-text-primary)] placeholder:text-[var(--ds-text-placeholder)] focus:border-[var(--ds-accent-primary)] focus:bg-[var(--ds-bg-surface)] focus:outline-none ${
-          error ? 'border-[var(--ds-status-danger)]' : 'border-[var(--ds-border-default)]'
+        className={`ds-transition-fast ds-surface-inset w-full rounded-[12px] px-3.5 py-2.5 text-[14px] text-[var(--ds-text-primary)] placeholder:text-[var(--ds-text-placeholder)] focus:outline-none ${
+          error ? '!shadow-[inset_0_0_0_1px_var(--ds-status-danger)]' : ''
         } ${className}`}
         {...rest}
       />

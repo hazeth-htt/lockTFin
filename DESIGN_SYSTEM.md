@@ -1,19 +1,19 @@
-# LOCK TF IN — Editorial Minimalism Design System
+# LOCK TF IN — Clean White-Based Minimal Design System
 
-> **Visual Identity:** Editorial Minimalism · Warm Neutral Surfaces · Muted Solid Project Tones · Libertinus Serif & Functional Typography · Native macOS & Multi-device Productivity UI · WCAG 2.2 AA
+> **Visual Identity:** Clean White Minimalism · Pure White Foundation (`#FFFFFF`) · Whisper-Subtle Borders · Muted Pastel Project Identity · Single System Sans Typography · Streamline Flex Flat Duotone Icons · Light & Dark Mode · WCAG 2.2 AA
 
 ---
 
 ## 1. Design Philosophy & Principles
 
-LOCK TF IN is designed to feel like a calm, mature digital personal planner—personality through typography, identity through restrained solid color, hierarchy through layered composition, quality through simplicity.
+LOCK TF IN is designed to feel bright, calm, airy, and modern — hierarchy through whitespace, typography, and soft tonal surfaces rather than boxed-in outlines.
 
-1. **Simplicity:** Every element must serve a clear functional purpose. Zero decorative mesh gradients, linear gradients, colored drop shadows, ambient glows, or redundant micro-labels.
-2. **Visual Hierarchy:** Guide attention through editorial typography (`Libertinus Serif`), warm neutral surface contrast, and clean layered composition rather than competing bright fills or heavy drop shadows.
-3. **Consistency:** Shared primitives (`src/design-system/`) enforce uniform sizing, nested corner geometry, focus rings, and high-contrast neutral interaction controls across every screen and modal.
-4. **Progressive Disclosure:** Show essential task/phase summary first; reveal inline editing, rescheduling, phase navigation, and schedule notices on demand.
-5. **Content Efficiency:** Keep labels concise in Vietnamese and English with clean truncation, subtle project dots, and unambiguous metadata.
-6. **Native Feel:** Preserve macOS Tauri window dragging (`data-tauri-drag-region`) and traffic-light clearance (`pl-22`), crisp keyboard shortcuts (`⌘K`, `Escape`), independent scrolling, and persistent Quick Add.
+1. **White as Primary Foundation:** Pure white (`#FFFFFF`) canvas and primary surfaces with whisper-soft neutral tints (`#F7F7F8`, `#F4F4F6`) only where functional grouping is needed.
+2. **Less Border, Less Framing:** Avoid visible gray strokes around cards, inputs, and containers. Rely on spacing, surface contrast, typography, and soft elevation instead of double-layer outlines.
+3. **Restrained Project Color:** Muted pastel tints (`amber`, `emerald`, `sky`, `rose`, `violet`) identify projects without heavy borders or decorative gradients. Primary interaction ink stays high-contrast neutral (`#18181B` on Light, `#ECEBE5` on Dark).
+4. **Consistency:** Shared primitives (`src/design-system/`) enforce uniform sizing, radius scale, borderless soft-fill controls, focus rings, and iconography across desktop and mobile.
+5. **Progressive Disclosure:** Show essential summary first; reveal inline details, checklists, rescheduling, and secondary actions on demand.
+6. **Single Crisp Typeface:** Native system sans (`-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif`) for universal Vietnamese, English, and Japanese legibility without mixed font jitter.
 
 ---
 
@@ -25,39 +25,42 @@ Tokens are layered into **Primitives** (`primitives.ts`), **Semantic Tokens** (`
 
 | Role | CSS Variable | Light Default | Dark Theme |
 | :--- | :--- | :--- | :--- |
-| Canvas background | `--ds-bg-canvas` | `#F0EFEB` | `#181917` |
-| Workspace background | `--ds-bg-workspace` | `#F0EFEB` | `#181917` |
-| Primary surface | `--ds-bg-surface` | `#F8F7F4` | `#222320` |
+| Canvas background | `--ds-bg-canvas` | `#FFFFFF` | `#181917` |
+| Workspace background | `--ds-bg-workspace` | `#FFFFFF` | `#181917` |
+| Primary surface | `--ds-bg-surface` | `#FFFFFF` | `#222320` |
 | Elevated surface | `--ds-bg-surface-elevated` | `#FFFFFF` | `#2F322D` |
-| Inset / secondary surface | `--ds-bg-inset` | `#EAE8E2` | `#1B1C19` |
-| Control / hover surface | `--ds-bg-control` | `#E5E3DD` | `#2A2C28` |
-| Selected surface | `--ds-bg-selected` | `#DDDAD2` | `#3C3F39` |
-| Primary text | `--ds-text-primary` | `#292B28` | `#F1F0EC` |
-| Secondary / muted text | `--ds-text-secondary` | `#62655E` | `#B6B8B1` |
-| Placeholder / faint text | `--ds-text-placeholder` | `#7A7D76` | `#9A9D96` |
-| Default border | `--ds-border-default` | `#DDDBD4` | `#363833` |
-| Primary interaction ink | `--ds-accent-strong` | `#292B28` | `#F1F0EC` |
-| On-primary ink | `--ds-accent-foreground` | `#FFFFFF` | `#181917` |
-| Focus ring | `--ds-focus-ring` | `#557E99` | `#89B0C9` |
-| Success | `--ds-status-success` | `#3D6E52` | `#8CC2A1` |
-| Warning | `--ds-status-warning` | `#8F6526` | `#DFB674` |
-| Danger | `--ds-status-danger` | `#A6464C` | `#E3969B` |
+| Secondary surface | `--ds-bg-surface-secondary` | `#F7F7F8` | `#1B1C19` |
+| Inset / control fill | `--ds-bg-inset` | `#F4F4F6` | `#1B1C19` |
+| Control surface | `--ds-bg-control` | `#F2F2F4` | `#2A2C28` |
+| Hover surface | `--ds-bg-surface-hover` | `#EEEEEF` | `#353833` |
+| Selected surface | `--ds-bg-selected` | `#ECECEF` | `#3C3F39` |
+| Primary text | `--ds-text-primary` | `#18181B` | `#F1F0EC` |
+| Secondary text | `--ds-text-secondary` | `#52525B` | `#B6B8B1` |
+| Muted text | `--ds-text-muted` | `#71717A` | `#B6B8B1` |
+| Placeholder / faint text | `--ds-text-placeholder` | `#A1A1AA` | `#9A9D96` |
+| Subtle border | `--ds-border-subtle` | `rgba(24,24,27,0.05)` | `#2C2E2A` |
+| Default border | `--ds-border-default` | `rgba(24,24,27,0.07)` | `#363833` |
+| Strong border | `--ds-border-strong` | `rgba(24,24,27,0.14)` | `#4A4D46` |
+| Primary interaction ink | `--ds-accent-strong` | `#18181B` | `#ECEBE5` |
+| On-primary ink | `--ds-accent-foreground` | `#FFFFFF` | `#1E201D` |
+| Focus ring | `--ds-focus-ring` | `rgba(24,24,27,0.28)` | `#8FB8D4` |
+| Success | `--ds-status-success` | `#2F6B4B` | `#9BC9AB` |
+| Warning | `--ds-status-warning` | `#8F5C17` | `#E2B878` |
+| Danger | `--ds-status-danger` | `#B53D45` | `#E49AA0` |
 
-> **Interaction Color Strategy:** Primary actions use high-contrast warm charcoal (`#292B28` on Light, `#F1F0EC` on Dark) so buttons stay calm and legible across all project surfaces. Project colors are reserved strictly for project identity.
+> **Interaction Color Strategy:** Primary actions use high-contrast neutral ink (`#18181B` on Light, `#ECEBE5` on Dark) so buttons stay calm and legible across all surfaces. Project colors are reserved strictly for project identity.
 
-### 2.2 Typography Scale (`typography.ts` & `fonts.css`)
+### 2.2 Typography Scale (`typography.ts` & `src/index.css`)
 
-- **Display / Editorial Stack (`--ds-font-display` / `font-display`):** `"Libertinus Serif", Georgia, "Times New Roman", serif` — locally bundled official upstream **Libertinus Serif v7.051** WOFF2 (`400`, `600`, `700`, SIL OFL-1.1, stored in `src/assets/fonts/libertinus-serif/`). Full Latin and Vietnamese Unicode diacritic support (verified with NFC & NFD Vietnamese strings including `ệ`, `ậ`, `ễ`, `Đ`, `ư`, `ơ`).
-- **Functional Stack (`--ds-font-functional` / `font-sans`):** `"Lohit Bengali", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif` — locally bundled official **Lohit Bengali** TTF (`400`, SIL OFL-1.1, stored in `src/assets/fonts/lohit-bengali/`) scoped to `unicode-range: U+0964-0965, U+0981-09FB, U+200C-200D, U+20B9, U+25CC`. Because Lohit Bengali maps only Bengali script (`92` Bengali codepoints, `0/68` Vietnamese diacritics, no Latin alphabet), Bengali runs render natively in Lohit Bengali while complete Latin/Vietnamese/Japanese runs render consistently in the system sans fallback without mixed per-character font substitution.
-- **Zero External Font CDNs:** All fonts are locally bundled with `font-display: swap` for offline consistency across Tauri macOS, Web, and iPhone PWA.
+- **Unified System Sans (`--ds-font-display` / `--ds-font-functional`):** `-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif` — crisp native rendering across macOS, iOS, Web, Vietnamese diacritics, and CJK text.
 
 | Role | Font Family | Size | Weight | Line Height | Tracking |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Brand | Display (`Libertinus Serif`) | `19px` | `600` | `1.15` | `-0.015em` |
-| Page title | Display (`Libertinus Serif`) | `28px` | `600` | `1.15` | `-0.020em` |
-| Section title | Display (`Libertinus Serif`) | `20px` | `600` | `1.20` | `-0.010em` |
-| Project title | Display (`Libertinus Serif`) | `18px` | `600` | `1.20` | `-0.010em` |
-| Phase title | Display (`Libertinus Serif`) | `17–20px` | `600` | `1.25` | `-0.010em` |
+| Brand | System Sans | `19px` | `600` | `1.15` | `-0.015em` |
+| Page title | System Sans | `28px` | `600` | `1.15` | `-0.020em` |
+| Section title | System Sans | `20px` | `600` | `1.20` | `-0.010em` |
+| Project title | System Sans | `18px` | `600` | `1.20` | `-0.010em` |
+| Phase title | System Sans | `17–20px` | `600` | `1.25` | `-0.010em` |
 | Dialog title | Display (`Libertinus Serif`) | `21px` | `600` | `1.20` | `-0.015em` |
 | Task title / Body | Functional | `14px` | `400–500` | `1.45–1.50` | `0em` |
 | Buttons & Nav | Functional | `13–14px` | `500` | `1.30–1.40` | `0em` |

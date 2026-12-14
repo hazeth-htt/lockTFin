@@ -22,56 +22,107 @@
   --ds-font-functional: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
   --ds-font-functional-vi: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
 
-  /* Surface hierarchy */
-  --ds-bg-canvas: #f0efeb;
-  --ds-bg-workspace: #f0efeb;
-  --ds-bg-surface: #f8f7f4;
+  /* Surface hierarchy — Clean white-based minimal foundation */
+  --ds-bg-canvas: #ffffff;
+  --ds-bg-workspace: #ffffff;
+  --ds-bg-surface: #ffffff;
   --ds-bg-surface-elevated: #ffffff;
-  --ds-bg-surface-secondary: #eae8e2;
-  --ds-bg-inset: #eae8e2;
-  --ds-bg-control: #e5e3dd;
-  --ds-bg-surface-hover: #e5e3dd;
-  --ds-bg-selected: #dfddd6;
+  --ds-bg-surface-secondary: #f7f7f8;
+  --ds-bg-inset: #f4f4f6;
+  --ds-bg-control: #f2f2f4;
+  --ds-bg-surface-hover: #eeeeef;
+  --ds-bg-selected: #ececef;
 
   /* Ink & typography */
-  --ds-text-primary: #292b28;
-  --ds-text-secondary: #62655e;
-  --ds-text-muted: #62655e;
-  --ds-text-faint: #787b74;
-  --ds-text-placeholder: #787b74;
+  --ds-text-primary: #18181b;
+  --ds-text-secondary: #52525b;
+  --ds-text-muted: #71717a;
+  --ds-text-faint: #a1a1aa;
+  --ds-text-placeholder: #a1a1aa;
 
-  /* Borders & dividers */
-  --ds-border-default: #dddbd4;
-  --ds-border-subtle: #e7e5df;
-  --ds-border-strong: #c8c5bc;
+  /* Borders & dividers — whisper-subtle */
+  --ds-border-default: rgba(24, 24, 27, 0.07);
+  --ds-border-subtle: rgba(24, 24, 27, 0.05);
+  --ds-border-strong: rgba(24, 24, 27, 0.14);
 
   /* Interaction strategy: restrained high-contrast neutral ink */
-  --ds-accent-primary: #292b28;
-  --ds-accent-strong: #292b28;
-  --ds-accent-hover: #1e201d;
-  --ds-accent-soft: #dfddd6;
-  --ds-accent-text: #292b28;
+  --ds-accent-primary: #18181b;
+  --ds-accent-strong: #18181b;
+  --ds-accent-hover: #09090b;
+  --ds-accent-soft: #f1f1f4;
+  --ds-accent-text: #18181b;
   --ds-accent-foreground: #ffffff;
 
   /* Semantic status */
-  --ds-status-success: #3e6b52;
-  --ds-status-success-soft: #e7f0ea;
-  --ds-status-warning: #8a5e22;
-  --ds-status-warning-soft: #f5ecdc;
-  --ds-status-danger: #9e4248;
-  --ds-status-danger-soft: #f6e7e8;
-  --ds-status-info: #4b678a;
-  --ds-status-info-soft: #e8eef4;
+  --ds-status-success: #2f6b4b;
+  --ds-status-success-soft: #edf7f1;
+  --ds-status-warning: #8f5c17;
+  --ds-status-warning-soft: #fbf4e6;
+  --ds-status-danger: #b53d45;
+  --ds-status-danger-soft: #fcedee;
+  --ds-status-info: #3a648a;
+  --ds-status-info-soft: #eef4fa;
 
   /* Focus & overlays */
-  --ds-focus-ring: #557e99;
-  --ds-overlay-backdrop: rgba(25, 27, 24, 0.34);
+  --ds-focus-ring: rgba(24, 24, 27, 0.28);
+  --ds-overlay-backdrop: rgba(15, 15, 18, 0.28);
 
-  /* Minimal neutral elevation (no colored shadows) */
-  --ds-shadow-surface: 0 1px 2px rgba(41, 43, 40, 0.04);
-  --ds-shadow-floating: 0 3px 10px rgba(41, 43, 40, 0.07);
-  --ds-shadow-popover: 0 8px 22px rgba(41, 43, 40, 0.10);
-  --ds-shadow-dialog: 0 16px 36px rgba(41, 43, 40, 0.14);
+  /* Interactive surface fills */
+  --ds-bg-interactive: rgb(249 249 249 / 90%);
+  --ds-bg-interactive-hover: rgb(252 252 252 / 96%);
+  --ds-bg-interactive-active: rgb(242 242 244 / 95%);
+
+  /* 5-tier semantic elevation: Flat, Inset, Informational, Interactive, Floating, Overlay */
+  --ds-shadow-flat: none;
+  --ds-shadow-surface: none;
+  --ds-shadow-inset:
+    inset 0 1px 2px rgb(0 0 0 / 4%),
+    inset 0 0 0 1px rgb(0 0 0 / 5%);
+  --ds-shadow-inset-focus:
+    0 0 0 2px var(--ds-focus-ring),
+    inset 0 0 0 1px rgb(0 0 0 / 8%);
+  --ds-shadow-informational: inset 0 0 0 1px rgb(0 0 0 / 8%);
+  --ds-shadow-interactive:
+    0 1px 1.1px rgb(0 0 0 / 5%),
+    0 0 0 1px rgb(0 0 0 / 3%),
+    0 4px 10px -4px rgb(0 0 0 / 18%),
+    inset 0 1px 4px rgb(255 255 255 / 35%);
+  --ds-shadow-interactive-hover:
+    0 1px 1.5px rgb(0 0 0 / 6%),
+    0 0 0 1px rgb(0 0 0 / 5%),
+    0 5px 12px -4px rgb(0 0 0 / 22%),
+    inset 0 1px 4px rgb(255 255 255 / 55%);
+  --ds-shadow-interactive-active:
+    0 0 0 1px rgb(0 0 0 / 5%),
+    inset 0 1px 2px rgb(0 0 0 / 8%);
+  --ds-shadow-interactive-sm:
+    0 1px 1px rgb(0 0 0 / 5%),
+    0 0 0 1px rgb(0 0 0 / 3%),
+    0 2px 6px -2px rgb(0 0 0 / 14%),
+    inset 0 1px 2px rgb(255 255 255 / 45%);
+  --ds-shadow-interactive-primary:
+    0 1px 1.5px rgb(0 0 0 / 14%),
+    0 0 0 1px rgb(0 0 0 / 8%),
+    0 4px 10px -4px rgb(0 0 0 / 32%),
+    inset 0 1px 1px rgb(255 255 255 / 16%);
+  --ds-shadow-interactive-primary-hover:
+    0 1px 2px rgb(0 0 0 / 18%),
+    0 0 0 1px rgb(0 0 0 / 10%),
+    0 6px 14px -4px rgb(0 0 0 / 38%),
+    inset 0 1px 1px rgb(255 255 255 / 22%);
+  --ds-shadow-floating:
+    0 2px 6px -1px rgb(0 0 0 / 6%),
+    0 0 0 1px rgb(0 0 0 / 4%),
+    0 8px 20px -6px rgb(0 0 0 / 12%);
+  --ds-shadow-popover:
+    0 2px 6px -1px rgb(0 0 0 / 6%),
+    0 0 0 1px rgb(0 0 0 / 5%),
+    0 12px 28px -6px rgb(0 0 0 / 14%),
+    inset 0 1px 0 rgb(255 255 255 / 60%);
+  --ds-shadow-dialog:
+    0 0 0 1px rgb(0 0 0 / 5%),
+    0 22px 52px -12px rgb(0 0 0 / 18%),
+    0 6px 16px -4px rgb(0 0 0 / 8%);
 
   /* Geometry */
   --ds-r-xs: 7px;
@@ -143,10 +194,60 @@
   --ds-focus-ring: #8fb8d4;
   --ds-overlay-backdrop: rgba(10, 11, 10, 0.62);
 
-  --ds-shadow-surface: 0 1px 2px rgba(0, 0, 0, 0.22);
-  --ds-shadow-floating: 0 4px 12px rgba(0, 0, 0, 0.28);
-  --ds-shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.36);
-  --ds-shadow-dialog: 0 18px 40px rgba(0, 0, 0, 0.48);
+  --ds-bg-interactive: rgb(46 48 44 / 92%);
+  --ds-bg-interactive-hover: rgb(55 58 53 / 96%);
+  --ds-bg-interactive-active: rgb(38 40 36 / 95%);
+
+  --ds-shadow-flat: none;
+  --ds-shadow-surface: none;
+  --ds-shadow-inset:
+    inset 0 1px 2px rgb(0 0 0 / 28%),
+    inset 0 0 0 1px rgb(255 255 255 / 6%);
+  --ds-shadow-inset-focus:
+    0 0 0 2px var(--ds-focus-ring),
+    inset 0 0 0 1px rgb(255 255 255 / 12%);
+  --ds-shadow-informational: inset 0 0 0 1px rgb(255 255 255 / 9%);
+  --ds-shadow-interactive:
+    0 1px 1.5px rgb(0 0 0 / 28%),
+    0 0 0 1px rgb(255 255 255 / 8%),
+    0 4px 10px -4px rgb(0 0 0 / 44%),
+    inset 0 1px 0 rgb(255 255 255 / 10%);
+  --ds-shadow-interactive-hover:
+    0 1px 2px rgb(0 0 0 / 32%),
+    0 0 0 1px rgb(255 255 255 / 12%),
+    0 6px 14px -4px rgb(0 0 0 / 50%),
+    inset 0 1px 0 rgb(255 255 255 / 14%);
+  --ds-shadow-interactive-active:
+    0 0 0 1px rgb(255 255 255 / 7%),
+    inset 0 1px 2px rgb(0 0 0 / 35%);
+  --ds-shadow-interactive-sm:
+    0 1px 1px rgb(0 0 0 / 24%),
+    0 0 0 1px rgb(255 255 255 / 8%),
+    0 2px 6px -2px rgb(0 0 0 / 36%),
+    inset 0 1px 0 rgb(255 255 255 / 10%);
+  --ds-shadow-interactive-primary:
+    0 1px 1.5px rgb(0 0 0 / 25%),
+    0 0 0 1px rgb(255 255 255 / 20%),
+    0 4px 10px -4px rgb(0 0 0 / 42%),
+    inset 0 1px 1px rgb(255 255 255 / 55%);
+  --ds-shadow-interactive-primary-hover:
+    0 1px 2px rgb(0 0 0 / 30%),
+    0 0 0 1px rgb(255 255 255 / 26%),
+    0 6px 14px -4px rgb(0 0 0 / 48%),
+    inset 0 1px 1px rgb(255 255 255 / 65%);
+  --ds-shadow-floating:
+    0 2px 8px -1px rgb(0 0 0 / 30%),
+    0 0 0 1px rgb(255 255 255 / 7%),
+    0 10px 24px -6px rgb(0 0 0 / 44%);
+  --ds-shadow-popover:
+    0 2px 8px -1px rgb(0 0 0 / 34%),
+    0 0 0 1px rgb(255 255 255 / 9%),
+    0 14px 32px -6px rgb(0 0 0 / 52%),
+    inset 0 1px 0 rgb(255 255 255 / 8%);
+  --ds-shadow-dialog:
+    0 0 0 1px rgb(255 255 255 / 9%),
+    0 24px 56px -12px rgb(0 0 0 / 64%),
+    inset 0 1px 0 rgb(255 255 255 / 8%);
 
   --ds-scrollbar-thumb: rgba(241, 240, 236, 0.16);
   --ds-scrollbar-thumb-hover: rgba(241, 240, 236, 0.30);
@@ -238,16 +339,16 @@
   overflow: hidden;
   background-color: var(--mb);
   color: var(--mi);
-  border: 1px solid var(--mesh-border, var(--ds-border-default));
-  box-shadow: var(--ds-shadow-surface);
+  border: 1px solid var(--mesh-border, transparent);
   transition:
     background-color var(--ds-motion-fast) var(--ds-motion-ease),
     border-color var(--ds-motion-fast) var(--ds-motion-ease),
-    box-shadow var(--ds-motion-normal) var(--ds-motion-ease);
+    box-shadow var(--ds-motion-normal) var(--ds-motion-ease),
+    transform var(--ds-motion-fast) var(--ds-motion-ease);
 }
 
 .ds-mesh-interactive:hover {
-  border-color: var(--mesh-hover-border, var(--ds-border-strong));
+  border-color: var(--mesh-hover-border, transparent);
   box-shadow: var(--ds-shadow-floating);
 }
 
@@ -255,6 +356,55 @@
   background-color: var(--ps, var(--ds-bg-surface-elevated));
   color: var(--ds-text-primary);
   border: 1px solid var(--mesh-inner-border, transparent);
+}
+
+/* ============================================================================
+   Semantic Surface Utilities (Interactive / Inset / Informational)
+   ============================================================================ */
+
+.ds-surface-interactive {
+  background-color: var(--ds-bg-interactive);
+  box-shadow: var(--ds-shadow-interactive);
+}
+.ds-surface-interactive:hover:not(:disabled) {
+  background-color: var(--ds-bg-interactive-hover);
+  box-shadow: var(--ds-shadow-interactive-hover);
+}
+.ds-surface-interactive:active:not(:disabled) {
+  background-color: var(--ds-bg-interactive-active);
+  box-shadow: var(--ds-shadow-interactive-active);
+}
+
+.ds-surface-interactive-sm {
+  background-color: var(--ds-bg-interactive);
+  box-shadow: var(--ds-shadow-interactive-sm);
+}
+
+.ds-surface-interactive-primary {
+  background-color: var(--ds-accent-strong);
+  color: var(--ds-accent-foreground);
+  box-shadow: var(--ds-shadow-interactive-primary);
+}
+.ds-surface-interactive-primary:hover:not(:disabled) {
+  background-color: var(--ds-accent-hover);
+  box-shadow: var(--ds-shadow-interactive-primary-hover);
+}
+.ds-surface-interactive-primary:active:not(:disabled) {
+  box-shadow: var(--ds-shadow-interactive-active);
+}
+
+.ds-surface-inset {
+  background-color: var(--ds-bg-inset);
+  box-shadow: var(--ds-shadow-inset);
+}
+.ds-surface-inset:focus,
+.ds-surface-inset:focus-within {
+  background-color: var(--ds-bg-surface);
+  box-shadow: var(--ds-shadow-inset-focus);
+}
+
+.ds-surface-informational {
+  box-shadow: var(--ds-shadow-informational);
 }
 
 /* ============================================================================
