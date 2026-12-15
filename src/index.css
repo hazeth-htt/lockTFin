@@ -544,10 +544,400 @@
   .flame-tongue-l,
   .flame-tongue-r,
   .flame-core,
-  .flame-ember {
-    animation: none;
+  .flame-ember,
+  .lofi-breathe,
+  .lofi-head-idle,
+  .lofi-head-study,
+  .lofi-head-finish,
+  .lofi-stretch,
+  .lofi-blink,
+  .lofi-ear-l,
+  .lofi-ear-r,
+  .lofi-tail-sway,
+  .lofi-arm-write,
+  .lofi-arm-celebrate,
+  .lofi-arm-rest-l,
+  .lofi-arm-rest-r,
+  .lofi-page-turn,
+  .lofi-steam-a,
+  .lofi-steam-b,
+  .lofi-cloud-drift,
+  .lofi-star-soft,
+  .lofi-leaf-sway {
+    animation: none !important;
   }
   .flame-ember {
     opacity: 0;
   }
+}
+
+/* ============================================================================
+   Study Cat Companion Animations (Minimal Monochromatic Focus Choreography)
+   ============================================================================ */
+
+@keyframes lofi-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  25% {
+    transform: scale(1.008, 0.994);
+  }
+  60% {
+    transform: scale(0.994, 1.016);
+  }
+}
+
+@keyframes lofi-head-idle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  38% {
+    transform: rotate(0.8deg);
+  }
+  72% {
+    transform: rotate(-0.6deg);
+  }
+}
+
+@keyframes lofi-head-study {
+  0%,
+  100% {
+    transform: translateY(1.2px) rotate(-1.8deg);
+  }
+  45% {
+    transform: translateY(1.8px) rotate(1.1deg);
+  }
+  78% {
+    transform: translateY(1.4px) rotate(-0.4deg);
+  }
+}
+
+@keyframes lofi-head-finish {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(-2.2deg);
+  }
+  70% {
+    transform: rotate(0.7deg);
+  }
+}
+
+@keyframes lofi-stretch {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  16% {
+    transform: translateY(0.6px) scale(1.015, 0.984);
+  }
+  52% {
+    transform: translateY(-2.6px) scale(0.982, 1.036);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes lofi-blink {
+  0%,
+  91%,
+  97%,
+  100% {
+    transform: scaleY(0);
+  }
+  94% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes lofi-ear-l {
+  0%,
+  82%,
+  100% {
+    transform: rotate(0deg);
+  }
+  86% {
+    transform: rotate(-5deg);
+  }
+  91% {
+    transform: rotate(1deg);
+  }
+}
+
+@keyframes lofi-ear-r {
+  0%,
+  76%,
+  100% {
+    transform: rotate(0deg);
+  }
+  81% {
+    transform: rotate(5deg);
+  }
+  87% {
+    transform: rotate(-1deg);
+  }
+}
+
+@keyframes lofi-tail-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
+
+@keyframes lofi-arm-write {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(3.8deg);
+  }
+  45% {
+    transform: rotate(-1.6deg);
+  }
+  68% {
+    transform: rotate(3.1deg);
+  }
+  86% {
+    transform: rotate(-2.2deg);
+  }
+}
+
+@keyframes lofi-arm-rest {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(0.9deg);
+  }
+}
+
+@keyframes lofi-page-turn {
+  0%,
+  74%,
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+  77% {
+    opacity: 0.92;
+    transform: scaleX(1);
+  }
+  85% {
+    opacity: 0.96;
+    transform: scaleX(0.06);
+  }
+  92% {
+    opacity: 0.92;
+    transform: scaleX(-1);
+  }
+  96% {
+    opacity: 0;
+    transform: scaleX(-1);
+  }
+}
+
+@keyframes lofi-arm-celebrate {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  14% {
+    transform: rotate(1.8deg);
+  }
+  44% {
+    transform: rotate(-6.8deg);
+  }
+  72% {
+    transform: rotate(-1.8deg);
+  }
+}
+
+@keyframes lofi-cloud-drift {
+  0%,
+  100% {
+    transform: translateX(-8px);
+  }
+  50% {
+    transform: translateX(8px);
+  }
+}
+
+@keyframes lofi-star-soft {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes lofi-leaf-sway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes lofi-steam-a {
+  0% {
+    opacity: 0;
+    transform: translateY(3px) scaleY(0.85);
+  }
+  30% {
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.2;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-13px) scaleY(1.1);
+  }
+}
+
+@keyframes lofi-steam-b {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scaleY(0.85);
+  }
+  32% {
+    opacity: 0.45;
+  }
+  82% {
+    opacity: 0.16;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-15px) scaleY(1.12);
+  }
+}
+
+.lofi-breathe {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: lofi-breathe 5.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.lofi-head-idle {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: lofi-head-idle 7.8s ease-in-out infinite;
+}
+
+.lofi-head-study {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: lofi-head-study 6.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.lofi-head-finish {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: lofi-head-finish 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.lofi-stretch {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: lofi-stretch 2.8s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+.lofi-blink {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: lofi-blink 5.8s ease-in-out infinite;
+}
+
+.lofi-ear-l {
+  transform-box: fill-box;
+  transform-origin: 70% 85%;
+  animation: lofi-ear-l 8.7s ease-in-out infinite;
+}
+
+.lofi-ear-r {
+  transform-box: fill-box;
+  transform-origin: 30% 85%;
+  animation: lofi-ear-r 7.3s ease-in-out infinite;
+}
+
+.lofi-tail-sway {
+  transform-box: fill-box;
+  transform-origin: right bottom;
+  animation: lofi-tail-sway 9.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.lofi-arm-write {
+  transform-box: view-box;
+  transform-origin: 208px 114px;
+  animation: lofi-arm-write 3.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.lofi-arm-rest-l {
+  transform-box: view-box;
+  transform-origin: 152px 114px;
+  animation: lofi-arm-rest 7.2s ease-in-out infinite;
+}
+
+.lofi-arm-rest-r {
+  transform-box: view-box;
+  transform-origin: 208px 114px;
+  animation: lofi-arm-rest 7.8s ease-in-out 1.4s infinite;
+}
+
+.lofi-page-turn {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: lofi-page-turn 11.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.lofi-arm-celebrate {
+  transform-box: view-box;
+  transform-origin: 208px 114px;
+  animation: lofi-arm-celebrate 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.lofi-steam-a {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: lofi-steam-a 5.2s ease-out infinite;
+}
+
+.lofi-steam-b {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: lofi-steam-b 6.8s ease-out 1.9s infinite;
+}
+
+.lofi-cloud-drift {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lofi-cloud-drift 28s ease-in-out infinite;
+}
+
+.lofi-star-soft {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lofi-star-soft 4.4s ease-in-out infinite;
+}
+
+.lofi-leaf-sway {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: lofi-leaf-sway 8.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
 }

@@ -18,6 +18,8 @@ import cloudSvg from './assets/cloud.svg?raw';
 import desktopSvg from './assets/desktop.svg?raw';
 import downloadSvg from './assets/download.svg?raw';
 import editSvg from './assets/edit.svg?raw';
+import eyeOffSvg from './assets/eye-off.svg?raw';
+import eyeSvg from './assets/eye.svg?raw';
 import folderSvg from './assets/folder.svg?raw';
 import homeSvg from './assets/home.svg?raw';
 import infoSvg from './assets/info.svg?raw';
@@ -381,6 +383,24 @@ export const ICON_REGISTRY: Record<IconName, IconRegistryEntry> = {
     figmaSymbolName: 'Moon',
     keywords: ['moon', 'dark mode', 'night', 'theme'],
     rawSvg: moonSvg,
+  },
+  eye: {
+    name: 'eye',
+    label: 'Show Password',
+    category: 'Interface Controls',
+    figmaNodeId: '2165:7001',
+    figmaSymbolName: 'View',
+    keywords: ['eye', 'show', 'password', 'visible'],
+    rawSvg: eyeSvg,
+  },
+  'eye-off': {
+    name: 'eye-off',
+    label: 'Hide Password',
+    category: 'Interface Controls',
+    figmaNodeId: '2165:7002',
+    figmaSymbolName: 'View_hide',
+    keywords: ['eye-off', 'hide', 'password', 'secret'],
+    rawSvg: eyeOffSvg,
   },
 };
 

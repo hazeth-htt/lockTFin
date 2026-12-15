@@ -436,21 +436,22 @@ export function ProjectWorkspace({
 
       {/* 2. Progressive Navigation on Mobile / Two Independent Scrollable Columns on Desktop */}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[270px_minmax(0,1fr)]">
-        {/* Left Column: Vertical Phase Navigation */}
+        {/* Left Column: Vertical Phase Roadmap Navigation */}
         <Card
+          variant="secondary"
           padding="none"
           radius="lg"
           className={`flex-col overflow-hidden lg:flex lg:min-h-0 ${
             mobileView === 'phases' ? 'flex' : 'hidden'
           }`}
         >
-          <div className="flex shrink-0 items-center justify-between border-b border-[var(--ds-border-subtle)] px-3.5 py-2.5">
+          <div className="flex shrink-0 items-center justify-between gap-2 px-3.5 pt-3 pb-2">
             <h3 className="font-display text-[17px] font-semibold leading-[1.2] text-[var(--ds-text-primary)]">
               Giai đoạn
             </h3>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto p-2">
+          <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2.5">
             {projPhases.length === 0 ? (
               <div className="px-3 py-6 text-center">
                 <p className="text-[13px] text-[var(--ds-text-muted)]">
@@ -463,12 +464,26 @@ export function ProjectWorkspace({
                 />
               </div>
             ) : (
-              <div className="flex flex-col gap-1">
-                {projPhases.map((phase) => {
+              <div className="flex flex-col gap-1.5">
+                {projPhases.map((phase, index) => {
                   const active = selectedPhase?.id === phase.id;
                   const phaseTasks = projTasks.filter((t) => t.phaseId === phase.id);
                   const prog = calculateProgress(phaseTasks);
                   const density = getPhaseWorkloadDensity(phase, projTasks, todayKey);
+                  const isCompleted = prog.total > 0 && prog.completed === prog.total;
+                  const isCurrentWindow =
+                    phase.startDate <= todayKey && phase.endDate >= todayKey;
+                  const isFirst = index === 0;
+                  const isLast = index === projPhases.length - 1;
+                  const dateLabel =
+                    phase.startDate === phase.endDate
+                      ? formatShortDate(phase.startDate)
+                      : `${formatShortDate(phase.startDate)} – ${formatShortDate(phase.endDate)}`;
+                  const segmentCount = Math.min(prog.total, 14);
+                  const filledCount =
+                    prog.total <= 14
+                      ? prog.completed
+                      : Math.round((prog.completed / prog.total) * segmentCount);
 
                   return (
                     <button
@@ -479,70 +494,114 @@ export function ProjectWorkspace({
                         setMobileView('phase-detail');
                       }}
                       aria-current={active ? 'page' : undefined}
-                      style={
+                      style={projectMeshVars}
+                      className={`ds-transition-fast group relative flex w-full items-stretch gap-2.5 rounded-[14px] px-3 py-2.5 text-left cursor-pointer ${
                         active
-                          ? {
-                              ...projectMeshVars,
-                              backgroundColor: 'var(--ds-bg-selected)',
-                            }
-                          : undefined
-                      }
-                      className={`ds-transition-fast flex w-full flex-col gap-1 rounded-[12px] border border-transparent px-3 py-2 text-left cursor-pointer ${
-                        active
-                          ? ''
-                          : 'hover:bg-[var(--ds-bg-inset)]'
+                          ? 'ds-surface-interactive-sm'
+                          : 'bg-transparent hover:bg-[var(--ds-bg-surface)]/70'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`truncate text-[13px] ${
-                            active
-                              ? 'font-semibold text-[var(--ds-text-primary)]'
-                              : 'font-medium text-[var(--ds-text-primary)]'
-                          }`}
-                        >
-                          {phase.title}
-                        </span>
-                        {(density.isOverdue || density.isCompressed) && (
-                          <span className="inline-flex shrink-0 items-center gap-1">
-                            <span
-                              aria-hidden="true"
-                              title={density.isOverdue ? 'Chậm dự kiến' : 'Khối lượng cao'}
-                              className={`h-2 w-2 rounded-full ${
-                                density.isOverdue
-                                  ? 'bg-[var(--ds-status-danger)]'
-                                  : 'bg-[var(--ds-status-warning)]'
-                              }`}
-                            />
-                            <span className="sr-only">
-                              {density.isOverdue ? 'Chậm dự kiến' : 'Khối lượng cao'}
-                            </span>
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center justify-between text-[11px] tabular-nums text-[var(--ds-text-muted)]">
-                        <span>
-                          {formatShortDate(phase.startDate)} – {formatShortDate(phase.endDate)}
-                        </span>
-                        {prog.total > 0 && (
-                          <span>
-                            {prog.completed}/{prog.total}
-                          </span>
-                        )}
-                      </div>
-
-                      {prog.total > 0 && (
-                        <div className="pt-0.5">
-                          <ProgressBar
-                            value={prog.completed}
-                            max={prog.total}
-                            size="sm"
-                            customColor={active ? 'var(--mesh-progress-fill)' : palette.dot}
-                            customTrackColor={active ? 'var(--mesh-progress-track)' : undefined}
+                      {/* Mini Timeline Indicator */}
+                      <div className="relative flex w-4 shrink-0 flex-col items-center pt-0.5">
+                        {!isFirst && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute -top-3.5 bottom-[calc(100%-6px)] w-[1.5px] bg-[var(--ds-border-strong)]/45"
                           />
+                        )}
+                        {!isLast && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute top-[18px] -bottom-4 w-[1.5px] bg-[var(--ds-border-strong)]/45"
+                          />
+                        )}
+
+                        {isCompleted ? (
+                          <span
+                            aria-hidden="true"
+                            className="relative z-[1] flex h-4 w-4 items-center justify-center rounded-full text-white"
+                            style={{ backgroundColor: palette.dot }}
+                          >
+                            <Icon name="check" size="xs" tone="inherit" className="!h-2.5 !w-2.5" />
+                          </span>
+                        ) : active || isCurrentWindow ? (
+                          <span
+                            aria-hidden="true"
+                            className="relative z-[1] flex h-4 w-4 items-center justify-center rounded-full"
+                            style={{ backgroundColor: 'var(--mesh-tinted-soft)' }}
+                          >
+                            <span
+                              className="h-2 w-2 rounded-full"
+                              style={{ backgroundColor: palette.dot }}
+                            />
+                          </span>
+                        ) : (
+                          <span
+                            aria-hidden="true"
+                            className="relative z-[1] mt-0.5 h-3 w-3 rounded-full border-[1.5px] border-[var(--ds-border-strong)] bg-[var(--ds-bg-surface)]"
+                          />
+                        )}
+                      </div>
+
+                      {/* Phase Info & Segmented Progress */}
+                      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                        <div className="flex w-full items-center justify-between gap-2">
+                          <span
+                            className={`truncate text-[13.5px] leading-snug ${
+                              active
+                                ? 'font-semibold text-[var(--ds-text-primary)]'
+                                : 'font-medium text-[var(--ds-text-primary)]'
+                            }`}
+                          >
+                            {phase.title}
+                          </span>
+                          {(density.isOverdue || density.isCompressed) && (
+                            <span className="inline-flex shrink-0 items-center">
+                              <span
+                                aria-hidden="true"
+                                title={density.isOverdue ? 'Chậm dự kiến' : 'Khối lượng cao'}
+                                className={`h-2 w-2 rounded-full ${
+                                  density.isOverdue
+                                    ? 'bg-[var(--ds-status-danger)]'
+                                    : 'bg-[var(--ds-status-warning)]'
+                                }`}
+                              />
+                              <span className="sr-only">
+                                {density.isOverdue ? 'Chậm dự kiến' : 'Khối lượng cao'}
+                              </span>
+                            </span>
+                          )}
                         </div>
-                      )}
+
+                        <div className="flex w-full items-center justify-between gap-2 text-[11.5px] tabular-nums text-[var(--ds-text-muted)]">
+                          <span className="truncate">{dateLabel}</span>
+                          {prog.total > 0 && (
+                            <span className="shrink-0 font-medium">
+                              {prog.completed}/{prog.total}
+                            </span>
+                          )}
+                        </div>
+
+                        {prog.total > 0 && (
+                          <div
+                            aria-hidden="true"
+                            className="flex w-full items-center gap-1 pt-0.5"
+                          >
+                            {Array.from({ length: segmentCount }).map((_, idx) => (
+                              <span
+                                key={idx}
+                                className="h-[4px] flex-1 rounded-full transition-colors"
+                                style={{
+                                  backgroundColor:
+                                    idx < filledCount
+                                      ? palette.dot
+                                      : 'var(--mesh-progress-track)',
+                                }}
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     </button>
                   );
                 })}

@@ -1,14 +1,23 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import appLogo from '../assets/app-logo.png';
 import {
   Button,
   Card,
+  Checkbox,
+  Icon,
   IconButton,
   TextInput,
   useTheme,
 } from '../design-system';
 import { isTauriRuntime } from '../lib/runtime';
-import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabase';
+import {
+  getRememberMePreference,
+  getRememberedEmail,
+  getSupabaseClient,
+  isSupabaseConfigured,
+  setRememberMePreference,
+  setRememberedEmail,
+} from '../lib/supabase';
 
 const FLAME_EMBERS: Array<{ left: string; dx: string; dur: string; delay: string; size: string }> = [
   { left: '40%', dx: '-10px', dur: '3.2s', delay: '0s', size: 'h-1.5 w-1.5' },
@@ -18,13 +27,36 @@ const FLAME_EMBERS: Array<{ left: string; dx: string; dur: string; delay: string
   { left: '58%', dx: '-9px', dur: '3.5s', delay: '0.4s', size: 'h-1.5 w-1.5' },
 ];
 
-export function AuthGate() {
+export type AuthMode = 'signin' | 'signup' | 'forgot' | 'recovery';
+
+interface AuthGateProps {
+  initialMode?: AuthMode;
+  onRecoveryComplete?: () => void;
+}
+
+export function AuthGate({
+  initialMode = 'signin',
+  onRecoveryComplete,
+}: AuthGateProps) {
   const { theme, toggleTheme } = useTheme();
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
-  const [email, setEmail] = useState('');
+  const [mode, setMode] = useState<AuthMode>(initialMode);
+  const [email, setEmail] = useState(() => getRememberedEmail());
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(() => getRememberMePreference());
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ type: 'error' | 'info'; text: string } | null>(null);
+
+  useEffect(() => {
+    if (initialMode === 'recovery') {
+      setMode('recovery');
+      setPassword('');
+      setConfirmPassword('');
+      setMessage(null);
+    }
+  }, [initialMode]);
 
   const isTauri = isTauriRuntime();
 
@@ -36,16 +68,50 @@ export function AuthGate() {
     setBusy(true);
     setMessage(null);
     try {
+      const normalizedEmail = email.trim();
       if (mode === 'signin') {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        setRememberMePreference(rememberMe);
+        setRememberedEmail(rememberMe ? normalizedEmail : null);
+        const { error } = await supabase.auth.signInWithPassword({
+          email: normalizedEmail,
+          password,
+        });
         if (error) throw error;
-      } else {
-        const { error } = await supabase.auth.signUp({ email, password });
+      } else if (mode === 'signup') {
+        const { error } = await supabase.auth.signUp({
+          email: normalizedEmail,
+          password,
+        });
         if (error) throw error;
         setMessage({
           type: 'info',
           text: 'Đã tạo tài khoản! Kiểm tra email để xác nhận (nếu project bật Confirm Email), sau đó đăng nhập.',
         });
+      } else if (mode === 'forgot') {
+        const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+          redirectTo: typeof window !== 'undefined' ? window.location.origin : undefined,
+        });
+        if (error) throw error;
+        setMessage({
+          type: 'info',
+          text: 'Đã gửi liên kết đặt lại mật khẩu tới email của bạn. Hãy kiểm tra hộp thư (kể cả mục Spam).',
+        });
+      } else {
+        if (password.length < 6) {
+          throw new Error('Mật khẩu mới cần tối thiểu 6 ký tự.');
+        }
+        if (password !== confirmPassword) {
+          throw new Error('Mật khẩu xác nhận không khớp.');
+        }
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+        setPassword('');
+        setConfirmPassword('');
+        setMessage({
+          type: 'info',
+          text: 'Đã cập nhật mật khẩu mới thành công!',
+        });
+        onRecoveryComplete?.();
       }
     } catch (err) {
       setMessage({
@@ -190,28 +256,115 @@ export function AuthGate() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <TextInput
-                label="Email"
-                type="email"
-                required
-                leftIcon="mail"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                autoComplete="email"
-              />
+              {mode === 'forgot' && (
+                <div className="text-center">
+                  <h2 className="text-[16px] font-semibold text-[var(--ds-text-primary)]">
+                    Quên mật khẩu
+                  </h2>
+                  <p className="mt-1 text-[12.5px] text-[var(--ds-text-muted)]">
+                    Nhập email của bạn để nhận liên kết đặt lại mật khẩu.
+                  </p>
+                </div>
+              )}
 
-              <TextInput
-                label="Mật khẩu"
-                type="password"
-                required
-                minLength={6}
-                leftIcon="lock"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Tối thiểu 6 ký tự"
-                autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-              />
+              {mode === 'recovery' && (
+                <div className="text-center">
+                  <h2 className="text-[16px] font-semibold text-[var(--ds-text-primary)]">
+                    Đặt lại mật khẩu mới
+                  </h2>
+                  <p className="mt-1 text-[12.5px] text-[var(--ds-text-muted)]">
+                    Nhập mật khẩu mới cho tài khoản của bạn.
+                  </p>
+                </div>
+              )}
+
+              {mode !== 'recovery' && (
+                <TextInput
+                  label="Email"
+                  type="email"
+                  required
+                  leftIcon="mail"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                />
+              )}
+
+              {mode !== 'forgot' && (
+                <TextInput
+                  label={mode === 'recovery' ? 'Mật khẩu mới' : 'Mật khẩu'}
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  leftIcon="lock"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Tối thiểu 6 ký tự"
+                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                  rightSlot={
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                      title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                      className="ds-transition-fast inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--ds-text-muted)] cursor-pointer hover:bg-[var(--ds-bg-surface-hover)] hover:text-[var(--ds-text-primary)]"
+                    >
+                      <Icon name={showPassword ? 'eye-off' : 'eye'} size="sm" />
+                    </button>
+                  }
+                />
+              )}
+
+              {mode === 'recovery' && (
+                <TextInput
+                  label="Xác nhận mật khẩu mới"
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  leftIcon="lock"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Nhập lại mật khẩu mới"
+                  autoComplete="new-password"
+                  rightSlot={
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword((v) => !v)}
+                      aria-label={showConfirmPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                      title={showConfirmPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                      className="ds-transition-fast inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--ds-text-muted)] cursor-pointer hover:bg-[var(--ds-bg-surface-hover)] hover:text-[var(--ds-text-primary)]"
+                    >
+                      <Icon name={showConfirmPassword ? 'eye-off' : 'eye'} size="sm" />
+                    </button>
+                  }
+                />
+              )}
+
+              {mode === 'signin' && (
+                <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+                  <Checkbox
+                    shape="rounded"
+                    size="sm"
+                    checked={rememberMe}
+                    onChange={(checked) => {
+                      setRememberMe(checked);
+                      setRememberMePreference(checked);
+                    }}
+                    label="Ghi nhớ đăng nhập"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('forgot');
+                      setMessage(null);
+                    }}
+                    className="text-[13px] font-medium text-[var(--ds-text-secondary)] underline-offset-2 cursor-pointer hover:text-[var(--ds-text-primary)] hover:underline"
+                  >
+                    Quên mật khẩu?
+                  </button>
+                </div>
+              )}
 
               {message && (
                 <div
@@ -231,22 +384,54 @@ export function AuthGate() {
                   ? 'Đang xử lý...'
                   : mode === 'signin'
                     ? 'Đăng nhập'
-                    : 'Đăng ký'}
+                    : mode === 'signup'
+                      ? 'Đăng ký'
+                      : mode === 'forgot'
+                        ? 'Gửi liên kết đặt lại'
+                        : 'Cập nhật mật khẩu'}
               </Button>
 
-              <p className="text-center text-[13px] text-[var(--ds-text-muted)]">
-                {mode === 'signin' ? 'Chưa có tài khoản?' : 'Đã có tài khoản?'}{' '}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode((m) => (m === 'signin' ? 'signup' : 'signin'));
-                    setMessage(null);
-                  }}
-                  className="font-semibold text-[var(--ds-text-primary)] underline-offset-2 cursor-pointer hover:underline"
-                >
-                  {mode === 'signin' ? 'Đăng ký' : 'Đăng nhập'}
-                </button>
-              </p>
+              {mode === 'forgot' ? (
+                <p className="text-center text-[13px] text-[var(--ds-text-muted)]">
+                  Nhớ lại mật khẩu?{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('signin');
+                      setMessage(null);
+                    }}
+                    className="font-semibold text-[var(--ds-text-primary)] underline-offset-2 cursor-pointer hover:underline"
+                  >
+                    Quay lại đăng nhập
+                  </button>
+                </p>
+              ) : mode === 'recovery' ? (
+                <p className="text-center text-[13px] text-[var(--ds-text-muted)]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onRecoveryComplete?.();
+                    }}
+                    className="font-semibold text-[var(--ds-text-primary)] underline-offset-2 cursor-pointer hover:underline"
+                  >
+                    Bỏ qua, tiếp tục vào ứng dụng
+                  </button>
+                </p>
+              ) : (
+                <p className="text-center text-[13px] text-[var(--ds-text-muted)]">
+                  {mode === 'signin' ? 'Chưa có tài khoản?' : 'Đã có tài khoản?'}{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode((m) => (m === 'signin' ? 'signup' : 'signin'));
+                      setMessage(null);
+                    }}
+                    className="font-semibold text-[var(--ds-text-primary)] underline-offset-2 cursor-pointer hover:underline"
+                  >
+                    {mode === 'signin' ? 'Đăng ký' : 'Đăng nhập'}
+                  </button>
+                </p>
+              )}
             </form>
           )}
         </div>

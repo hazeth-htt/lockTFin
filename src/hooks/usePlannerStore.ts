@@ -15,6 +15,7 @@ import type {
 export function usePlannerStore() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
   const [loading, setLoading] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
 
@@ -136,10 +137,15 @@ export function usePlannerStore() {
         setAuthReady(true);
       });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       const nextUser = session?.user ?? null;
       setUser(nextUser);
       setAuthReady(true);
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsPasswordRecovery(true);
+      } else if (event === 'SIGNED_OUT') {
+        setIsPasswordRecovery(false);
+      }
       if (!nextUser) {
         setProjects([]);
         setPhases([]);
@@ -930,10 +936,13 @@ export function usePlannerStore() {
   };
 
   const clearSyncError = useCallback(() => setSyncError(null), []);
+  const clearPasswordRecovery = useCallback(() => setIsPasswordRecovery(false), []);
 
   return {
     user,
     authReady,
+    isPasswordRecovery,
+    clearPasswordRecovery,
     loading,
     syncError,
     clearSyncError,

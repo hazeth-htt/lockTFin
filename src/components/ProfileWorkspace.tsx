@@ -18,10 +18,12 @@ import {
   loadFocusSessions,
   summarizeFocusSessions,
 } from '../lib/focusTracker';
+import { appendNoticeEntry } from '../lib/noticeCenter';
 import {
   getNotificationsEnabled,
   isSystemNotificationSupported,
   requestNotificationPermission,
+  sendDesktopNotification,
   setNotificationsEnabled,
 } from '../lib/runtime';
 import { getSupabaseClient } from '../lib/supabase';
@@ -129,6 +131,27 @@ export function ProfileWorkspace({
     setNotificationsOn(true);
     if (!granted) {
       setStatusMsg('Chưa được cấp quyền thông báo trên thiết bị này.');
+    }
+  };
+
+  const handleTestNotification = async () => {
+    setStatusMsg(null);
+    const sent = await sendDesktopNotification(
+      'LOCK TF IN',
+      'Thông báo hệ thống đã sẵn sàng trên thiết bị này.',
+      { force: true }
+    );
+    if (sent) {
+      appendNoticeEntry(user.id, {
+        kind: 'system',
+        title: 'Đã thử thông báo',
+        body: 'Thông báo hệ thống đang hoạt động bình thường.',
+      });
+      setStatusMsg('Đã gửi thông báo thử.');
+    } else {
+      setStatusMsg(
+        'Chưa có quyền thông báo — hãy bật trong Cài đặt hệ thống (Notifications) cho LOCK TF IN.'
+      );
     }
   };
 
@@ -368,19 +391,31 @@ export function ProfileWorkspace({
 
         <Divider />
 
-        <div className="p-4">
-          <Toggle
-            className="w-full"
-            checked={notificationsSupported && notificationsOn}
-            disabled={!notificationsSupported}
-            onChange={(next) => void handleToggleNotifications(next)}
-            label="Bật thông báo"
-            description={
-              notificationsSupported
-                ? undefined
-                : 'Chưa hỗ trợ thông báo hệ thống trên thiết bị này'
-            }
-          />
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+          <div className="min-w-0 flex-1">
+            <Toggle
+              className="w-full"
+              checked={notificationsSupported && notificationsOn}
+              disabled={!notificationsSupported}
+              onChange={(next) => void handleToggleNotifications(next)}
+              label="Bật thông báo"
+              description={
+                notificationsSupported
+                  ? undefined
+                  : 'Chưa hỗ trợ thông báo hệ thống trên thiết bị này'
+              }
+            />
+          </div>
+          {notificationsSupported && notificationsOn && (
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon="bell"
+              onClick={() => void handleTestNotification()}
+            >
+              Gửi thử
+            </Button>
+          )}
         </div>
       </Card>
 

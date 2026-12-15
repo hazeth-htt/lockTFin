@@ -19,6 +19,8 @@ export type IconName =
   | 'desktop'
   | 'download'
   | 'edit'
+  | 'eye'
+  | 'eye-off'
   | 'folder'
   | 'home'
   | 'info'

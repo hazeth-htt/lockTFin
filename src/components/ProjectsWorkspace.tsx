@@ -224,8 +224,11 @@ export function ProjectsWorkspace({
             {filteredProjects.map((project) => {
             const projPhases = phasesByProject.get(project.id) ?? [];
             const projTasks = tasksByProject.get(project.id) ?? [];
-            const projProgress = calculateProgress(projTasks);
             const relevant = pickRelevantPhase(projPhases, projTasks, todayKey);
+            const displayedTasks = relevant.phase
+              ? projTasks.filter((t) => t.phaseId === relevant.phase!.id)
+              : projTasks;
+            const displayedProgress = calculateProgress(displayedTasks);
 
             const hasOverduePhase = projPhases.some(
               (ph) => getPhaseWorkloadDensity(ph, projTasks, todayKey).isOverdue
@@ -238,7 +241,7 @@ export function ProjectsWorkspace({
 
             const hasInnerContent =
               Boolean(relevant.phase) ||
-              projProgress.total > 0 ||
+              displayedProgress.total > 0 ||
               hasOverduePhase ||
               hasCompressedPhase;
 
@@ -341,21 +344,23 @@ export function ProjectsWorkspace({
                       </div>
                     )}
 
-                    {/* Segmented Overall Progress */}
-                    {projProgress.total > 0 && (() => {
-                      const segmentCount = Math.min(projProgress.total, 20);
+                    {/* Segmented Progress for displayed Phase */}
+                    {displayedProgress.total > 0 && (() => {
+                      const segmentCount = Math.min(displayedProgress.total, 20);
                       const filledCount =
-                        projProgress.total <= 20
-                          ? projProgress.completed
-                          : Math.round((projProgress.completed / projProgress.total) * segmentCount);
+                        displayedProgress.total <= 20
+                          ? displayedProgress.completed
+                          : Math.round(
+                              (displayedProgress.completed / displayedProgress.total) * segmentCount
+                            );
                       return (
                         <div
                           role="progressbar"
-                          aria-label={`${projProgress.completed}/${projProgress.total} công việc (${projProgress.percent}%)`}
-                          aria-valuenow={projProgress.completed}
+                          aria-label={`${displayedProgress.completed}/${displayedProgress.total} công việc (${displayedProgress.percent}%)`}
+                          aria-valuenow={displayedProgress.completed}
                           aria-valuemin={0}
-                          aria-valuemax={projProgress.total}
-                          title={`${projProgress.completed}/${projProgress.total} công việc (${projProgress.percent}%)`}
+                          aria-valuemax={displayedProgress.total}
+                          title={`${displayedProgress.completed}/${displayedProgress.total} công việc (${displayedProgress.percent}%)`}
                           className="flex w-full items-center gap-1"
                         >
                           {Array.from({ length: segmentCount }).map((_, idx) => (

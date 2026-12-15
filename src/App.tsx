@@ -14,6 +14,15 @@ import {
   toProjectTaskItem,
   type DailyTaskItem,
 } from './lib/dailyViewModel';
+import {
+  NOTICE_UPDATED_EVENT,
+  appendNoticeEntry,
+  buildLiveNotices,
+  clearNoticeHistory,
+  loadNoticeHistory,
+  markAllNoticesRead,
+  type NoticeHistoryEntry,
+} from './lib/noticeCenter';
 import { isTauriRuntime, sendDesktopNotification } from './lib/runtime';
 import { saveFocusSession } from './lib/focusTracker';
 import { triggerHaptic } from './lib/haptics';
@@ -24,6 +33,7 @@ import sidebarLogo from './assets/sidebar-logo.png';
 import { AuthGate } from './components/AuthGate';
 import { DailyWorkspace } from './components/DailyWorkspace';
 import { FocusTimerModal } from './components/FocusTimerModal';
+import { NoticeCenterPanel } from './components/NoticeCenterPanel';
 import { ProjectsWorkspace } from './components/ProjectsWorkspace';
 import { TaskDetailPanel } from './components/TaskDetailPanel';
 import { QuickAddModal } from './components/QuickAddModal';
@@ -79,6 +89,8 @@ export function App() {
 
   const [selectedTaskKey, setSelectedTaskKey] = useState<string | null>(null);
   const [focusTask, setFocusTask] = useState<DailyTaskItem | null>(null);
+  const [noticeOpen, setNoticeOpen] = useState(false);
+  const [noticeHistory, setNoticeHistory] = useState<NoticeHistoryEntry[]>([]);
   const [activeProjectTarget, setActiveProjectTarget] = useState<{
     projectId: string;
     phaseId?: string | null;
@@ -162,6 +174,34 @@ export function App() {
 
   // Global keyboard shortcuts & Tauri quick-add event (strictly gated on signed-in user)
   const isSignedIn = Boolean(store.user);
+  const currentUserId = store.user?.id ?? null;
+
+  useEffect(() => {
+    setNoticeHistory(loadNoticeHistory(currentUserId));
+    const onNoticesUpdated = () => {
+      setNoticeHistory(loadNoticeHistory(currentUserId));
+    };
+    window.addEventListener(NOTICE_UPDATED_EVENT, onNoticesUpdated);
+    return () => window.removeEventListener(NOTICE_UPDATED_EVENT, onNoticesUpdated);
+  }, [currentUserId]);
+
+  const liveNotices = useMemo(() => {
+    const now = new Date();
+    return buildLiveNotices({
+      projects: store.projects,
+      projectTasks: store.projectTasks,
+      dailyTodos: store.dailyTodos,
+      todayKey,
+      nowMinutes: now.getHours() * 60 + now.getMinutes(),
+    });
+  }, [store.projects, store.projectTasks, store.dailyTodos, todayKey]);
+
+  const noticeBadgeCount = useMemo(() => {
+    const unread = noticeHistory.filter((n) => !n.read).length;
+    const urgent = liveNotices.upcomingToday.filter((n) => n.isUrgent).length;
+    return unread + urgent + liveNotices.overdue.length;
+  }, [noticeHistory, liveNotices]);
+
   useEffect(() => {
     if (!isSignedIn) return;
 
@@ -257,6 +297,12 @@ export function App() {
         mutated = true;
 
         showToast(`Đến giờ: ${task.title}`);
+        appendNoticeEntry(currentUserId, {
+          kind: 'reminder',
+          title: task.isMit ? `MIT đến giờ: ${task.title}` : `Đến giờ: ${task.title}`,
+          body: `${task.scheduledTime} — Công việc dự án`,
+          taskKey: `pt:${task.id}`,
+        });
         void sendDesktopNotification(
           task.isMit ? 'LOCK TF IN · MIT' : 'LOCK TF IN',
           `${task.scheduledTime} — ${task.title}`
@@ -278,6 +324,12 @@ export function App() {
         mutated = true;
 
         showToast(`Đến giờ: ${todo.title}`);
+        appendNoticeEntry(currentUserId, {
+          kind: 'reminder',
+          title: `Đến giờ: ${todo.title}`,
+          body: `${todo.scheduledTime} — Công việc cá nhân`,
+          taskKey: `dt:${todo.id}`,
+        });
         void sendDesktopNotification('LOCK TF IN', `${todo.scheduledTime} — ${todo.title}`);
       }
 
@@ -299,7 +351,7 @@ export function App() {
       window.removeEventListener('focus', checkDueReminders);
       document.removeEventListener('visibilitychange', onResume);
     };
-  }, [isSignedIn, showToast]);
+  }, [isSignedIn, currentUserId, showToast]);
 
   const activeProject = activeProjectTarget
     ? store.projects.find((p) => p.id === activeProjectTarget.projectId) ?? null
@@ -328,9 +380,33 @@ export function App() {
     );
   }
 
-  if (!store.user) {
-    return <AuthGate />;
+  if (!store.user || store.isPasswordRecovery) {
+    return (
+      <AuthGate
+        initialMode={store.isPasswordRecovery ? 'recovery' : 'signin'}
+        onRecoveryComplete={store.clearPasswordRecovery}
+      />
+    );
   }
+
+  const bellAction = (
+    <div className="relative inline-flex">
+      <IconButton
+        icon="bell"
+        label={noticeBadgeCount > 0 ? `Thông báo (${noticeBadgeCount})` : 'Thông báo'}
+        variant="ghost"
+        size="md"
+        active={noticeOpen}
+        onClick={() => setNoticeOpen(true)}
+      />
+      {noticeBadgeCount > 0 && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[var(--ds-status-danger)]"
+        />
+      )}
+    </div>
+  );
 
   const mobileHeaderConfig = (() => {
     if (mobileTab === 'today') {
@@ -338,27 +414,27 @@ export function App() {
       return {
         title: isToday ? 'Hôm nay' : formatDisplayDate(selectedDateKey),
         subtitle: isToday ? formatDisplayDate(selectedDateKey) : undefined,
-        action: null,
+        action: bellAction,
       };
     }
     if (mobileTab === 'calendar') {
       return {
         title: 'Lịch',
         subtitle: undefined,
-        action: null,
+        action: bellAction,
       };
     }
     if (mobileTab === 'profile') {
       return {
         title: 'Hồ sơ',
         subtitle: undefined,
-        action: null,
+        action: bellAction,
       };
     }
     return {
       title: 'Dự án',
       subtitle: undefined,
-      action: null,
+      action: bellAction,
     };
   })();
 
@@ -404,6 +480,22 @@ export function App() {
           ]}
           bottomSlot={
             <>
+              <div className="relative inline-flex">
+                <IconButton
+                  icon="bell"
+                  label={noticeBadgeCount > 0 ? `Thông báo (${noticeBadgeCount})` : 'Thông báo'}
+                  variant="ghost"
+                  size="md"
+                  active={noticeOpen}
+                  onClick={() => setNoticeOpen(true)}
+                />
+                {noticeBadgeCount > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[var(--ds-status-danger)]"
+                  />
+                )}
+              </div>
               <IconButton
                 icon={theme === 'light' ? 'moon' : 'sun'}
                 label={theme === 'light' ? 'Bật Dark mode' : 'Bật Light mode'}
@@ -796,6 +888,14 @@ export function App() {
             taskKey: focusTask?.key,
             taskTitle: focusTask?.title,
           });
+          appendNoticeEntry(store.user?.id ?? null, {
+            kind: 'focus',
+            title: 'Hoàn thành phiên Lock In',
+            body: focusTask
+              ? `${minutes} phút tập trung cho "${focusTask.title}"`
+              : `${minutes} phút tập trung`,
+            taskKey: focusTask?.key,
+          });
           if (markTaskDone && focusTask && focusTask.status !== 'done') {
             if (focusTask.type === 'project_task') {
               store.toggleProjectTask(focusTask.task.id);
@@ -808,6 +908,25 @@ export function App() {
               ? `Hoàn thành & lưu ${minutes} phút Lock In!`
               : `Đã lưu ${minutes} phút tập trung!`
           );
+        }}
+      />
+
+      {/* Pop-up: In-App Notice Center */}
+      <NoticeCenterPanel
+        open={noticeOpen}
+        onClose={() => setNoticeOpen(false)}
+        todayKey={todayKey}
+        projects={store.projects}
+        projectTasks={store.projectTasks}
+        dailyTodos={store.dailyTodos}
+        history={noticeHistory}
+        onSelectTask={(item) => setSelectedTaskKey(item.key)}
+        onMarkAllRead={() => markAllNoticesRead(currentUserId)}
+        onClearHistory={() => clearNoticeHistory(currentUserId)}
+        onOpenSettings={() => {
+          setActiveProjectTarget(null);
+          setDesktopNav('profile');
+          setMobileTab('profile');
         }}
       />
 
