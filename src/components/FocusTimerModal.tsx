@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Dialog, SegmentedControl } from '../design-system';
+import { Button, Dialog, IconButton, SegmentedControl } from '../design-system';
 import type { DailyTaskItem } from '../lib/dailyViewModel';
 import { triggerHaptic } from '../lib/haptics';
 import { sendDesktopNotification } from '../lib/runtime';
+import { StudyCatScene, type StudyCatState } from './StudyCatScene';
 
 type FocusMode = '25' | '50' | 'stopwatch';
 
@@ -35,19 +36,35 @@ export function FocusTimerModal({
   const [running, setRunning] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const notifiedRef = useRef(false);
 
   // Reset state whenever modal opens for a new task
   useEffect(() => {
     if (!open) {
       setRunning(false);
+      setExpanded(false);
       return;
     }
     setElapsedSeconds(0);
     setFinished(false);
     setRunning(false);
+    setExpanded(false);
     notifiedRef.current = false;
   }, [open, task?.key]);
+
+  // Allow Escape to exit expanded fullscreen study view first
+  useEffect(() => {
+    if (!open || !expanded) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setExpanded(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [open, expanded]);
 
   const targetSeconds = mode === 'stopwatch' ? 0 : MODE_SECONDS[mode];
 
@@ -88,10 +105,23 @@ export function FocusTimerModal({
     return Math.min(1, elapsedSeconds / targetSeconds);
   }, [mode, targetSeconds, elapsedSeconds]);
 
-  const radius = 78;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference * (1 - progressRatio);
   const recordedMinutes = Math.max(1, Math.round(elapsedSeconds / 60));
+
+  const catState: StudyCatState = finished
+    ? 'finished'
+    : running
+      ? 'running'
+      : elapsedSeconds > 0
+        ? 'paused'
+        : 'idle';
+
+  const statusText = finished
+    ? 'Hoàn thành phiên tập trung!'
+    : running
+      ? 'Đang Lock In cùng mèo...'
+      : elapsedSeconds > 0
+        ? 'Đang tạm dừng'
+        : 'Sẵn sàng ngồi học cùng bạn';
 
   const handleModeChange = (next: FocusMode) => {
     setMode(next);
@@ -109,131 +139,164 @@ export function FocusTimerModal({
     onClose();
   };
 
+  const renderFocusBody = (isExpandedView: boolean) => (
+    <div
+      className={`flex w-full flex-col items-center ${
+        isExpandedView ? 'max-w-[560px] gap-6' : 'gap-4 py-0.5'
+      }`}
+    >
+      {task && (
+        <h3
+          className={`max-w-full text-center font-semibold leading-snug tracking-[-0.015em] text-[var(--ds-text-primary)] break-words ${
+            isExpandedView ? 'text-[26px] sm:text-[30px]' : 'text-[20px] sm:text-[22px]'
+          }`}
+        >
+          {task.title}
+        </h3>
+      )}
+
+      <SegmentedControl<FocusMode>
+        ariaLabel="Chọn chế độ đồng hồ tập trung"
+        size="sm"
+        value={mode}
+        onChange={handleModeChange}
+        options={[
+          { value: '25', label: '25 phút' },
+          { value: '50', label: '50 phút' },
+          { value: 'stopwatch', label: 'Bấm giờ' },
+        ]}
+      />
+
+      {/* Animated Study Cat Companion */}
+      <StudyCatScene
+        state={catState}
+        expanded={isExpandedView}
+        onToggleExpand={() => setExpanded((v) => !v)}
+      />
+
+      {/* Digital Clock & Sleek Linear Progress */}
+      <div className="flex w-full flex-col items-center gap-2">
+        <span
+          className={`font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--ds-text-primary)] ${
+            isExpandedView ? 'text-[56px] sm:text-[64px]' : 'text-[44px]'
+          }`}
+        >
+          {formatClock(displaySeconds)}
+        </span>
+        <span className="text-[12.5px] font-medium text-[var(--ds-text-muted)]">
+          {statusText}
+        </span>
+
+        <div
+          role="progressbar"
+          aria-valuenow={Math.round(progressRatio * 100)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className={`mt-1 h-[5px] w-full overflow-hidden rounded-full bg-[var(--ds-bg-inset)] ${
+            isExpandedView ? 'max-w-[360px]' : 'max-w-[280px]'
+          }`}
+        >
+          <div
+            className="h-full rounded-full bg-[var(--ds-accent-strong)] transition-[width] duration-300 ease-out"
+            style={{ width: `${Math.round(progressRatio * 100)}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Primary Controls */}
+      <div className="flex w-full items-center justify-center gap-2.5">
+        {!finished && (
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={() => {
+              triggerHaptic('light');
+              setRunning((v) => !v);
+            }}
+            className="min-w-[136px]"
+          >
+            {running ? 'Tạm dừng' : elapsedSeconds > 0 ? 'Tiếp tục' : 'Bắt đầu'}
+          </Button>
+        )}
+
+        {elapsedSeconds > 0 && (
+          <Button
+            variant="secondary"
+            size="lg"
+            onClick={() => {
+              setRunning(false);
+              setElapsedSeconds(0);
+              setFinished(false);
+              notifiedRef.current = false;
+            }}
+          >
+            Đặt lại
+          </Button>
+        )}
+      </div>
+
+      {/* Complete & Save Focus Minutes */}
+      {(elapsedSeconds >= 30 || finished || task) && (
+        <div className="flex w-full flex-wrap items-center justify-center gap-2 border-t border-[var(--ds-border-subtle)] pt-3.5">
+          {elapsedSeconds >= 30 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => handleFinish(false)}
+            >
+              Lưu {recordedMinutes} phút & Đóng
+            </Button>
+          )}
+          {task && task.status !== 'done' && (
+            <Button
+              variant="soft"
+              size="sm"
+              leftIcon="check"
+              onClick={() => handleFinish(true)}
+            >
+              Hoàn thành công việc
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  if (!open) return null;
+
+  if (expanded) {
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Chế độ tập trung toàn màn hình"
+        className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto bg-[var(--ds-bg-canvas)] px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
+      >
+        <div className="absolute top-[calc(1rem+env(safe-area-inset-top))] right-4 flex items-center gap-2 sm:right-6">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setExpanded(false)}
+          >
+            Thu gọn
+          </Button>
+          <IconButton icon="close" label="Đóng chế độ tập trung" onClick={onClose} />
+        </div>
+
+        {renderFocusBody(true)}
+      </div>
+    );
+  }
+
   return (
     <Dialog
       open={open}
       onClose={onClose}
       title="Chế độ tập trung"
-      maxWidth="sm"
+      maxWidth="md"
       mobileSheet
     >
-      <div className="flex flex-col items-center gap-5 py-1">
-        {task && (
-          <h3 className="max-w-full text-center text-[22px] font-semibold leading-snug tracking-[-0.015em] text-[var(--ds-text-primary)] break-words">
-            {task.title}
-          </h3>
-        )}
-
-        <SegmentedControl<FocusMode>
-          ariaLabel="Chọn chế độ đồng hồ tập trung"
-          size="sm"
-          value={mode}
-          onChange={handleModeChange}
-          options={[
-            { value: '25', label: '25 phút' },
-            { value: '50', label: '50 phút' },
-            { value: 'stopwatch', label: 'Bấm giờ' },
-          ]}
-        />
-
-        {/* Circular Timer Ring */}
-        <div className="relative flex h-[190px] w-[190px] items-center justify-center">
-          <svg className="h-full w-full -rotate-90" viewBox="0 0 180 180">
-            <circle
-              cx="90"
-              cy="90"
-              r={radius}
-              fill="none"
-              stroke="var(--ds-bg-inset)"
-              strokeWidth="7"
-            />
-            <circle
-              cx="90"
-              cy="90"
-              r={radius}
-              fill="none"
-              stroke="var(--ds-accent-strong)"
-              strokeWidth="7"
-              strokeLinecap="round"
-              strokeDasharray={circumference}
-              strokeDashoffset={strokeDashoffset}
-              className="transition-[stroke-dashoffset] duration-300 ease-out"
-            />
-          </svg>
-
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-[40px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--ds-text-primary)]">
-              {formatClock(displaySeconds)}
-            </span>
-            <span className="mt-1.5 text-[12px] font-medium text-[var(--ds-text-muted)]">
-              {finished
-                ? 'Đã hết giờ!'
-                : running
-                  ? 'Đang Lock In...'
-                  : elapsedSeconds > 0
-                    ? 'Đang tạm dừng'
-                    : 'Sẵn sàng'}
-            </span>
-          </div>
-        </div>
-
-        {/* Primary Controls */}
-        <div className="flex w-full items-center justify-center gap-2.5">
-          {!finished && (
-            <Button
-              variant="primary"
-              size="lg"
-              onClick={() => {
-                triggerHaptic('light');
-                setRunning((v) => !v);
-              }}
-              className="min-w-[136px]"
-            >
-              {running ? 'Tạm dừng' : elapsedSeconds > 0 ? 'Tiếp tục' : 'Bắt đầu'}
-            </Button>
-          )}
-
-          {elapsedSeconds > 0 && (
-            <Button
-              variant="secondary"
-              size="lg"
-              onClick={() => {
-                setRunning(false);
-                setElapsedSeconds(0);
-                setFinished(false);
-                notifiedRef.current = false;
-              }}
-            >
-              Đặt lại
-            </Button>
-          )}
-        </div>
-
-        {/* Complete & Save Focus Minutes */}
-        {(elapsedSeconds >= 30 || finished || task) && (
-          <div className="flex w-full flex-wrap items-center justify-center gap-2 border-t border-[var(--ds-border-subtle)] pt-3.5">
-            {elapsedSeconds >= 30 && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleFinish(false)}
-              >
-                Lưu {recordedMinutes} phút & Đóng
-              </Button>
-            )}
-            {task && task.status !== 'done' && (
-              <Button
-                variant="soft"
-                size="sm"
-                leftIcon="check"
-                onClick={() => handleFinish(true)}
-              >
-                Hoàn thành công việc
-              </Button>
-            )}
-          </div>
-        )}
-      </div>
+      {renderFocusBody(false)}
     </Dialog>
   );
 }
